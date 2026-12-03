@@ -3,7 +3,7 @@ export default {
   meta: {
     titleFmt: '{title} | MindPop',
     homeTitle: 'MindPop — 免費性格測驗與燒腦挑戰',
-    homeDesc: '大腦、暗黑面、戀愛、野心。3分鐘就能玩完的免費測驗，遇見另一個自己，收集專屬結果角色。免註冊。',
+    homeDesc: '大腦、暗黑面、戀愛、野心。3到5分鐘就能玩完的免費測驗，遇見另一個自己，收集專屬結果角色。免註冊。',
     testsDesc: "免費探索推理力、性格、戀愛、創業與資訊判斷力挑戰。",
     collectionDesc: '收錄你發現的每一個角色的自我圖鑑，只儲存在這台裝置上。',
   },
@@ -28,7 +28,7 @@ export default {
     all: '全部測驗', allSub: '共{n}個・照今天的心情挑一個', allCats: '全部',
     privacyNote: '答案只會存在這個瀏覽器裡，不會上傳到任何地方。',
   },
-  tests: { eyebrow: '探索', title: '全部測驗', sub: '從五個面向照見你的{n}個免費測驗。' },
+  tests: { eyebrow: '探索', title: '全部測驗', sub: '從不同面向照見你的{n}個免費測驗。' },
   card: { q: '{n}題', min: '{n}分鐘', resume: '繼續', done: '已收集' },
   mode: { puzzle: '解謎', memory: '記憶遊戲', detect: '識破話術', chat: '聊天模擬', scene: '情境卡', sim: '模擬經營', story: '劇情選擇' },
   intro: {

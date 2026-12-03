@@ -3,7 +3,7 @@ export default {
   meta: {
     titleFmt: '{title} | MindPop',
     homeTitle: 'MindPop — Free personality tests & brain challenges',
-    homeDesc: 'Free 3-minute tests about your brain, your shadow, your love life and your ambition. Every result is a collectible character. No sign-up.',
+    homeDesc: 'Free 3–5 minute tests about your brain, your shadow, your love life and your ambition. Every result is a collectible character. No sign-up.',
     testsDesc: "Explore free reasoning, personality, relationship, startup and fact-check challenges.",
     collectionDesc: 'Your MindPop collection: every character you have discovered, stored only on this device.',
   },
@@ -28,7 +28,7 @@ export default {
     all: 'All tests', allSub: '{n} tests · pick a mood', allCats: 'All',
     privacyNote: 'Answers stay in this browser. Nothing is uploaded.',
   },
-  tests: { eyebrow: 'Explore', title: 'All tests', sub: '{n} free tests across five sides of you.' },
+  tests: { eyebrow: 'Explore', title: 'All tests', sub: '{n} free tests, each one lighting up a different side of you.' },
   card: { q: '{n} questions', min: '{n} min', resume: 'Resume', done: 'Collected' },
   mode: { puzzle: 'Puzzles', memory: 'Memory game', detect: 'Spot the trick', chat: 'Chat simulation', scene: 'Scenario cards', sim: 'Simulation', story: 'Story choices' },
   intro: {

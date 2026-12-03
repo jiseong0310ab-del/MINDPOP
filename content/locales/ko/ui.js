@@ -3,7 +3,7 @@ export default {
   meta: {
     titleFmt: '{title} | MindPop',
     homeTitle: 'MindPop 마인드팝 — 무료 심리 테스트 & 두뇌 챌린지',
-    homeDesc: '두뇌, 그림자, 연애, 야망까지. 3분이면 끝나는 무료 테스트로 또 다른 나를 발견하고 결과 캐릭터를 모아 보세요. 가입 없이 바로 시작.',
+    homeDesc: '두뇌, 그림자, 연애, 야망까지. 3~5분이면 끝나는 무료 테스트로 또 다른 나를 발견하고 결과 캐릭터를 모아 보세요. 가입 없이 바로 시작.',
     testsDesc: "두뇌, 연애, 어두운 자아, 창업까지. 무료 테스트와 정보 판단력 챌린지를 만나 보세요.",
     collectionDesc: '내가 발견한 캐릭터를 모아 보는 자아 도감. 이 기기에만 저장됩니다.',
   },
@@ -28,7 +28,7 @@ export default {
     all: '전체 테스트', allSub: '{n}개 테스트 · 오늘 기분대로 골라 보세요', allCats: '전체',
     privacyNote: '답변은 이 브라우저에만 저장돼요. 어디에도 업로드되지 않아요.',
   },
-  tests: { eyebrow: '탐색', title: '전체 테스트', sub: '다섯 가지 얼굴의 나를 비추는 무료 테스트 {n}개.' },
+  tests: { eyebrow: '탐색', title: '전체 테스트', sub: '여러 얼굴의 나를 비추는 무료 테스트 {n}개.' },
   card: { q: '{n}문항', min: '{n}분', resume: '이어하기', done: '획득 완료' },
   mode: { puzzle: '퍼즐 풀이', memory: '기억력 게임', detect: '속임수 찾기', chat: '메신저 시뮬레이션', scene: '상황 카드', sim: '시뮬레이션', story: '스토리 선택형' },
   intro: {

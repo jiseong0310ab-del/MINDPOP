@@ -51,7 +51,8 @@ if (fs.existsSync(STATIC)) for (const f of walk(STATIC)) write(path.relative(STA
 const abs = p => SITE.url + p;
 const ogImage = (lang, id) => {
   const rel = id ? `/og/${lang}/${id}.png` : `/og/${lang}/home.png`;
-  return fs.existsSync(path.join(STATIC, rel)) ? abs(rel) : abs('/og/default.png');
+  if (fs.existsSync(path.join(STATIC, rel))) return abs(rel);
+  return fs.existsSync(path.join(STATIC, 'og/default.png')) ? abs('/og/default.png') : null;
 };
 const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -70,7 +71,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : ''}
 ${rel != null ? `<link rel="canonical" href="${abs('/' + lang + rel)}">${alternates}` : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="MindPop">
 <meta property="og:title" content="${escAttr(og ? og.title : title)}"><meta property="og:description" content="${escAttr(desc)}">
-${rel != null ? `<meta property="og:url" content="${abs('/' + lang + rel)}">` : ''}<meta property="og:image" content="${og ? og.image : ogImage(lang)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+${rel != null ? `<meta property="og:url" content="${abs('/' + lang + rel)}">` : ''}${(og ? og.image : ogImage(lang)) ? `<meta property="og:image" content="${og ? og.image : ogImage(lang)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">` : ''}
 <meta property="og:locale" content="${L.og}">${LANGS.filter(x => x.code !== lang).map(x => `<meta property="og:locale:alternate" content="${x.og}">`).join('')}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${tone === 'dark' ? '#120e22' : '#f7f6fb'}">

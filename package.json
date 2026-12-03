@@ -1,0 +1,8 @@
+{
+  "name": "mindpop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --check public/app.js && node tests/engine.test.js"
+  }
+}

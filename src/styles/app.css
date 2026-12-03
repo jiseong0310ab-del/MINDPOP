@@ -944,3 +944,104 @@ body[data-tone="dark"] .share-row .btn-tonal{background:#21192f;color:#f3edff;bo
 .lead-visual>.char-img{height:100%;max-width:94%;filter:drop-shadow(0 8px 12px #160d2650)}
 .tcard-art>.char-img{width:94%;max-height:96%;filter:drop-shadow(0 4px 8px #30213b20)}
 .intro-art>.char-img{max-width:98%;height:100%;object-fit:contain}
+
+/* v0.8 — mobile-first art direction and final spacing. Keep raster and SVG fallback
+   inside identical, bounded art frames; do not stretch or crop the characters. */
+:root {
+  --bg:#faf9f6;
+  --line:#e8e4e7;
+  --ink:#24202e;
+  --ink-2:#504958;
+  --ink-3:#6a6472;
+  --brand-600:#6543c4;
+  --topbar-h:62px;
+}
+:lang(ko) { --font:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif; --font-display:var(--font); }
+.discovery-head { gap:12px; margin:12px 0 20px; align-items:center; }
+.discovery-head h1 { font-size:clamp(29px,7.7vw,52px); line-height:1.19; letter-spacing:-.04em; text-wrap:balance; }
+.discovery-head .lead { font-size:14px; line-height:1.65; }
+.discovery-kicker { font-size:11px; letter-spacing:.08em; margin-bottom:7px; }
+.discovery-count { padding:10px; min-width:54px; border-radius:12px; }
+.lead-feature { border-radius:22px; background:#241b32; }
+.lead-visual { height:clamp(190px,56vw,250px); background:radial-gradient(ellipse at 50% 45%,#79638f 0%,#443255 45%,#241b32 85%); }
+.lead-visual > svg,.lead-visual > .char-img { position:absolute; inset:0; margin:auto; width:92%; height:92%; max-width:none; max-height:none; object-fit:contain; }
+.lead-number { left:12px; bottom:4px; opacity:.65; pointer-events:none; }
+.lead-orbit { opacity:.45; pointer-events:none; }
+.lead-copy { padding:18px 20px 22px; }
+.lead-copy h2 { font-size:clamp(24px,6.6vw,38px); line-height:1.23; letter-spacing:-.025em; text-wrap:balance; }
+.lead-copy p { line-height:1.65; }
+.lead-cta { margin-top:15px; min-height:48px; }
+.lead-time { vertical-align:middle; }
+.discovery .section { margin-top:32px; }
+.discovery .sec-head { margin-bottom:12px; gap:8px; }
+.discovery .sec-head h2 { line-height:1.3; }
+.discovery .sec-head p { font-size:13px; line-height:1.5; }
+.discovery-grid { gap:12px; }
+.tcard { border-radius:16px; }
+.tcard:not(.tcard-compact) .tcard-art { aspect-ratio:1.05; }
+.tcard:not(.tcard-compact) .tcard-art > svg,
+.tcard:not(.tcard-compact) .tcard-art > .char-img {
+  position:absolute; inset:0; margin:auto; width:90%; height:90%; max-width:none;
+  max-height:none; object-fit:contain; filter:drop-shadow(0 5px 7px #30213b22);
+}
+.tcard[data-cat="brain"] .tcard-art { background:radial-gradient(ellipse at 50% 28%,#e6ebff,#bdc9f4 100%); }
+.tcard[data-cat="love"] .tcard-art { background:radial-gradient(ellipse at 50% 28%,#ffedf1,#f5bacd 100%); }
+.tcard[data-cat="ambition"] .tcard-art { background:radial-gradient(ellipse at 50% 28%,#e5f6eb,#a7d9c6 100%); }
+.tcard[data-cat="identity"] .tcard-art { background:radial-gradient(ellipse at 50% 28%,#fff0db,#f5c995 100%); }
+.tcard.is-dark .tcard-art { background:radial-gradient(ellipse at 50% 35%,#79648e,#382846 100%); }
+.poster-orbit { opacity:.38; pointer-events:none; }
+.poster-no { font-size:30px; opacity:.72; }
+.tcard-body { padding:12px 12px 13px; gap:7px; }
+.tcard-title,.tcard-feature .tcard-title { font-size:16px; line-height:1.35; letter-spacing:-.02em; overflow-wrap:anywhere; }
+.tcard-hook,.tcard-feature .tcard-hook { font-size:13px; line-height:1.48; }
+.poster-category { font-size:11px; letter-spacing:.025em; }
+.poster-arrow { width:27px; height:27px; }
+.tcard-compact .tcard-art > .char-img,.tcard-compact .tcard-art > svg { width:88%; max-height:88%; object-fit:contain; margin:0; }
+.intro-hero { gap:16px; padding:20px; }
+.intro-art { width:min(100%,320px); aspect-ratio:1.3; }
+.intro-art > svg,.intro-art > .char-img { position:absolute; inset:0; margin:auto; width:92%; height:92%; max-width:none; max-height:none; object-fit:contain; }
+.cover-edition { z-index:2; }
+.intro-copy h1 { line-height:1.24; letter-spacing:-.035em; text-wrap:balance; }
+.poss > .char-img,.poss > svg { width:100%; max-width:72px; aspect-ratio:1; object-fit:contain; }
+.choice { line-height:1.5; padding:14px 15px; }
+.rcard { padding:20px 20px 22px; background:radial-gradient(ellipse at 50% 37%,#ffffff9c,transparent 65%),linear-gradient(160deg,var(--cbg),var(--c2)); }
+.rcard.is-dark { background:radial-gradient(ellipse at 50% 39%,#6f5685,#30213f 72%); }
+.rcard.is-dark .rcard-test { color:#e4d9f3; }
+.rcard-art { width:min(96%,310px); aspect-ratio:1; margin:8px auto 2px; }
+.rcard-art > svg,.rcard-art > .char-img { position:absolute; inset:0; margin:auto; width:94%; height:94%; max-width:none; max-height:none; object-fit:contain; }
+.result-orbit { opacity:.45; }
+.rcard-name { font-size:clamp(27px,7.3vw,43px); line-height:1.24; letter-spacing:-.025em; text-wrap:balance; }
+.rcard-line { font-size:16px; line-height:1.65; }
+.rcard-edition { gap:12px; letter-spacing:.04em; }
+.result-share-panel .share-row { gap:8px; }
+.share-row .btn { min-width:0; padding:6px 5px; line-height:1.35; overflow-wrap:anywhere; }
+.slot-art { position:relative; }
+.slot-art > svg,.slot-art > .char-img { position:absolute; inset:0; margin:auto; width:90%; height:90%; max-width:none; max-height:none; object-fit:contain; }
+.slot-name { line-height:1.35; overflow-wrap:anywhere; }
+.dex-card { padding:20px; }
+.dex-face { overflow:hidden; }
+.dex-face > .char-img,.dex-face > svg { width:92%; max-height:100%; object-fit:contain; margin:auto; }
+@media(min-width:600px) {
+  .lead-visual { height:100%; min-height:285px; }
+  .lead-copy { padding:30px; }
+  .discovery-grid { gap:16px; }
+  .tcard-title,.tcard-feature .tcard-title { font-size:18px; }
+}
+@media(min-width:900px) {
+  .lead-visual { min-height:330px; }
+  .lead-copy { padding:40px; }
+  .discovery-grid { gap:20px; }
+  .tcard-body { padding:16px; }
+  .intro-hero { padding:34px 40px; }
+  .intro-art { width:min(100%,380px); }
+  .rcard-art { width:min(94%,330px); }
+}
+@media(max-width:359px) {
+  .discovery-head h1 { font-size:27px; }
+  .discovery-count { min-width:44px; padding:7px; }
+  .lead-copy { padding:16px; }
+  .tcard-body { padding:10px; }
+  .tcard-title,.tcard-feature .tcard-title { font-size:14px; }
+  .tcard-hook,.tcard-feature .tcard-hook { font-size:12px; }
+  .rcard { padding:16px; }
+}

@@ -12,9 +12,9 @@ export function profileTitle(ctx, p) {
 }
 
 function profileCard(ctx, p) {
-  const next = [5, 10, 15].find(m => p.n < m);
+  const next = [5, 10, 15].find(m => p.n < m && m <= p.total);
   if (p.level === 0) {
-    return `<section class="profile profile-locked" aria-labelledby="h-prof"><div class="profile-lock">${icon('lock')}</div><div><p class="eyebrow">${esc(ctx.t('profile.eyebrow'))}</p><h2 id="h-prof">${esc(ctx.t('profile.lockedTitle'))}</h2><p>${esc(ctx.t('profile.lockedBody', { n: 5 - p.n }))}</p><div class="steps">${[5, 10, 15].map(m => `<span class="${p.n >= m ? 'is-on' : ''}"><b>${m}</b>${esc(ctx.t('profile.step' + m))}</span>`).join('')}</div></div></section>`;
+    return `<section class="profile profile-locked" aria-labelledby="h-prof"><div class="profile-lock">${icon('lock')}</div><div><p class="eyebrow">${esc(ctx.t('profile.eyebrow'))}</p><h2 id="h-prof">${esc(ctx.t('profile.lockedTitle'))}</h2><p>${esc(ctx.t('profile.lockedBody', { n: 5 - p.n }))}</p><div class="steps">${[5, 10, 15].filter(m=>m<=p.total).map(m => `<span class="${p.n >= m ? 'is-on' : ''}"><b>${m}</b>${esc(ctx.t('profile.step' + m))}</span>`).join('')}</div></div></section>`;
   }
   const top = ctx.t('traits.' + p.top);
   const kw = [p.top, p.second, p.third].map(k => `<span class="kw">#${esc(ctx.t('traits.' + k + '.adj'))}</span>`).join('');

@@ -12,7 +12,7 @@ export default {
       a: 'From this alone, you can’t tell whether any regulars work out', b: 'Some regulars definitely work out every day', c: 'Everyone who works out daily is a morning person', d: 'No regular works out',
       exp: 'Nothing tells you whether the “some” who work out overlap with the regulars. They might, they might not. So the answer is *you can’t tell*. The word “some” hides a lot of traps.',
     },
-    q3: { prompt: 'You toss two coins. A friend peeks and says, “At least one is heads.” What is the chance both are heads?', exp: 'There are four outcomes: HH, HT, TH, TT. “At least one heads” only removes TT, leaving three. One of those is HH, so the answer is *1/3*. Your gut usually whispers 1/2.' },
+    q3: { prompt: 'Two fair coins are tossed independently. Consider only outcomes with at least one head. What fraction of those outcomes have two heads?', exp: 'There are four outcomes: HH, HT, TH, TT. “At least one heads” only removes TT, leaving three. One of those is HH, so the answer is *1/3*. Your gut usually whispers 1/2.' },
     q4: {
       prompt: 'Each card has a letter on one side and a number on the other. Rule: “If a card shows a vowel, the other side is even.” Which cards must you flip to test the rule?',
       a: 'A and 4', b: 'A and 7', c: 'A only', d: 'A, 4 and 7',
@@ -20,7 +20,7 @@ export default {
     },
     q5: { prompt: 'Which tile fills the gap?', exp: 'Every row and column uses each shape and each colour once. And each shape has a fixed count: circle 1, square 2, triangle 3. The bottom row is missing the square and the blue, so it is *two blue squares*.' },
     q6: {
-      prompt: 'The last slice of cake is gone. *Exactly one* of three friends is telling the truth. Max: “Sara ate it.” Sara: “I didn’t.” Leo: “I didn’t.” Who ate it?',
+      prompt: 'Exactly one of three friends ate the last slice of cake alone. *Exactly one* is telling the truth. Max: “Sara ate it.” Sara: “I didn’t.” Leo: “I didn’t.” Who ate it?',
       a: 'Leo', b: 'Max', c: 'Sara', d: 'Impossible to say',
       exp: 'If Max tells the truth, Sara ate it, but then Leo is lying too, so Leo also ate it. That is two culprits, which is impossible. If Leo tells the truth, Sara is lying and ate it, which makes Max truthful as well, a contradiction. Only Sara telling the truth works. Then Leo is lying, so *Leo ate it*.',
     },
@@ -37,7 +37,7 @@ export default {
       exp: 'With Theo in 1st and Hana in 5th, Mina, Sora and June fill spots 2–4. Treat “Sora then June” as one block. Mina must be ahead of June, so the only order is Mina, Sora, June. The middle is *Sora*.',
     },
     q11: {
-      prompt: 'In a city, 85% of taxis are green and 15% are blue. A witness says the taxi in an accident was blue. Witnesses identify the colour correctly 80% of the time. Which is more likely?',
+      prompt: 'Every taxi has the same chance of being involved in an accident. 85% are green, 15% blue. A witness identifies each colour correctly 80% of the time and reports blue. Which actual colour is more likely?',
       a: 'Blue, with about 80% certainty', b: 'Exactly 50/50', c: 'Green is more likely', d: 'There isn’t enough information',
       exp: 'Picture 100 taxis. Of the 15 blue ones, the witness correctly says “blue” for 12. Of the 85 green ones, the witness wrongly says “blue” for 17. Out of 29 “blue” reports, only 12 are truly blue, so *green is about 59% likely*. Forgetting the base rate is the trap.',
     },

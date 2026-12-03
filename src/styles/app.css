@@ -315,8 +315,8 @@ body[data-tone="dark"] .lang-pill select option { color: #1b1630; }
 .page-play.is-dark .autosave { color: #9f95c7; }
 
 /* puzzle visuals */
-.vis-seq { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.vis-seq span { min-width: 52px; height: 56px; padding: 0 12px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; font-weight: 800; background: var(--surface); box-shadow: var(--sh-1), inset 0 0 0 1px var(--line); font-variant-numeric: tabular-nums; }
+.vis-seq { display: flex; gap: 6px; margin-top: 18px; }
+.vis-seq span { flex: 1 1 0; min-width: 0; max-width: 72px; height: 56px; padding: 0 4px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; font-weight: 800; background: var(--surface); box-shadow: var(--sh-1), inset 0 0 0 1px var(--line); font-variant-numeric: tabular-nums; }
 .vis-seq span.is-q, .vis-grid span.is-q, .vis-row span.is-q { background: color-mix(in srgb, var(--c1) 12%, white); color: var(--cdeep); box-shadow: inset 0 0 0 2px var(--c1); }
 .vis-grid { display: grid; grid-template-columns: repeat(var(--cols), 72px); gap: 8px; margin-top: 18px; padding: 12px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh-1), inset 0 0 0 1px var(--line); width: max-content; max-width: 100%; }
 .vis-grid span { width: 72px; height: 72px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-2); }
@@ -324,7 +324,7 @@ body[data-tone="dark"] .lang-pill select option { color: #1b1630; }
 .vis-row span { width: 64px; height: 64px; border-radius: 14px; display: grid; place-items: center; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .vis-row i { font-style: normal; color: var(--ink-3); }
 .vis-boxes { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
-.vis-boxes span { padding: 10px 14px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-weight: 700; }
+.vis-boxes span { min-width: 56px; height: 72px; padding: 0 14px; display: grid; place-items: center; border-radius: 12px; background: var(--surface); box-shadow: var(--sh-1), inset 0 0 0 1px var(--line); font-size: 26px; font-weight: 800; }
 .inline-cell { display: inline-block; vertical-align: middle; }
 
 /* memory */

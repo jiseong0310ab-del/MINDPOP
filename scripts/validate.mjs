@@ -1,6 +1,7 @@
 // Content validator: structure, scoring reachability, answer-position balance and
 // translation completeness for every language. Used by the build and by npm test.
 import { score, choiceIds } from '../src/app/engine.js';
+import { CHARACTER_PARTS, characterSVG } from '../src/app/character.js';
 
 const CATS = ['brain', 'shadow', 'love', 'ambition', 'identity'];
 const PLAYS = ['puzzle', 'memory', 'detect', 'chat', 'scene', 'sim', 'story'];
@@ -47,8 +48,16 @@ export function validate(TESTS, LOCALES) {
       else for (const cid of c) if (!t.results.some(r => r.id === q.c[cid])) E(`${at} ${q.id}.${cid} → unknown result ${q.c[cid]}`);
       if (t.play === 'memory' && q.cmp && !q.mem && !t.questions.some(x => x.mem)) E(`${at} ${q.id} compare without scene`);
     }
+    const artCheck = (who, a) => {
+      if (!a) return E(`${at} ${who} missing art`);
+      if (!CHARACTER_PARTS.bodies.includes(a.body)) E(`${at} ${who} unknown body ${a.body}`);
+      if (a.arms && !CHARACTER_PARTS.poses.includes(a.arms)) E(`${at} ${who} unknown pose ${a.arms}`);
+      if (a.prop && !CHARACTER_PARTS.props.includes(a.prop)) E(`${at} ${who} unknown prop ${a.prop}`);
+      try { characterSVG(a, { uid: 'v' }); } catch (e) { E(`${at} ${who} art render failed: ${e.message}`); }
+    };
+    artCheck('cover', t.cover);
     for (const r of t.results) {
-      if (!r.art) E(`${at} result ${r.id} missing art`);
+      artCheck('result ' + r.id, r.art);
       if (!r.traits || r.traits.length !== 2 || !r.traits.every(x => TRAITS.includes(x))) E(`${at} result ${r.id} needs 2 valid traits`);
     }
     if (t.kind === 'type') {

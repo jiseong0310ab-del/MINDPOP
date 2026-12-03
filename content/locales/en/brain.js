@@ -1,0 +1,87 @@
+export default {
+  title: 'How sharp is your reasoning, really?',
+  short: 'Reasoning Challenge',
+  hook: 'Patterns, logic, probability and if-then traps. 12 puzzles your gut will try to sabotage.',
+  intro: 'These are the puzzles that trip up people who think they are good at puzzles. Number patterns, *probabilities that betray your instincts* and a liar’s riddle. At the end you get a score for each area and an explanation for every question. It is not an IQ test, just a check on how you think when the obvious answer is wrong.',
+  seo: '12 puzzles across patterns, logic, probability and conditional reasoning, with area scores and full explanations. Free, no sign-up, about 5 minutes.',
+  areas: { pattern: 'Patterns', logic: 'Logic', probability: 'Probability', conditional: 'If-then' },
+  q: {
+    q1: { prompt: 'What comes next?', exp: 'The gaps grow by 2 each time: 4, 6, 8, 10. The next gap is 12, so 30 + 12 = *42*. You can also read it as n×(n+1): 1×2, 2×3, 3×4…' },
+    q2: {
+      prompt: '“Every regular at Café A is a morning person. Some morning people work out every day.” What can you say for sure?',
+      a: 'From this alone, you can’t tell whether any regulars work out', b: 'Some regulars definitely work out every day', c: 'Everyone who works out daily is a morning person', d: 'No regular works out',
+      exp: 'Nothing tells you whether the “some” who work out overlap with the regulars. They might, they might not. So the answer is *you can’t tell*. The word “some” hides a lot of traps.',
+    },
+    q3: { prompt: 'You toss two coins. A friend peeks and says, “At least one is heads.” What is the chance both are heads?', exp: 'There are four outcomes: HH, HT, TH, TT. “At least one heads” only removes TT, leaving three. One of those is HH, so the answer is *1/3*. Your gut usually whispers 1/2.' },
+    q4: {
+      prompt: 'Each card has a letter on one side and a number on the other. Rule: “If a card shows a vowel, the other side is even.” Which cards must you flip to test the rule?',
+      a: 'A and 4', b: 'A and 7', c: 'A only', d: 'A, 4 and 7',
+      exp: 'An odd number behind A breaks the rule, so flip A. A vowel behind 7 also breaks it, so flip 7. Nothing behind 4 can break the rule. Most people pick 4, but that only *confirms*. It doesn’t *test*.',
+    },
+    q5: { prompt: 'Which tile fills the gap?', exp: 'Every row and column uses each shape and each colour once. And each shape has a fixed count: circle 1, square 2, triangle 3. The bottom row is missing the square and the blue, so it is *two blue squares*.' },
+    q6: {
+      prompt: 'The last slice of cake is gone. *Exactly one* of three friends is telling the truth. Max: “Sara ate it.” Sara: “I didn’t.” Leo: “I didn’t.” Who ate it?',
+      a: 'Leo', b: 'Max', c: 'Sara', d: 'Impossible to say',
+      exp: 'If Max tells the truth, Sara ate it, but then Leo is lying too, so Leo also ate it. That is two culprits, which is impossible. If Leo tells the truth, Sara is lying and ate it, which makes Max truthful as well, a contradiction. Only Sara telling the truth works. Then Leo is lying, so *Leo ate it*.',
+    },
+    q7: { prompt: 'A bag holds 3 red balls and 2 blue. You draw two without looking and without putting the first back. What is the chance both are red?', exp: 'The first draw is red 3/5 of the time. That leaves 2 red out of 4, so 2/4. 3/5 × 2/4 = 6/20 = *3/10*. 9/25 is the answer if you put the ball back.' },
+    q8: {
+      prompt: '“If it rains, the match is cancelled.” Today’s match was cancelled. What do you know for sure?',
+      a: 'It rained', b: 'It didn’t rain', c: 'You can’t tell whether it rained', d: 'The rule was broken',
+      exp: 'The rule only says rain → cancellation. A power cut or an injury could cancel it too. Concluding the cause from the result is a classic fallacy called *affirming the consequent*.',
+    },
+    q9: { prompt: 'Which tile comes next?', exp: 'Three things change at once. The count goes 1→2→3→*4*. The arrow turns 90° each step: up, right, down, *left*. The colour alternates blue and pink, so *pink*. Only one tile satisfies all three rules.' },
+    q10: {
+      prompt: 'Five people stand in line. Theo is first and Hana is last. June stands right behind Sora, and Mina is somewhere ahead of June. Who is in the middle (3rd)?',
+      a: 'Mina', b: 'Sora', c: 'June', d: 'Theo',
+      exp: 'With Theo in 1st and Hana in 5th, Mina, Sora and June fill spots 2–4. Treat “Sora then June” as one block. Mina must be ahead of June, so the only order is Mina, Sora, June. The middle is *Sora*.',
+    },
+    q11: {
+      prompt: 'In a city, 85% of taxis are green and 15% are blue. A witness says the taxi in an accident was blue. Witnesses identify the colour correctly 80% of the time. Which is more likely?',
+      a: 'Blue, with about 80% certainty', b: 'Exactly 50/50', c: 'Green is more likely', d: 'There isn’t enough information',
+      exp: 'Picture 100 taxis. Of the 15 blue ones, the witness correctly says “blue” for 12. Of the 85 green ones, the witness wrongly says “blue” for 17. Out of 29 “blue” reports, only 12 are truly blue, so *green is about 59% likely*. Forgetting the base rate is the trap.',
+    },
+    q12: {
+      prompt: '“Gold card members can always enter the lounge.” The rule has no exceptions. Today, Jess was refused entry. What is certain?',
+      a: 'Jess has a gold card but lost it', b: 'Jess might still be a gold member', c: 'The lounge was full', d: 'Jess is not a gold card member',
+      exp: 'If gold card → entry is always true, then no entry → no gold card must also be true. This is the contrapositive. A lost card or a full lounge is a story the puzzle never told you.',
+    },
+  },
+  r: {
+    gut: {
+      name: 'The Easygoing Gut Traveller', line: 'Math later. Vibes first.',
+      summary: 'Today’s puzzles were built to bait first impressions, and you trust your *first instinct* more than a second look. In real life that is speed. In probability and if-then puzzles, instinct often leads to the most convincing wrong answer.',
+      strengths: ['You decide fast and never freeze up overthinking.', 'You aren’t afraid of puzzles you have never seen before.'],
+      snags: ['“Obviously 50/50” is exactly where you step on the trap.', 'When two conditions stack up, one tends to slip away.'],
+      tip: 'Before your next answer, ask once: “If this were wrong, why?” That one line changes scores.',
+    },
+    clue: {
+      name: 'The Clue Collector', line: 'Great instincts, one square short.',
+      summary: 'You gather clues well, but a few times you jumped to the end a step too early. You see the pattern, then *your hand moves before you double-check*. The basics are there. Slow down at the finish and your score jumps.',
+      strengths: ['You spot the key clue in a puzzle quickly.', 'You dive into unfamiliar problems instead of avoiding them.'],
+      snags: ['A convincing wrong answer can stop you in your tracks.', 'Small words like “some” and “at least” slip past you.'],
+      tip: 'Turn probability questions into “out of 100 people, how many?” Many traps fall apart right there.',
+    },
+    pattern: {
+      name: 'The Pattern Hunter', line: 'You see the rule hiding between the numbers.',
+      summary: 'Your eye for rules is genuinely good. Show you shapes or numbers and your brain is already *computing the differences*. If you missed a few, they were probably the probability or if-then questions where intuition pulls hardest.',
+      strengths: ['You can untangle several rules changing at once.', 'You grasp the structure of a new puzzle quickly.'],
+      snags: ['Once you find a rule, you sometimes skip checking for exceptions.', 'In strong-intuition traps, knowing a bit can make you more confident and more wrong.'],
+      tip: 'Read the explanations for the ones you got right, too. There is often a shorter path to the same answer.',
+    },
+    architect: {
+      name: 'The Logic Architect', line: 'When instinct talks, you check the math.',
+      summary: 'On trap questions you stop and *recount the conditions*. You trust structure over what merely sounds right. Your last one or two misses probably came down to a single small word, not skill.',
+      strengths: ['When intuition and logic clash, you know to pick logic.', 'Case-by-case puzzles like the liar riddle are your home turf.'],
+      snags: ['Checking everything can eat time on easy questions.', 'Drawing conclusions from incomplete information can feel uncomfortable.'],
+      tip: 'Give the question you missed to a friend. Explaining it is often when the last piece clicks.',
+    },
+    master: {
+      name: 'The Chessmaster of Thought', line: 'Trap question? Saw it coming.',
+      summary: 'Patterns, logic, probability, conditions. You dodged nearly every trap. You read *the puzzle-setter’s intent* before you pick. Still, this is a result on these puzzles today, not a measure of intelligence.',
+      strengths: ['You sense where intuition is likely to fail.', 'You read conditions exactly and never invent missing facts.'],
+      snags: ['Hunting for a single right answer in messy real-life problems can wear you out.', 'You may get impatient with people who fall for the obvious.'],
+      tip: 'Try the “How easily are you fooled?” test next. Real ads and statistics are sneakier than any logic puzzle.',
+    },
+  },
+};

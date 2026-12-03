@@ -2,7 +2,9 @@
 // Answers are stored as { [questionId]: choiceId } so they survive language changes
 // and content re-ordering. See docs/CONTENT_GUIDE.md for the scoring rules.
 
-export const choiceIds = q => q.opts ? Object.keys(q.opts) : q.c ? Object.keys(q.c) : [];
+// Choice ids come from `opts` (language-neutral labels), `c` (type mapping) or, for
+// text-only quiz questions, `ch` (number of choices, worded in the locale file).
+export const choiceIds = q => q.opts ? Object.keys(q.opts) : q.c ? Object.keys(q.c) : q.ch ? 'abcd'.slice(0, q.ch).split('') : [];
 
 /** Drop answers that no longer match the content (renamed question/choice ids). */
 export function sanitizeAnswers(test, raw) {

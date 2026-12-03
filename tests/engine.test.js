@@ -156,3 +156,15 @@ test('profile traits are rule based and recommendations prefer unfinished relate
   assert.ok(!rec.includes('t1'));
   assert.ok(rec.indexOf('t4') < rec.indexOf('t2') || !rec.includes('t2'), 'completed tests rank last');
 });
+
+test('PNG text wrapping keeps Korean and Latin words whole', async () => {
+  const { wrapLines } = await import('../src/app/card.js');
+  const ctx = { measureText: t => ({ width: [...t].reduce((w, c) => w + (/[　-鿿가-힣]/.test(c) ? 40 : 20), 0) }) };
+  const ko = wrapLines(ctx, '사귄 지 일주일, 머릿속은 이미 결혼식.', 300);
+  assert.deepEqual(ko, ['사귄 지 일주일,', '머릿속은 이미', '결혼식.']);
+  assert.deepEqual(wrapLines(ctx, 'You already planned the wedding playlist.', 300), ['You already', 'planned the', 'wedding', 'playlist.']);
+  // A word wider than the line still fits by breaking between characters.
+  for (const line of wrapLines(ctx, '아주아주아주아주아주긴단어', 300)) assert.ok(ctx.measureText(line).width <= 300);
+  // Closing quotes never start a line.
+  assert.ok(wrapLines(ctx, '“그건 안 돼.” 내 손으로 거짓 기록을', 300).every(l => !l.startsWith('”')));
+});

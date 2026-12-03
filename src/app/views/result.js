@@ -35,7 +35,7 @@ function quizDetail(ctx, t, entry, res) {
   const areas = Object.entries(res.areas).map(([k, a]) => `<li><span>${esc(T.areas ? T.areas[k] : k)}</span><span class="abar"><i style="width:${a.correct / a.total * 100}%"></i></span><b>${a.correct}/${a.total}</b></li>`).join('');
   const rows = t.questions.map((q, i) => {
     const Q = T.q[q.id] || {}; const mine = entry.a[q.id]; const ok = mine === q.correct;
-    const cellOrText = cid => { const o = q.opts && q.opts[cid]; return o && o.cell ? `<span class="inline-cell">${cellSVG(o.cell, 28)}</span>` : esc(optText(ctx, q, Q, cid)); };
+    const cellOrText = cid => { const o = q.opts && q.opts[cid]; return o && o.cell ? `<span class="inline-cell">${cellSVG(o.cell, 28)}<span class="sr-only">${esc(Q[cid])}</span></span>` : esc(optText(ctx, q, Q, cid)); };
     return `<details class="explain ${ok ? 'is-ok' : 'is-bad'}"><summary><span class="ex-mark">${icon(ok ? 'circle-check' : 'circle-x')}</span><span class="ex-q">${i + 1}. ${esc((Q.prompt || '').replace(/\*/g, ''))}</span>${icon('chevron-down', 'ex-caret')}</summary>
 <div class="ex-body">${Q.card && typeof Q.card.body === 'string' ? `<p class="ex-context"><strong>${esc(Q.card.title || Q.card.user || '')}</strong> — ${esc(Q.card.body)}</p>` : ''}<p><span class="ex-k">${esc(ctx.t('result.yourAnswer'))}</span>${mine ? cellOrText(mine) : '—'}</p>${ok ? '' : `<p><span class="ex-k">${esc(ctx.t('result.correct'))}</span>${cellOrText(q.correct)}</p>`}<p class="ex-why">${rich(Q.exp || '')}</p></div></details>`;
   }).join('');

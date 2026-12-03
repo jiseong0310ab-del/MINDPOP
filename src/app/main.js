@@ -369,7 +369,6 @@ function onClick(e) {
     if (name === 'back') { e.preventDefault(); back(); return; }
     if (name === 'mem-ready') { e.preventDefault(); clearTimeout(memTimer); play.phase = 'ask'; renderPlay(false); return; }
     if (name === 'restart') { e.preventDefault(); delete state.drafts[ctx.route.testId]; persist(); play = null; startPlay(getTest(ctx, ctx.route.testId), true); navigate(`/${ctx.lang}/tests/${ctx.route.testId}/play`); return; }
-    if (name === 'start' || name === 'retake') { const id = ctx.route.testId; if (!state.drafts[id]) { play = null; startPlay(getTest(ctx, id), true); } }
     if (name === 'copy-link') { e.preventDefault(); onCopy(); return; }
     if (name === 'native-share') { e.preventDefault(); onNativeShare(); return; }
     if (name === 'save-image') { e.preventDefault(); onSaveImage(act.dataset.format || 'feed'); return; }

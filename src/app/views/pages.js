@@ -36,7 +36,7 @@ export function home(ctx) {
 </header>
 ${resume ? `<section class="resume-band"><a class="cont-item" href="${href(ctx.lang,'/tests/'+resume.id+'/play')}" data-link style="${catVars(resume.cat)}"><span class="cont-art" aria-hidden="true">${coverArt(resume,{pedestal:false,crop:true})}</span><span class="cont-body"><small>${esc(ctx.t('home.continue'))}</small><b>${esc(tt(ctx,resume.id).title)}</b><span class="mini-bar"><i style="width:${Object.keys(ctx.state.drafts[resume.id].a).length/resume.questions.length*100}%"></i></span></span>${icon('arrow-right')}</a></section>` : ''}
 <section class="lead-feature" style="${catVars(lead.cat)}" data-cat="${lead.cat}" aria-labelledby="lead-title">
- <div class="lead-visual" aria-hidden="true"><span class="lead-orbit"></span><span class="lead-orbit orbit-two"></span><span class="lead-number">01</span>${coverArt(lead,{pedestal:false})}</div>
+ <div class="lead-visual" aria-hidden="true"><span class="lead-orbit"></span><span class="lead-orbit orbit-two"></span><span class="lead-number">01</span>${coverArt(lead,{pedestal:false,priority:true})}</div>
  <div class="lead-copy"><span class="lead-label">${esc(ctx.t('cat.'+lead.cat+'.name'))} / ${esc(ctx.t('mode.'+lead.play))}</span><h2 id="lead-title">${esc(T.title)}</h2><p>${esc(T.hook)}</p><a class="lead-cta" href="${href(ctx.lang,'/tests/'+lead.id+'/')}" data-link>${esc(ctx.t('intro.start'))}${icon('arrow-right')}</a><span class="lead-time">${icon('clock')}${esc(ctx.t('card.min',{n:lead.minutes}))}</span></div>
 </section>
 <section class="section discover-featured" aria-labelledby="h-feat"><div class="sec-head"><div><h2 id="h-feat">${esc(ctx.t('home.featured'))}</h2><p>${esc(ctx.t('home.featuredSub'))}</p></div><a class="section-link" href="${href(ctx.lang,'/tests/')}" data-link>${esc(ctx.t('nav.tests'))}${icon('arrow-right')}</a></div><div class="discovery-grid">${rest.map(t=>testCard(ctx,t,'tcard-feature')).join('')}</div></section>
@@ -82,7 +82,7 @@ export function intro(ctx, shared) {
   }).join('');
   return `<div class="page page-intro ${CATS[t.cat].dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
 <section class="intro-hero">
-  <div class="intro-art" aria-hidden="true"><span class="intro-glow"></span><span class="cover-edition">${esc(t.cat.toUpperCase())} / ${String(ctx.tests.indexOf(t)+1).padStart(2,'0')}</span>${coverArt(t,{pedestal:false})}</div>
+  <div class="intro-art" aria-hidden="true"><span class="intro-glow"></span><span class="cover-edition">${esc(t.cat.toUpperCase())} / ${String(ctx.tests.indexOf(t)+1).padStart(2,'0')}</span>${coverArt(t,{pedestal:false,priority:true})}</div>
   <div class="intro-copy">
     <nav class="crumbs" aria-label="${esc(ctx.t('nav.breadcrumb'))}"><a href="${href(ctx.lang, '/tests/')}" data-link>${esc(ctx.t('nav.tests'))}</a>${icon('chevron-right')}<a href="${href(ctx.lang, '/tests/?cat=' + t.cat)}" data-link>${esc(ctx.t('cat.' + t.cat + '.name'))}</a></nav>
     <h1>${esc(T.title)}</h1>

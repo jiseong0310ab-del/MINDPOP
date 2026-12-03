@@ -4,3 +4,5 @@ node_modules/
 qa/out/
 *.log
 qa/screenshots/
+
+static/og/

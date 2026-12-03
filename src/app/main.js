@@ -20,6 +20,8 @@ const locales = {};
 const ctx = { lang: 'en', L: null, t: null, tests: TESTS, state, route: { name: 'home', query: {} } };
 let play = null;        // { test, answers, i, phase }
 let busy = false;       // ignore taps during question transition
+let answerTimer = 0;
+function cancelAnswerTransition() { clearTimeout(answerTimer); answerTimer = 0; busy = false; }
 let memTimer = 0;
 let pendingReveal = null;
 let completions = 0;
@@ -54,7 +56,7 @@ export function parseRoute(loc) {
   const [, a, b, c] = parts;
   if (!a) r.name = 'home';
   else if (a === 'tests' && !b) r.name = 'tests';
-  else if (a === 'tests' && b && TESTS.some(t => t.id === b)) { r.testId = b; r.name = !c ? 'intro' : c === 'play' ? 'play' : c === 'result' ? 'result' : 'notfound'; }
+  else if (a === 'tests' && b && parts.length <= 4 && TESTS.some(t => t.id === b)) { r.testId = b; r.name = !c ? 'intro' : c === 'play' ? 'play' : c === 'result' ? 'result' : 'notfound'; }
   else if (a === 'collection' && !b) r.name = 'collection';
   else if (a === 'privacy' && !b) r.name = 'privacy';
   return r;
@@ -67,6 +69,7 @@ function navigate(path, { replace = false } = {}) {
 
 async function route() {
   clearTimeout(memTimer);
+  cancelAnswerTransition();
   const r = parseRoute(location);
   if (r.name === 'root') {
     const lang = state.lang || matchLang(navigator.languages || [navigator.language]);
@@ -107,6 +110,7 @@ function render(opts = {}) {
   const fmtTitle = s => ctx.t('meta.titleFmt', { title: s });
   const t = r.testId ? getTest(ctx, r.testId) : null;
   if (r.name === 'play' && t) return renderPlay(true);
+  play = null;
   switch (r.name) {
     case 'home': html = home(ctx); break;
     case 'tests': html = testsPage(ctx); title = fmtTitle(ctx.t('tests.title')); desc = ctx.t('meta.testsDesc'); break;
@@ -213,8 +217,10 @@ function choose(cid) {
     const log = document.querySelector('.chat-log');
     if (log) { const p = document.createElement('p'); p.className = 'bubble out is-sending'; p.textContent = tt(ctx, t.id).q[q.id][cid]; log.appendChild(p); }
   }
-  setTimeout(() => {
-    busy = false;
+  const currentPlay = play, currentIndex = play.i;
+  answerTimer = setTimeout(() => {
+    busy = false; answerTimer = 0;
+    if (play !== currentPlay || play.i !== currentIndex || ctx.route.name !== 'play') return;
     if (play.i < t.questions.length - 1) { play.i++; setPhase(); saveDraft(); renderPlay(false); scrollPlayTop(); }
     else finish();
   }, delay);
@@ -223,6 +229,7 @@ function scrollPlayTop() { const el = $('.play-bar'); if (el && window.scrollY >
 
 function back() {
   if (!play) return;
+  cancelAnswerTransition(); clearTimeout(memTimer);
   if (play.i > 0) { play.i--; play.phase = 'ask'; saveDraft(); renderPlay(false); }
   else navigate(`/${ctx.lang}/tests/${play.test.id}/`);
 }

@@ -51,7 +51,7 @@ export function testCard(ctx, t, variant = '') {
   const status = st.kind === 'draft' ? `<span class="tstat tstat-draft">${icon('play')}${esc(ctx.t('card.resume'))} · ${st.n}/${t.questions.length}</span>`
     : st.kind === 'done' ? `<span class="tstat tstat-done">${icon('check')}${esc(ctx.t('card.done'))}</span>` : '';
   return `<a class="tcard ${variant} ${CATS[t.cat].dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}" href="${href(ctx.lang, '/tests/' + t.id + '/')}" data-link>
-  <div class="tcard-art" aria-hidden="true"><span class="tcard-glow"></span>${st.kind === 'done' ? resultArt(t, st.r.r, { pedestal: true }) : coverArt(t)}</div>
+  <div class="tcard-art" aria-hidden="true"><span class="tcard-glow"></span>${variant.includes('tcard-compact') ? '' : `<span class="tcard-index">${String(ctx.tests.indexOf(t)+1).padStart(2, '0')} / ${String(ctx.tests.length).padStart(2, '0')}</span><span class="art-stamp">${icon(CATS[t.cat].icon)}</span>`}${st.kind === 'done' ? resultArt(t, st.r.r, { pedestal: true }) : coverArt(t)}</div>
   <div class="tcard-body">
     <div class="tcard-top">${catChip(ctx, t.cat, 'chip-sm')}${status}</div>
     <h3 class="tcard-title">${esc(T.title)}</h3>

@@ -5,7 +5,7 @@ import { buildProfile } from '../profile.js';
 
 function catFilter(ctx, active) {
   const chip = (id, label, ic) => `<a class="fchip ${active === id ? 'is-on' : ''}" ${id === 'all' ? '' : `style="${catVars(id)}"`} href="${href(ctx.lang, '/tests/' + (id === 'all' ? '' : '?cat=' + id))}" data-filter="${id}" ${active === id ? 'aria-current="true"' : ''}>${ic ? icon(ic) : ''}${esc(label)}</a>`;
-  return `<div class="filters" role="list">${chip('all', ctx.t('home.allCats'), 'sparkles')}${CAT_ORDER.map(c => chip(c, ctx.t('cat.' + c + '.name'), CATS[c].icon)).join('')}</div>`;
+  return `<div class="filters" role="list">${chip('all', ctx.t('home.allCats'), 'sparkles')}${CAT_ORDER.filter(c => ctx.tests.some(t => t.cat === c)).map(c => chip(c, ctx.t('cat.' + c + '.name'), CATS[c].icon)).join('')}</div>`;
 }
 
 function testGrid(ctx, cat, withAd) {
@@ -45,7 +45,7 @@ export function home(ctx) {
     <p class="eyebrow eyebrow-brand"><span class="spark" aria-hidden="true"></span>${esc(ctx.t('brand.tagline'))}</p>
     <h1 id="h-hero">${rich(ctx.t('home.heroTitle'))}</h1>
     <p class="lead">${esc(ctx.t('home.heroSub'))}</p>
-    <div class="cta-row"><a class="btn btn-primary btn-lg" href="${href(ctx.lang, '/tests/' + (ctx.tests.find(t => t.hero) || featured[0]).id + '/')}" data-link>${esc(ctx.t('home.heroCta'))}${icon('arrow-right')}</a><a class="btn btn-quiet btn-lg" href="#all-tests">${esc(ctx.t('home.heroCta2'))}</a></div>
+    <div class="cta-row"><a class="btn btn-primary btn-lg" href="${href(ctx.lang, '/tests/' + (ctx.tests.find(t => t.hero) || featured[0]).id + '/')}" data-link>${esc(ctx.t('home.heroCta'))}${icon('arrow-right')}</a><a class="btn btn-quiet btn-lg" href="${ctx.tests.length > featured.length ? '#all-tests' : href(ctx.lang, '/tests/')}"${ctx.tests.length > featured.length ? '' : ' data-link'}>${esc(ctx.t('home.heroCta2'))}</a></div>
     <ul class="hero-points"><li>${icon('gift')}${esc(ctx.t('home.point1'))}</li><li>${icon('clock')}${esc(ctx.t('home.point2'))}</li><li>${icon('library')}${esc(ctx.t('home.point3'))}</li></ul>
   </div>
   <div class="hero-art" aria-hidden="true"><div class="hero-stage">${heroCast}</div></div>
@@ -56,12 +56,12 @@ ${cont}
   <div class="fgrid">${featured.map(t => testCard(ctx, t, 'tcard-feature')).join('')}</div>
 </section>
 ${dex}
-<section class="section" id="all-tests" aria-labelledby="h-all">
+${ctx.tests.length > featured.length ? `<section class="section" id="all-tests" aria-labelledby="h-all">
   <div class="sec-head"><h2 id="h-all">${esc(ctx.t('home.all'))}</h2><p>${esc(ctx.t('home.allSub', { n: ctx.tests.length }))}</p></div>
   ${catFilter(ctx, 'all')}
   <div data-cat-intro></div>
   ${testGrid(ctx, 'all', true)}
-</section>
+</section>` : adSlot('home-native', ctx.t('ads.label'))}
 <p class="fine center">${icon('lock')}${esc(ctx.t('home.privacyNote'))}</p>
 </div>`;
 }

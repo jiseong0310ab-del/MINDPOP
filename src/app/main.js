@@ -263,7 +263,7 @@ function closeOverlay() {
 // ---------- share ----------
 function shareURL(t, entry) { return SITE_ORIGIN() + sharePath(ctx.lang, t.id, entry.r, t.kind === 'quiz' ? entry.s : null); }
 const SITE_ORIGIN = () => (location.origin && location.origin !== 'null' ? location.origin : SITE.url);
-const host = () => new URL(SITE.url).host;
+const host = () => new URL(SITE_ORIGIN()).host;
 
 function status(msg, el) {
   const s = el || document.querySelector('[data-status]');
@@ -308,7 +308,7 @@ async function onSaveImage(format) {
     const { drawResultCard, canvasToBlob } = await import('./card.js');
     const def = t.results.find(r => r.id === entry.r);
     const cv = await drawResultCard({
-      lang: ctx.lang, cat: t.cat, format, svg: characterSVG(def.art, { uid: 'png', forceVector: true }),
+      lang: ctx.lang, cat: t.cat, format, svg: characterSVG(def.art, { uid: 'png', forceVector: true }), imagePath: def.art.image,
       testTitle: tt(ctx, t.id).title, catName: ctx.t('cat.' + t.cat + '.name'), name: R.name, line: R.line,
       score: t.kind === 'quiz' ? ctx.t('result.score', { n: entry.s, total: t.questions.length }) : '',
       tagline: ctx.t('brand.tagline'), host: host(), cta: ctx.t('result.cardCta'),
@@ -327,7 +327,7 @@ async function onSaveProfile() {
     const { drawProfileCard, canvasToBlob } = await import('./card.js');
     const svgs = p.done.map(d => characterSVG(d.test.results.find(r => r.id === d.resultId).art, { uid: 'pp' + d.test.id, forceVector: true }));
     const title = p.level === 1 ? ctx.t('profile.coreIs', { noun: ctx.t('traits.' + p.top + '.noun') }) : profileTitle(ctx, p);
-    const cv = await drawProfileCard({ lang: ctx.lang, title, level: ctx.t('profile.level' + p.level), sub: ctx.t('traits.' + p.top + '.desc'), kws: [p.top, p.second, p.third].map(k => ctx.t('traits.' + k + '.adj')), svgs, host: host(), tagline: ctx.t('brand.tagline'), n: p.n, total: p.total });
+    const cv = await drawProfileCard({ lang: ctx.lang, title, level: ctx.t('profile.level' + p.level), sub: ctx.t('traits.' + p.top + '.desc'), kws: [p.top, p.second, p.third].map(k => ctx.t('traits.' + k + '.adj')), svgs, imagePaths: p.done.map(d => d.test.results.find(r => r.id === d.resultId).art.image), host: host(), tagline: ctx.t('brand.tagline'), n: p.n, total: p.total });
     openImageModal(await canvasToBlob(cv), 'mindpop-profile.png');
   } catch (e) { console.warn(e); status(ctx.t('result.imageFail')); }
 }

@@ -15,6 +15,7 @@ export function resultCard(ctx, t, rid, scoreVal, cls = '') {
   ${scoreVal != null ? `<p class="rcard-score">${esc(ctx.t('result.score', { n: scoreVal, total: t.questions.length }))}</p>` : ''}
   <h1 class="rcard-name">${esc(R.name)}</h1>
   <p class="rcard-line">${esc(R.line)}</p>
+  <div class="rcard-edition"><span>MEET YOUR OTHER SELF</span><span>${esc(t.id.toUpperCase())} / ${String(t.results.findIndex(x => x.id === rid)+1).padStart(2, '0')}</span></div>
 </div>`;
 }
 

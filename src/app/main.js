@@ -67,8 +67,21 @@ export function parseRoute(loc) {
   return r;
 }
 
+// Scroll positions live in history.state so Back returns to the same spot in a long list.
+const rememberScroll = () => { try { history.replaceState({ ...(history.state || {}), y: Math.round(window.scrollY) }, ''); } catch { /* ignore */ } };
+const savedScroll = () => (history.state && Number.isFinite(history.state.y) ? history.state.y : 0);
+try { history.scrollRestoration = 'manual'; } catch { /* ignore */ }
+/** Page changes jump; the CSS smooth scrolling is only for in-page moves. */
+function jumpTo(y) {
+  const root = document.documentElement, prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void getComputedStyle(root).scrollBehavior; // apply the override before scrolling
+  try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch { window.scrollTo(0, y); }
+  root.style.scrollBehavior = prev;
+}
+
 function navigate(path, { replace = false } = {}) {
-  if (replace) history.replaceState(null, '', path); else history.pushState(null, '', path);
+  if (replace) history.replaceState(null, '', path); else { rememberScroll(); history.pushState(null, '', path); }
   route().catch(routeFailed);
 }
 function routeFailed(err) {
@@ -79,19 +92,19 @@ function routeFailed(err) {
   else if (ctx.t) status(ctx.t('errors.offline'));
 }
 
-async function route() {
+async function route(opts = {}) {
   clearTimeout(memTimer);
   cancelAnswerTransition();
   const r = parseRoute(location);
   if (r.name === 'root') {
     const lang = state.lang || matchLang(navigator.languages || [navigator.language]);
     history.replaceState(null, '', '/' + lang + '/' + location.search);
-    return route();
+    return route(opts);
   }
   const lang = r.lang || state.lang || matchLang(navigator.languages || [navigator.language]);
   if ((lang !== ctx.lang || !ctx.L) && !await setLang(lang)) return; // a newer route is loading
   ctx.route = r;
-  render();
+  render({ scrollY: opts.scrollY });
 }
 
 // ---------- rendering ----------
@@ -154,7 +167,7 @@ function render(opts = {}) {
   setMeta(title, desc);
   document.documentElement.classList.remove('booting');
   afterRender();
-  if (!opts.keepScroll) window.scrollTo(0, 0);
+  if (!opts.keepScroll) jumpTo(opts.scrollY || 0);
   if (r.name === 'result' && pendingReveal && pendingReveal.test === r.testId) showReveal();
   else if (!opts.noFocus) focusHeading();
 }
@@ -206,7 +219,7 @@ function renderPlay(full) {
   document.documentElement.classList.remove('booting');
   const T = tt(ctx, t.id);
   setMeta(ctx.t('meta.titleFmt', { title: T.title }), T.seo);
-  if (full) window.scrollTo(0, 0);
+  if (full) jumpTo(0);
   const stage = main.querySelector('.play-main');
   if (stage && !reduced()) stage.classList.add('is-enter');
   clearTimeout(memTimer); // a re-render (e.g. language switch) must not leave the old study timer running
@@ -416,7 +429,7 @@ function onClick(e) {
     const grid = sec.querySelector('[data-grid]');
     grid.outerHTML = testGrid(ctx, cat, cat === 'all');
     sec.querySelector('[data-cat-intro]').innerHTML = catIntro(ctx, cat);
-    if (ctx.route.name === 'tests') history.replaceState(null, '', `/${ctx.lang}/tests/${cat === 'all' ? '' : '?cat=' + cat}`);
+    if (ctx.route.name === 'tests') history.replaceState(history.state, '', `/${ctx.lang}/tests/${cat === 'all' ? '' : '?cat=' + cat}`);
     mountAds(sec);
     return;
   }
@@ -425,7 +438,7 @@ function onClick(e) {
     if (u.origin !== location.origin) return;
     e.preventDefault();
     if (a.closest('.rsec-next')) { const id = u.pathname.split('/')[3]; if (id) session.set('fromNext', id); }
-    if (u.pathname === location.pathname && u.search === location.search) { window.scrollTo(0, 0); return; }
+    if (u.pathname === location.pathname && u.search === location.search) { window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); return; }
     navigate(u.pathname + u.search + u.hash);
   }
 }
@@ -438,7 +451,7 @@ async function onChange(e) {
     try { ok = await setLang(lang); } catch { e.target.value = ctx.lang; status(ctx.t('errors.offline')); return; }
     if (!ok) return;
     const p = location.pathname.split('/'); p[1] = lang;
-    history.replaceState(null, '', p.join('/') + location.search);
+    history.replaceState(history.state, '', p.join('/') + location.search);
     ctx.route = parseRoute(location);
     if (ctx.route.name === 'play') renderPlay(false); else render({ keepScroll: true, keepShare: true, noFocus: true });
   }
@@ -458,12 +471,13 @@ function onKey(e) {
 document.addEventListener('click', onClick);
 document.addEventListener('change', onChange);
 document.addEventListener('keydown', onKey);
-window.addEventListener('popstate', () => { closeOverlay(); route().catch(routeFailed); });
+window.addEventListener('popstate', () => { closeOverlay(); route({ scrollY: savedScroll() }).catch(routeFailed); });
+window.addEventListener('pagehide', rememberScroll); // a reload returns to the same spot too
 window.addEventListener('storage', e => {
   if (e.key !== store.KEY && e.key !== null) return; // null = the other tab cleared storage
   Object.assign(state, store.load(TESTS));
   if (ctx.L && ctx.route.name !== 'play' && !$('#overlay').innerHTML) render({ keepScroll: true, keepShare: true, noFocus: true });
 });
 
-route().catch(routeFailed);
+route({ scrollY: savedScroll() }).catch(routeFailed);
 window.__mindpop = { state, parseRoute, version: BASE };

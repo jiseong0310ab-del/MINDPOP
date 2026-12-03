@@ -210,9 +210,12 @@ export async function drawProfileCard(d) {
   const kw = d.kws.map(k => '#' + k); let total = kw.reduce((a, k) => a + ctx.measureText(k).width + 56, -16);
   let x = (W - total) / 2; const ky = y + 50;
   for (const k of kw) { const w = ctx.measureText(k).width + 40; roundRect(ctx, x, ky - 42, w, 60, 30); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.fillStyle = '#4b2fd6'; ctx.textAlign = 'center'; ctx.fillText(k, x + w / 2, ky); x += w + 16; }
-  // character grid (up to 15)
-  const cols = 5, cell = 170, gx = (W - cols * cell) / 2, gy = ky + 60;
-  const imgs = await Promise.all(d.svgs.slice(0, 15).map((s,i) => loadArt(s, d.imagePaths?.[i], cell * 2, cell * 2.2).catch(() => null)));
+  // character grid (up to 15). A two-line title with a three-line summary leaves less room,
+  // so cells shrink to keep the third row clear of the count line below.
+  const shown = d.svgs.slice(0, 15), cols = 5, rows = Math.max(1, Math.ceil(shown.length / cols));
+  const gy = ky + 60, room = H - 190 - gy;
+  const cell = Math.min(170, room / (1.05 * (rows - 1) + 1.1)), gx = (W - cols * cell) / 2;
+  const imgs = await Promise.all(shown.map((s,i) => loadArt(s, d.imagePaths?.[i], 340, 374).catch(() => null)));
   imgs.forEach((img, i) => { if (img) containArt(ctx, img, gx + (i % cols) * cell, gy + Math.floor(i / cols) * (cell * 1.05), cell, cell * 1.1); });
   ctx.fillStyle = '#4a4560'; ctx.font = `700 30px ${fam}`; ctx.textAlign = 'center';
   ctx.fillText(`${d.n} / ${d.total}`, W / 2, H - 150);

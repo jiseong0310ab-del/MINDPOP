@@ -16,3 +16,20 @@ Original four-test handoff: brain (cover, gut, clue, pattern, architect, master)
 
 ### Phone-only artwork import
 Upload `art-bundle.json` at the repository root. It contains version 1 and a `files` object mapping `<test-id>/<cover-or-result-id>.webp` to base64 WebP bytes. `npm run build` validates the known catalog IDs, copies the artwork into `dist/art`, and uses it in every locale. Missing artwork retains its existing vector fallback; no external hosting needed. A bundle may be expanded with result artwork later. Do not commit generated images as fake placeholders or claim an image is live until the bundle is present.
+
+## Artwork still needed
+
+These 59 files use the vector fallback today. Add each one to `art-bundle.json` as `<test-id>/<id>.webp`, or place it at `static/art/<test-id>/<id>.webp`. The build rejects a bundle name that does not match a test and result in the catalog. The current 29 files decode to about 1.6 MB, well under the 24 MB bundle limit, and each file may be up to 2 MB.
+
+| Test | Category | Files |
+| --- | --- | --- |
+| genius | BRAIN | `cover`, `reverse` (The Reverse Strategist), `hacker` (The Rule Hacker), `detective` (The Evidence Detective), `experimenter` (The Endless Experimenter), `inventor` (The Wild Inventor) |
+| observe | BRAIN | `cover`, `dreamy` (The Daydream Wanderer), `snapshot` (The Snapshot Taker), `scanner` (The Scanner Eye), `hawk` (The Hawk Eye), `camera` (The Living Camera) |
+| moral | SHADOW | `cover`, `principle` (The Steady Scale), `relation` (The Loyal Guardian), `outcome` (The Outcome Calculator), `middle` (The Grey-Zone Negotiator) |
+| fear | SHADOW | `cover`, `alone` (The Lighthouse Keeper), `ordinary` (The Star That Won’t Fade), `trapped` (The Wind That Won’t Be Caged), `exposed` (The Mask), `unknown` (The Mapmaker in the Fog) |
+| charm | LOVE | `cover`, `warmth` (The Hearth), `mystery` (The Mystery in the Mist), `wildcard` (The Wildcard), `charisma` (The Quiet Commander), `honest` (The Glass Heart) |
+| loop | LOVE | `cover`, `closer` (The Silent Closer), `hider` (The “I’m Fine” Pro), `pleaser` (The Shape-Shifter), `rusher` (The Speedrunner), `tester` (The Love Tester) |
+| motive | AMBITION | `cover`, `freedom` (The Free Agent), `recognition` (The Name in Lights), `influence` (The Hand on the Wheel), `creation` (The Maker Who Can’t Stop), `security` (The Fortress Builder) |
+| restart | AMBITION | `cover`, `planner` (The Spreadsheet Phoenix), `connector` (The Contact-List Comeback), `gambler` (The All-In Comeback Kid), `grinder` (The 4 a.m. Apprentice), `reinventor` (The Clean-Slate Drifter) |
+| impression | IDENTITY | `cover`, `cold` (The Ice-Faced Prankster), `loner` (Party Starter, Cave Dweller), `wall` (The Polite Fortress), `detail` (The Secret Note-Taker), `clumsy` (All Aura, No GPS) |
+| novel | IDENTITY | `cover`, `king` (The Monarch Who Said No), `rebel` (The Smiling Rebel), `hero` (The Hero Nobody Wrote Down), `stranger` (The Outsider Who Rewrote Fate), `witness` (The Last One Watching) |

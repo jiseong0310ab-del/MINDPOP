@@ -1,6 +1,6 @@
 # MindPop
 
-Meet your other self. Five free interactive tests with collectible characters, local progress and shareable result cards. Available in 한국어, English, 日本語, 简体中文 and 繁體中文. No account or paid API is required.
+Meet your other self. Fifteen free interactive tests in five categories with collectible characters, local progress and shareable result cards. Available in 한국어, English, 日本語, 简体中文 and 繁體中文. No account or paid API is required.
 
 ## Local preview
 

@@ -25,6 +25,16 @@ Main `927cb48` and the release-audit branch were built locally. The content vali
   - list scroll restored on Back, forward and reload.
 - WebKit and real iPhone Safari were not run in this container.
 
+## v0.12 checks (15 tests)
+
+- `npm run validate`: 15 tests, 178 questions, 5 locales, 0 errors and 0 warnings.
+- Node suite: 39 passed, 0 failed, 0 TODO. It includes the new profile-card bounds test.
+- Chromium browser suite (`QA_BROWSERS=chromium node qa/e2e.mjs`): passed in about 40 seconds. It completed all 15 tests in Korean, decoded both PNG layouts for each, opened each shared result in a fresh context and exported the 15-completion profile.
+- At 360×740, played restart (ko, zh-hant, ja), novel (ja, ko), impression (zh-hans) and motive (en) to the result. No page-level overflow. The story paper, sim HUD and result pages were inspected visually.
+- HUD labels of restart and startup were measured at 320 px in all five locales. Each fits on one line after the ko and en label changes.
+- Rendered the profile PNG with 10 (ja) and 15 (ko, en) completions and the level-3 collection profile at 360 px with all five categories.
+- WebKit and real iPhone Safari were not run in this container.
+
 ## Remaining verification
 
 Native iPhone Safari, Photos/Files integration, native share sheet, VoiceOver, switch control, screen-reader reading order and editorial/visual acceptance of every translated card remain open. Page width checks cannot detect text clipped inside a card. Conduct a native-language pass at increased font sizes. Ad-network failure behavior with live units and payment/consent eligibility require a separate operator review. Verify final canonicals and OG previews once an origin is chosen.

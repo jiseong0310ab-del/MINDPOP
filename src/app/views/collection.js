@@ -26,7 +26,7 @@ function profileCard(ctx, p) {
     const sec = ctx.t('traits.' + p.second);
     body = `<h2 id="h-prof">${esc(profileTitle(ctx, p))}</h2><p>${esc(top.desc)} ${esc(sec.mix)}</p><div class="kws">${kw}</div>${traitBars(ctx, p)}`;
     if (p.level === 3) {
-      body += `<div class="selves">${CAT_ORDER.map(c => {
+      body += `<div class="selves">${CAT_ORDER.filter(c => p.done.some(d => d.test.cat === c)).map(c => {
         const items = p.done.filter(d => d.test.cat === c);
         return `<div class="self" style="${catVars(c)}"><span class="self-cat">${icon(CATS[c].icon)}${esc(ctx.t('profile.selfOf', { cat: ctx.t('cat.' + c + '.name') }))}</span><span class="self-names">${items.map(d => esc(rt(ctx, d.test.id, d.resultId).name)).join(' · ')}</span></div>`;
       }).join('')}</div>`;

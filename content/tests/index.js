@@ -5,4 +5,6 @@ import shadow from './shadow.js';
 import love from './love.js';
 import startup from './startup.js';
 
-export const TESTS = [brain, shadow, love, startup];
+import gullible from './gullible.js';
+
+export const TESTS = [brain, gullible, shadow, love, startup];

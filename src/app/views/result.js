@@ -37,7 +37,7 @@ function quizDetail(ctx, t, entry, res) {
     const Q = T.q[q.id] || {}; const mine = entry.a[q.id]; const ok = mine === q.correct;
     const cellOrText = cid => { const o = q.opts && q.opts[cid]; return o && o.cell ? `<span class="inline-cell">${cellSVG(o.cell, 28)}</span>` : esc(optText(ctx, q, Q, cid)); };
     return `<details class="explain ${ok ? 'is-ok' : 'is-bad'}"><summary><span class="ex-mark">${icon(ok ? 'circle-check' : 'circle-x')}</span><span class="ex-q">${i + 1}. ${esc((Q.prompt || '').replace(/\*/g, ''))}</span>${icon('chevron-down', 'ex-caret')}</summary>
-<div class="ex-body"><p><span class="ex-k">${esc(ctx.t('result.yourAnswer'))}</span>${mine ? cellOrText(mine) : '—'}</p>${ok ? '' : `<p><span class="ex-k">${esc(ctx.t('result.correct'))}</span>${cellOrText(q.correct)}</p>`}<p class="ex-why">${rich(Q.exp || '')}</p></div></details>`;
+<div class="ex-body">${Q.card && typeof Q.card.body === 'string' ? `<p class="ex-context"><strong>${esc(Q.card.title || Q.card.user || '')}</strong> — ${esc(Q.card.body)}</p>` : ''}<p><span class="ex-k">${esc(ctx.t('result.yourAnswer'))}</span>${mine ? cellOrText(mine) : '—'}</p>${ok ? '' : `<p><span class="ex-k">${esc(ctx.t('result.correct'))}</span>${cellOrText(q.correct)}</p>`}<p class="ex-why">${rich(Q.exp || '')}</p></div></details>`;
   }).join('');
   return `<section class="rsec"><h2>${icon('chart-column')}${esc(ctx.t('result.areas'))}</h2><ul class="areas">${areas}</ul><p class="fine">${esc(ctx.t('result.notIQ'))}</p></section>
 <section class="rsec"><h2>${icon('book-open')}${esc(ctx.t('result.answers'))}</h2><div class="explains">${rows}</div></section>`;

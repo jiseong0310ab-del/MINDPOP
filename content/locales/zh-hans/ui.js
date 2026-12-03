@@ -86,7 +86,7 @@ export default {
   },
   footer: { disclaimer: '仅供娱乐和自我探索，不是心理、医学或智商测评。', privacy: '隐私', licenses: '许可证', links: '页脚' },
   ads: { label: '广告' },
-  errors: { notFound: '页面走丢了', notFoundSub: '链接可能已经过期，不如去做个测试吧。', noscript: '需要启用 JavaScript 才能进行测试。' },
+  errors: { offline: '加载失败，请检查网络后重试。', notFound: '页面走丢了', notFoundSub: '链接可能已经过期，不如去做个测试吧。', noscript: '需要启用 JavaScript 才能进行测试。' },
   items: {
     key: '钥匙', umbrella: '雨伞', coffee: '咖啡', glasses: '眼镜', camera: '相机', headphones: '耳机', lamp: '台灯', apple: '苹果', scissors: '剪刀', watch: '手表',
     smartphone: '手机', backpack: '背包', cat: '猫', fish: '鱼', 'flower-2': '花', leaf: '叶子', cloud: '云', sun: '太阳', palette: '调色盘', pencil: '铅笔',

@@ -1,5 +1,5 @@
 import { esc, rich, icon, tt, catVars, coverArt, href } from './common.js';
-import { CATS } from '../config.js';
+import { CATS, langTag } from '../config.js';
 import { choiceIds, hudState } from '../engine.js';
 
 // ---------- puzzle visuals (language-neutral) ----------
@@ -132,7 +132,7 @@ export function play(ctx, s) {
     }
     case 'sim': {
       const hud = hudState(t, s.answers, s.i);
-      stage = `<div class="hud" aria-label="${esc(ctx.t('play.status'))}">${(t.hud || []).map(h => `<div class="hud-item"><span class="hud-ic">${icon(h.icon)}</span><span><b data-hud="${h.id}">${esc(h.fmt === 'money' ? (T.money || '{n}').replace('{n}', hud[h.id].toLocaleString()) : hud[h.id])}</b><small>${esc((T.hud || {})[h.id] || h.id)}</small></span></div>`).join('')}</div>
+      stage = `<div class="hud" aria-label="${esc(ctx.t('play.status'))}">${(t.hud || []).map(h => `<div class="hud-item"><span class="hud-ic">${icon(h.icon)}</span><span><b data-hud="${h.id}">${esc(h.fmt === 'money' ? (T.money || '{n}').replace('{n}', hud[h.id].toLocaleString(langTag(ctx.lang))) : hud[h.id])}</b><small>${esc((T.hud || {})[h.id] || h.id)}</small></span></div>`).join('')}</div>
 <div class="event-card">${Q.ev ? `<span class="event-tag">${icon(q.icon || 'zap')}${esc(Q.ev)}</span>` : ''}<p>${rich(Q.ctx || '')}</p></div>${prompt}`;
       break;
     }

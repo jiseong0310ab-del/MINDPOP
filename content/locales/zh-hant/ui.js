@@ -86,7 +86,7 @@ export default {
   },
   footer: { disclaimer: '僅供娛樂與自我探索，不是心理、醫療或智商測驗。', privacy: '隱私', licenses: '授權', links: '頁尾' },
   ads: { label: '廣告' },
-  errors: { notFound: '頁面走丟了', notFoundSub: '連結可能已經過期，不如去玩個測驗吧。', noscript: '需要啟用 JavaScript 才能進行測驗。' },
+  errors: { offline: '載入失敗，請檢查網路後再試一次。', notFound: '頁面走丟了', notFoundSub: '連結可能已經過期，不如去玩個測驗吧。', noscript: '需要啟用 JavaScript 才能進行測驗。' },
   items: {
     key: '鑰匙', umbrella: '雨傘', coffee: '咖啡', glasses: '眼鏡', camera: '相機', headphones: '耳機', lamp: '檯燈', apple: '蘋果', scissors: '剪刀', watch: '手錶',
     smartphone: '手機', backpack: '背包', cat: '貓', fish: '魚', 'flower-2': '花', leaf: '葉子', cloud: '雲', sun: '太陽', palette: '調色盤', pencil: '鉛筆',

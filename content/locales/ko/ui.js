@@ -86,7 +86,7 @@ export default {
   },
   footer: { disclaimer: '재미와 자기 탐색을 위한 콘텐츠예요. 심리·의학·IQ 검사가 아닙니다.', privacy: '개인정보', licenses: '라이선스', links: '하단 메뉴' },
   ads: { label: '광고' },
-  errors: { notFound: '페이지를 찾을 수 없어요', notFoundSub: '오래된 링크일 수 있어요. 대신 테스트를 하나 해 보세요.', noscript: '테스트를 진행하려면 자바스크립트가 필요해요.' },
+  errors: { offline: '불러오지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.', notFound: '페이지를 찾을 수 없어요', notFoundSub: '오래된 링크일 수 있어요. 대신 테스트를 하나 해 보세요.', noscript: '테스트를 진행하려면 자바스크립트가 필요해요.' },
   items: {
     key: '열쇠', umbrella: '우산', coffee: '커피', glasses: '안경', camera: '카메라', headphones: '헤드폰', lamp: '램프', apple: '사과', scissors: '가위', watch: '손목시계',
     smartphone: '휴대폰', backpack: '백팩', cat: '고양이', fish: '물고기', 'flower-2': '꽃', leaf: '나뭇잎', cloud: '구름', sun: '해', palette: '팔레트', pencil: '연필',

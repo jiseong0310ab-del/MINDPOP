@@ -1047,3 +1047,5 @@ body[data-tone="dark"] .share-row .btn-tonal{background:#21192f;color:#f3edff;bo
   .tcard-hook,.tcard-feature .tcard-hook { font-size:12px; }
   .rcard { padding:16px; }
 }
+/* Floating status for pages without an inline status line (e.g. a failed language load). */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;width:max-content;max-width:calc(100% - 32px);margin:0;padding:10px 16px;border-radius:999px;background:#1b1630;color:#fff;box-shadow:0 8px 24px #0d0a1933;pointer-events:none}

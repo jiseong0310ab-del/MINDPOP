@@ -38,12 +38,17 @@ async function loadLocale(lang) {
   }
   return locales[lang];
 }
+let langSeq = 0;
+/** Returns false when a newer language request superseded this one while it loaded. */
 async function setLang(lang) {
+  const seq = ++langSeq;
   const L = await loadLocale(lang);
+  if (seq !== langSeq) return false;
   ctx.lang = lang; ctx.L = L; ctx.t = makeT(L.ui);
   state.lang = lang; persist();
   const l = LANGS.find(x => x.code === lang);
   document.documentElement.lang = l.hreflang;
+  return true;
 }
 
 // ---------- routing ----------
@@ -64,7 +69,14 @@ export function parseRoute(loc) {
 
 function navigate(path, { replace = false } = {}) {
   if (replace) history.replaceState(null, '', path); else history.pushState(null, '', path);
-  route();
+  route().catch(routeFailed);
+}
+function routeFailed(err) {
+  console.error(err);
+  document.documentElement.classList.remove('booting');
+  const m = $('#main');
+  if (m && !m.innerHTML.trim()) m.innerHTML = '<p class="notice">MindPop could not load. Please refresh.</p>';
+  else if (ctx.t) status(ctx.t('errors.offline'));
 }
 
 async function route() {
@@ -77,7 +89,7 @@ async function route() {
     return route();
   }
   const lang = r.lang || state.lang || matchLang(navigator.languages || [navigator.language]);
-  if (lang !== ctx.lang || !ctx.L) await setLang(lang);
+  if ((lang !== ctx.lang || !ctx.L) && !await setLang(lang)) return; // a newer route is loading
   ctx.route = r;
   render();
 }
@@ -129,10 +141,10 @@ function render(opts = {}) {
       const res = isComplete(t, entry.a) ? score(t, entry.a) : null;
       html = resultView(ctx, t, entry, res);
       title = fmtTitle(rt(ctx, t.id, entry.r).name + ' — ' + tt(ctx, t.id).short); desc = tt(ctx, t.id).seo;
-      track('result_view', { test: t.id, lang: ctx.lang });
+      if (!opts.keepShare) track('result_view', { test: t.id, lang: ctx.lang }); // not again on a language switch
       break;
     }
-    case 'collection': html = collectionView(ctx); title = fmtTitle(ctx.t('collection.title')); desc = ctx.t('meta.collectionDesc'); track('collection_view', { lang: ctx.lang }); break;
+    case 'collection': html = collectionView(ctx); title = fmtTitle(ctx.t('collection.title')); desc = ctx.t('meta.collectionDesc'); if (!opts.keepShare) track('collection_view', { lang: ctx.lang }); break;
     case 'privacy': html = privacy(ctx); title = fmtTitle(ctx.t('privacy.title')); desc = ctx.t('privacy.lead'); break;
     default: html = notFound(ctx); title = fmtTitle(ctx.t('errors.notFound'));
   }
@@ -197,6 +209,7 @@ function renderPlay(full) {
   if (full) window.scrollTo(0, 0);
   const stage = main.querySelector('.play-main');
   if (stage && !reduced()) stage.classList.add('is-enter');
+  clearTimeout(memTimer); // a re-render (e.g. language switch) must not leave the old study timer running
   if (play.phase === 'study') {
     const q = t.questions[play.i];
     memTimer = setTimeout(() => { if (play && play.phase === 'study') { play.phase = 'ask'; renderPlay(false); } }, (q.mem.sec || 5) * 1000);
@@ -260,10 +273,13 @@ function showReveal() {
   pendingReveal = null;
 }
 function closeOverlay() {
-  const root = $('#overlay'); if (!root.innerHTML) return;
+  const root = $('#overlay');
   const el = root.firstElementChild;
+  if (!el || el.classList.contains('is-out')) return;
+  // Release the PNG blob however the modal is closed (button, Escape or history navigation).
+  if (root._url) { URL.revokeObjectURL(root._url); root._url = null; root._file = null; }
   document.body.classList.remove('has-overlay');
-  if (el && !reduced()) { el.classList.add('is-out'); setTimeout(() => { root.innerHTML = ''; }, 220); } else root.innerHTML = '';
+  if (!reduced()) { el.classList.add('is-out'); setTimeout(() => { if (root.firstElementChild === el) root.innerHTML = ''; }, 220); } else root.innerHTML = '';
   focusHeading();
 }
 
@@ -273,7 +289,11 @@ const SITE_ORIGIN = () => (location.origin && location.origin !== 'null' ? locat
 const host = () => new URL(SITE_ORIGIN()).host;
 
 function status(msg, el) {
-  const s = el || document.querySelector('[data-status]');
+  let s = el || document.querySelector('#main [data-status]');
+  if (!s && msg) { // pages without an inline status line get a floating toast
+    s = document.getElementById('toast');
+    if (!s) { s = document.createElement('p'); s.id = 'toast'; s.className = 'status toast'; s.setAttribute('role', 'status'); s.setAttribute('aria-live', 'polite'); document.body.appendChild(s); }
+  }
   if (!s) return;
   s.textContent = msg; s.classList.add('is-on');
   clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove('is-on'), 3200);
@@ -363,11 +383,11 @@ function onClick(e) {
   if (act) {
     const name = act.dataset.action;
     if (name === 'close-reveal') { if (e.target.closest('.reveal-card') && !e.target.closest('.reveal-go')) return; e.preventDefault(); closeOverlay(); return; }
-    if (name === 'close-modal') { e.preventDefault(); const r = $('#overlay'); if (r._url) URL.revokeObjectURL(r._url); closeOverlay(); return; }
+    if (name === 'close-modal') { e.preventDefault(); closeOverlay(); return; }
     if (name === 'share-file') { e.preventDefault(); const r = $('#overlay'); navigator.share({ files: [r._file] }).catch(() => {}); return; }
     if (name === 'exit') { e.preventDefault(); navigate(`/${ctx.lang}/tests/${ctx.route.testId}/`); return; }
     if (name === 'back') { e.preventDefault(); back(); return; }
-    if (name === 'mem-ready') { e.preventDefault(); clearTimeout(memTimer); play.phase = 'ask'; renderPlay(false); return; }
+    if (name === 'mem-ready') { e.preventDefault(); if (!play) return; clearTimeout(memTimer); play.phase = 'ask'; renderPlay(false); return; }
     if (name === 'restart') { e.preventDefault(); delete state.drafts[ctx.route.testId]; persist(); play = null; startPlay(getTest(ctx, ctx.route.testId), true); navigate(`/${ctx.lang}/tests/${ctx.route.testId}/play`); return; }
     if (name === 'copy-link') { e.preventDefault(); onCopy(); return; }
     if (name === 'native-share') { e.preventDefault(); onNativeShare(); return; }
@@ -388,7 +408,11 @@ function onClick(e) {
     e.preventDefault();
     const cat = filter.dataset.filter;
     const sec = filter.closest('.section, .page');
-    sec.querySelectorAll('[data-filter]').forEach(f => { f.classList.toggle('is-on', f === filter); f.toggleAttribute('aria-current', f === filter); });
+    sec.querySelectorAll('[data-filter]').forEach(f => {
+      f.classList.toggle('is-on', f === filter);
+      // An empty aria-current means "false" to assistive tech; mirror the server markup instead.
+      if (f === filter) f.setAttribute('aria-current', 'true'); else f.removeAttribute('aria-current');
+    });
     const grid = sec.querySelector('[data-grid]');
     grid.outerHTML = testGrid(ctx, cat, cat === 'all');
     sec.querySelector('[data-cat-intro]').innerHTML = catIntro(ctx, cat);
@@ -410,7 +434,9 @@ async function onChange(e) {
   if (e.target.matches('[data-action="lang"]')) {
     const lang = e.target.value;
     if (!LANG_CODES.includes(lang)) return;
-    try { await setLang(lang); } catch { e.target.value = ctx.lang; return; }
+    let ok = false;
+    try { ok = await setLang(lang); } catch { e.target.value = ctx.lang; status(ctx.t('errors.offline')); return; }
+    if (!ok) return;
     const p = location.pathname.split('/'); p[1] = lang;
     history.replaceState(null, '', p.join('/') + location.search);
     ctx.route = parseRoute(location);
@@ -419,7 +445,7 @@ async function onChange(e) {
 }
 
 function onKey(e) {
-  if (e.key === 'Escape' && $('#overlay').innerHTML) { closeOverlay(); return; }
+  if (e.key === 'Escape' && $('#overlay').firstElementChild) { closeOverlay(); return; }
   if (!play || ctx.route.name !== 'play' || e.metaKey || e.ctrlKey || e.altKey) return;
   if (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
   const btns = [...document.querySelectorAll('.choice')];
@@ -432,12 +458,12 @@ function onKey(e) {
 document.addEventListener('click', onClick);
 document.addEventListener('change', onChange);
 document.addEventListener('keydown', onKey);
-window.addEventListener('popstate', () => { closeOverlay(); route(); });
-window.addEventListener('storage', e => { if (e.key === store.KEY) { Object.assign(state, store.load(TESTS)); } });
-
-route().catch(err => {
-  console.error(err);
-  document.documentElement.classList.remove('booting');
-  const m = $('#main'); if (m && !m.innerHTML.trim()) m.innerHTML = '<p class="notice">MindPop could not load. Please refresh.</p>';
+window.addEventListener('popstate', () => { closeOverlay(); route().catch(routeFailed); });
+window.addEventListener('storage', e => {
+  if (e.key !== store.KEY && e.key !== null) return; // null = the other tab cleared storage
+  Object.assign(state, store.load(TESTS));
+  if (ctx.L && ctx.route.name !== 'play' && !$('#overlay').innerHTML) render({ keepScroll: true, keepShare: true, noFocus: true });
 });
+
+route().catch(routeFailed);
 window.__mindpop = { state, parseRoute, version: BASE };

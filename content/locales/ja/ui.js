@@ -86,7 +86,7 @@ export default {
   },
   footer: { disclaimer: '楽しみと自己理解のためのコンテンツです。心理・医療・IQの検査ではありません。', privacy: 'プライバシー', licenses: 'ライセンス', links: 'フッター' },
   ads: { label: '広告' },
-  errors: { notFound: 'ページが見つかりません', notFoundSub: 'リンクが古いのかもしれません。かわりにテストをどうぞ。', noscript: 'テストを動かすにはJavaScriptが必要です。' },
+  errors: { offline: '読み込めませんでした。通信状況を確認して、もう一度お試しください。', notFound: 'ページが見つかりません', notFoundSub: 'リンクが古いのかもしれません。かわりにテストをどうぞ。', noscript: 'テストを動かすにはJavaScriptが必要です。' },
   items: {
     key: 'カギ', umbrella: 'カサ', coffee: 'コーヒー', glasses: 'メガネ', camera: 'カメラ', headphones: 'ヘッドホン', lamp: 'ランプ', apple: 'リンゴ', scissors: 'ハサミ', watch: '腕時計',
     smartphone: 'スマホ', backpack: 'リュック', cat: 'ネコ', fish: '魚', 'flower-2': '花', leaf: '葉っぱ', cloud: '雲', sun: '太陽', palette: 'パレット', pencil: 'えんぴつ',

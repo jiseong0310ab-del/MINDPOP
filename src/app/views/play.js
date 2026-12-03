@@ -1,0 +1,165 @@
+import { esc, rich, icon, tt, catVars, coverArt, href } from './common.js';
+import { CATS } from '../config.js';
+import { choiceIds, hudState } from '../engine.js';
+
+// ---------- puzzle visuals (language-neutral) ----------
+const SHAPES = {
+  circle: (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,
+  square: (x, y, r, f) => `<rect x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" rx="${r * 0.25}" fill="${f}"/>`,
+  triangle: (x, y, r, f) => `<path d="M${x} ${y - r}L${x + r} ${y + r * 0.8}H${x - r}Z" fill="${f}" stroke-linejoin="round"/>`,
+  diamond: (x, y, r, f) => `<path d="M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z" fill="${f}"/>`,
+  star: (x, y, r, f) => { let d = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; d += (i ? 'L' : 'M') + (x + Math.cos(a) * rr).toFixed(1) + ' ' + (y + Math.sin(a) * rr).toFixed(1); } return `<path d="${d}Z" fill="${f}"/>`; },
+};
+const FILL = { a: '#5b6cff', b: '#ff5c8a', c: '#12b886', d: '#ff9330', e: '#2b2140', o: 'none' };
+/** cell spec: "circle:a:2" => shape:colour:count (count 1-4), or "?" */
+export function cellSVG(spec, size = 64) {
+  if (!spec || spec === '?') return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><text x="32" y="44" text-anchor="middle" font-size="34" font-weight="800" fill="currentColor" opacity=".45">?</text></svg>`;
+  const [shape, col = 'a', cnt = '1', rot = '0'] = spec.split(':');
+  const n = Number(cnt); const f = FILL[col] || col;
+  const pos = { 1: [[32, 32]], 2: [[20, 32], [44, 32]], 3: [[32, 18], [19, 44], [45, 44]], 4: [[20, 20], [44, 20], [20, 44], [44, 44]] }[n] || [[32, 32]];
+  const r = n === 1 ? 20 : n === 2 ? 11 : 10;
+  const draw = SHAPES[shape] || SHAPES.circle;
+  const body = pos.map(([x, y]) => col === 'o' ? draw(x, y, r, 'none').replace('fill="none"', 'fill="none" stroke="#2b2140" stroke-width="3"') : draw(x, y, r, f)).join('');
+  return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><g transform="rotate(${rot} 32 32)">${body}</g></svg>`;
+}
+
+function puzzleVis(v) {
+  if (!v) return '';
+  if (v.type === 'seq') return `<div class="vis-seq" aria-hidden="true">${v.items.map(x => `<span class="${x === '?' ? 'is-q' : ''}">${esc(x)}</span>`).join('')}</div>`;
+  if (v.type === 'grid') return `<div class="vis-grid" style="--cols:${v.cols || 3}" aria-hidden="true">${v.cells.map(c => `<span class="${c === '?' ? 'is-q' : ''}">${cellSVG(c, 56)}</span>`).join('')}</div>`;
+  if (v.type === 'row') return `<div class="vis-row" aria-hidden="true">${v.cells.map(c => `<span class="${c === '?' ? 'is-q' : ''}">${cellSVG(c, 52)}</span>`).join('<i>→</i>')}</div>`;
+  if (v.type === 'boxes') return `<div class="vis-boxes" aria-hidden="true">${v.items.map(x => `<span>${esc(x)}</span>`).join('')}</div>`;
+  return '';
+}
+
+// ---------- memory boards ----------
+export function board(ctx, b, cls = '') {
+  const cols = b.cols || 3;
+  const cells = [];
+  for (let i = 0; i < (b.size || cols * cols); i++) {
+    const it = b.items.find(x => x.at === i);
+    cells.push(`<span class="mem-cell">${it ? `<span class="mem-item" style="--ic:${it.c || '#5b6cff'}">${icon(it.i)}<span class="sr-only">${esc(ctx.t('items.' + it.i))}</span></span>` : ''}</span>`);
+  }
+  return `<div class="mem-board ${cls}" style="--cols:${cols}">${cells.join('')}</div>`;
+}
+function seqStrip(ctx, seq) {
+  return `<ol class="mem-seq">${seq.map((it, i) => `<li style="--ic:${it.c || '#5b6cff'};--d:${i}"><span class="mem-item">${icon(it.i)}</span><span class="sr-only">${esc(ctx.t('items.' + it.i))}</span></li>`).join('')}</ol>`;
+}
+
+// ---------- detect cards (ads, charts, posts) ----------
+function detectCard(ctx, v, Q) {
+  const c = Q.card || {};
+  if (v.type === 'chart') {
+    const max = Math.max(...v.bars), min = v.min ?? 0, h = 150;
+    const bw = 60, gap = 34, w = v.bars.length * (bw + gap) + gap;
+    const ticks = v.ticks || [min, max];
+    const bars = v.bars.map((val, i) => { const bh = Math.max(6, (val - min) / (max - min || 1) * h); return `<rect x="${gap + i * (bw + gap)}" y="${170 - bh}" width="${bw}" height="${bh}" rx="8" fill="${i === v.bars.length - 1 ? '#ff5c8a' : '#5b6cff'}"/><text x="${gap + i * (bw + gap) + bw / 2}" y="${162 - bh}" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${esc(v.labels ? v.labels[i] : val)}</text><text x="${gap + i * (bw + gap) + bw / 2}" y="192" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">${esc((c.x || [])[i] || '')}</text>`; }).join('');
+    return `<figure class="mock mock-chart"><figcaption>${esc(c.title)}</figcaption><svg viewBox="0 0 ${w + 30} 200" role="img" aria-label="${esc(c.title)}"><g transform="translate(30 0)"><path d="M0 170H${w}" stroke="currentColor" opacity=".35"/>${ticks.map((tk, i) => `<text x="-6" y="${170 - (tk - min) / (max - min || 1) * h + 4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${esc(tk)}</text>`).join('')}${bars}</g></svg>${c.note ? `<p class="mock-note">${esc(c.note)}</p>` : ''}</figure>`;
+  }
+  if (v.type === 'ad') return `<figure class="mock mock-ad"><span class="mock-tag">${esc(c.tag || 'AD')}</span><p class="mock-head">${esc(c.title)}</p><p class="mock-body">${esc(c.body)}</p>${c.fine ? `<p class="mock-fine">${esc(c.fine)}</p>` : ''}${c.cta ? `<span class="mock-cta">${esc(c.cta)}</span>` : ''}</figure>`;
+  if (v.type === 'post') return `<figure class="mock mock-post"><div class="mock-user"><span class="mock-ava">${icon(v.icon || 'user-round')}</span><b>${esc(c.user)}</b><small>${esc(c.meta || '')}</small></div><p class="mock-body">${esc(c.body)}</p>${c.stats ? `<p class="mock-stats">${icon('heart')}${esc(c.stats)}</p>` : ''}</figure>`;
+  if (v.type === 'news') return `<figure class="mock mock-news"><span class="mock-src">${esc(c.src || '')}</span><p class="mock-head">${esc(c.title)}</p><p class="mock-body">${esc(c.body)}</p></figure>`;
+  if (v.type === 'msg') return `<figure class="mock mock-msg"><span class="mock-src">${icon('message-circle')}${esc(c.src || '')}</span>${(c.lines || []).map(l => `<p class="bubble in">${esc(l)}</p>`).join('')}</figure>`;
+  return '';
+}
+
+function choiceLabel(ctx, q, Q, cid) {
+  const o = q.opts && q.opts[cid];
+  if (Q && Q[cid] != null) return { text: Q[cid] };
+  if (o == null) return { text: cid };
+  if (typeof o === 'string' || typeof o === 'number') return { text: String(o) };
+  if (o.i) return { text: ctx.t('items.' + o.i), icon: o.i, color: o.c };
+  if (o.color) return { text: ctx.t('colors.' + o.color), swatch: o.hex };
+  if (o.cell) return { text: o.alt || '', cell: o.cell };
+  return { text: String(o.n ?? cid) };
+}
+
+export function choicesHTML(ctx, test, q, Q, selected) {
+  const ids = choiceIds(q);
+  const labels = ids.map(cid => choiceLabel(ctx, q, Q, cid));
+  const short = labels.every(l => (l.text || '').length <= 8 && !l.icon) || labels.every(l => l.cell);
+  const visual = labels.some(l => l.icon || l.swatch || l.cell);
+  const cls = labels.every(l => l.cell) ? 'choices-cells' : visual ? 'choices-visual' : short ? 'choices-grid' : 'choices-list';
+  return `<div class="choices ${cls}" role="group" aria-label="${esc(ctx.t('play.choose'))}">${ids.map((cid, i) => {
+    const l = labels[i];
+    const lead = l.cell ? `<span class="ccell">${cellSVG(l.cell, 48)}</span>` : l.icon ? `<span class="cicon" style="--ic:${l.color || 'var(--c1)'}">${icon(l.icon)}</span>` : l.swatch ? `<span class="cswatch" style="background:${l.swatch}"></span>` : `<span class="ckey" aria-hidden="true">${String.fromCharCode(65 + i)}</span>`;
+    return `<button class="choice" type="button" data-choice="${cid}" aria-pressed="${selected === cid}">${lead}<span class="clabel">${esc(l.text)}</span>${l.cell && l.text ? '' : ''}</button>`;
+  }).join('')}</div>`;
+}
+
+/**
+ * Play screen. s = { test, answers, i, phase }
+ * phase is only used by the memory mode ('study' | 'ask').
+ */
+export function play(ctx, s) {
+  const t = s.test, T = tt(ctx, t.id), q = t.questions[s.i], Q = T.q[q.id] || {};
+  const n = t.questions.length, sel = s.answers[q.id] || null;
+  const dark = CATS[t.cat].dark || t.play === 'scene' && t.cat === 'shadow';
+  const pct = Math.round(s.i / n * 100);
+  let stage = '', choices = choicesHTML(ctx, t, q, Q, sel);
+  const kicker = (txt, ic) => `<p class="q-kicker">${ic ? icon(ic) : ''}${esc(txt)}</p>`;
+  const prompt = Q.prompt ? `<h1 class="q-prompt" id="q-prompt">${rich(Q.prompt)}</h1>` : '';
+
+  switch (t.play) {
+    case 'puzzle':
+      stage = `${kicker(ctx.t('play.qn', { n: s.i + 1 }) + ' · ' + (T.areas ? T.areas[q.area] : ''), 'puzzle')}${prompt}${puzzleVis(q.vis)}`;
+      break;
+    case 'memory': {
+      if (s.phase === 'study' && q.mem) {
+        const secs = q.mem.sec || 5;
+        stage = `${kicker(ctx.t('play.memorize'), 'eye')}<p class="mem-hint">${esc(Q.study || ctx.t('play.memorizeHint'))}</p>${q.mem.seq ? seqStrip(ctx, q.mem.seq) : board(ctx, q.mem)}<div class="mem-timer" aria-hidden="true"><i style="animation-duration:${secs}s"></i></div><button class="btn btn-primary btn-block" type="button" data-action="mem-ready">${esc(ctx.t('play.ready'))}</button>`;
+        choices = '';
+      } else {
+        stage = `${kicker(ctx.t('play.qn', { n: s.i + 1 }), 'scan-eye')}${q.cmp ? `<p class="mem-hint">${esc(ctx.t('play.now'))}</p>${board(ctx, q.cmp, 'is-after')}` : ''}${prompt}`;
+      }
+      break;
+    }
+    case 'detect':
+      stage = `${kicker(ctx.t('play.case', { n: s.i + 1 }), 'search')}${detectCard(ctx, q.vis || {}, Q)}${prompt}`;
+      break;
+    case 'chat': {
+      const prev = s.i > 0 ? t.questions[s.i - 1] : null;
+      const prevQ = prev && T.q[prev.id];
+      const prevMine = prev && s.answers[prev.id] && prevQ ? prevQ[s.answers[prev.id]] : '';
+      const msgs = (Q.msg || []).map((m, k) => `<p class="bubble in" style="--d:${k}">${esc(m)}</p>`).join('');
+      stage = `<div class="chat">
+  <div class="chat-head"><span class="chat-ava" aria-hidden="true">${icon(T.peerIcon || 'user-round')}</span><span><b>${esc(T.peer || '')}</b><small>${esc(ctx.t('play.online'))}</small></span></div>
+  <div class="chat-log">${prevMine ? `<p class="bubble out is-past">${esc(prevMine)}</p>` : ''}${Q.sys ? `<p class="chat-sys">${esc(Q.sys)}</p>` : ''}${msgs}</div>
+</div>${prompt.replace('q-prompt', 'q-prompt q-prompt-chat')}`;
+      choices = choices.replace('class="choices ', 'class="choices choices-reply ');
+      break;
+    }
+    case 'sim': {
+      const hud = hudState(t, s.answers, s.i);
+      stage = `<div class="hud" aria-label="${esc(ctx.t('play.status'))}">${(t.hud || []).map(h => `<div class="hud-item"><span class="hud-ic">${icon(h.icon)}</span><span><b data-hud="${h.id}">${esc(h.fmt === 'money' ? (T.money || '{n}').replace('{n}', hud[h.id].toLocaleString()) : hud[h.id])}</b><small>${esc((T.hud || {})[h.id] || h.id)}</small></span></div>`).join('')}</div>
+<div class="event-card">${Q.ev ? `<span class="event-tag">${icon(q.icon || 'zap')}${esc(Q.ev)}</span>` : ''}<p>${rich(Q.ctx || '')}</p></div>${prompt}`;
+      break;
+    }
+    case 'story':
+      stage = `<div class="paper"><p class="chapter">${esc(ctx.t('play.chapter', { n: s.i + 1 }))}${Q.chap ? ' · ' + esc(Q.chap) : ''}</p><p class="story-text">${rich(Q.text || Q.ctx || '')}</p></div>${prompt}`;
+      break;
+    default: // scene
+      stage = `<div class="scene-card">${q.icon ? `<span class="scene-ic" aria-hidden="true">${icon(q.icon)}</span>` : ''}<span class="scene-no">${esc(ctx.t('play.scene', { n: String(s.i + 1).padStart(2, '0') }))}</span>${Q.ctx ? `<p class="scene-ctx">${rich(Q.ctx)}</p>` : ''}</div>${prompt}`;
+  }
+
+  return `<div class="page page-play mode-${t.play} ${dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
+<div class="play-bar">
+  <button class="icon-btn" type="button" data-action="exit" aria-label="${esc(ctx.t('play.close'))}">${icon('x')}</button>
+  <div class="play-progress"><div class="pbar" role="progressbar" aria-label="${esc(ctx.t('play.progress'))}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${s.i}"><i style="width:${pct}%"></i></div><span class="pcount">${s.i + 1}<span>/${n}</span></span></div>
+  <span class="play-name">${esc(T.short)}</span>
+</div>
+<div class="play-layout">
+  <aside class="play-aside" aria-hidden="true"><div class="play-aside-art">${coverArt(t)}</div><p>${esc(T.title)}</p><ol class="pdots">${t.questions.map((x, k) => `<li class="${k < s.i ? 'is-done' : k === s.i ? 'is-cur' : ''}"></li>`).join('')}</ol></aside>
+  <section class="play-main" data-q="${q.id}" aria-labelledby="q-prompt">
+    <div class="stage">${stage}</div>
+    ${choices}
+    <div class="play-foot">
+      <button class="btn btn-quiet btn-sm" type="button" data-action="back">${icon('chevron-left')}${esc(ctx.t(s.i === 0 ? 'play.toIntro' : 'play.back'))}</button>
+      <span class="autosave">${icon('check')}${esc(ctx.t('play.saved'))}</span>
+    </div>
+  </section>
+</div>
+</div>`;
+}
+
+export function playHref(ctx, t) { return href(ctx.lang, '/tests/' + t.id + '/play'); }

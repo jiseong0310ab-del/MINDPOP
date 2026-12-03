@@ -1,0 +1,437 @@
+// MindPop browser controller: routing, play loop, autosave, sharing, collection.
+import { TESTS } from './catalog.js';
+import { LANG_CODES, LANGS, SITE, matchLang } from './config.js';
+import { score, sanitizeAnswers, firstUnanswered, validShared, sharePath, isComplete } from './engine.js';
+import * as store from './store.js';
+import { track } from './analytics.js';
+import { mountAds, maybeInterstitial } from './ads.js';
+import { makeT, header, tabbar, footer, esc, icon, tt, rt, getTest, resultArt } from './views/common.js';
+import { home, testsPage, intro, privacy, notFound, catIntro, testGrid } from './views/pages.js';
+import { play as playView } from './views/play.js';
+import { result as resultView, reveal as revealView } from './views/result.js';
+import { collection as collectionView, profileTitle, buildProfile } from './views/collection.js';
+import { characterSVG } from './character.js';
+
+const BASE = new URL('./', import.meta.url).href;
+const $ = s => document.querySelector(s);
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state = store.load(TESTS);
+const locales = {};
+const ctx = { lang: 'en', L: null, t: null, tests: TESTS, state, route: { name: 'home', query: {} } };
+let play = null;        // { test, answers, i, phase }
+let busy = false;       // ignore taps during question transition
+let memTimer = 0;
+let pendingReveal = null;
+let completions = 0;
+let lastRenderedLang = null;
+
+const persist = () => store.save(state);
+const session = { get: k => { try { return sessionStorage.getItem('mp:' + k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem('mp:' + k, v); } catch { /* ignore */ } }, del: k => { try { sessionStorage.removeItem('mp:' + k); } catch { /* ignore */ } } };
+
+async function loadLocale(lang) {
+  if (!locales[lang]) {
+    const res = await fetch(BASE + 'locales/' + lang + '.json');
+    if (!res.ok) throw new Error('locale ' + lang);
+    locales[lang] = await res.json();
+  }
+  return locales[lang];
+}
+async function setLang(lang) {
+  const L = await loadLocale(lang);
+  ctx.lang = lang; ctx.L = L; ctx.t = makeT(L.ui);
+  state.lang = lang; persist();
+  const l = LANGS.find(x => x.code === lang);
+  document.documentElement.lang = l.hreflang;
+}
+
+// ---------- routing ----------
+export function parseRoute(loc) {
+  const parts = loc.pathname.split('/').filter(Boolean);
+  const query = Object.fromEntries(new URLSearchParams(loc.search));
+  const lang = LANG_CODES.includes(parts[0]) ? parts[0] : null;
+  const r = { lang, name: 'notfound', query, testId: null };
+  if (!lang) { r.name = parts.length ? 'notfound' : 'root'; return r; }
+  const [, a, b, c] = parts;
+  if (!a) r.name = 'home';
+  else if (a === 'tests' && !b) r.name = 'tests';
+  else if (a === 'tests' && b && TESTS.some(t => t.id === b)) { r.testId = b; r.name = !c ? 'intro' : c === 'play' ? 'play' : c === 'result' ? 'result' : 'notfound'; }
+  else if (a === 'collection' && !b) r.name = 'collection';
+  else if (a === 'privacy' && !b) r.name = 'privacy';
+  return r;
+}
+
+function navigate(path, { replace = false } = {}) {
+  if (replace) history.replaceState(null, '', path); else history.pushState(null, '', path);
+  route();
+}
+
+async function route() {
+  clearTimeout(memTimer);
+  const r = parseRoute(location);
+  if (r.name === 'root') {
+    const lang = state.lang || matchLang(navigator.languages || [navigator.language]);
+    history.replaceState(null, '', '/' + lang + '/' + location.search);
+    return route();
+  }
+  const lang = r.lang || state.lang || matchLang(navigator.languages || [navigator.language]);
+  if (lang !== ctx.lang || !ctx.L) await setLang(lang);
+  ctx.route = r;
+  render();
+}
+
+// ---------- rendering ----------
+function setMeta(title, desc) {
+  document.title = title;
+  const m = document.querySelector('meta[name="description"]');
+  if (m && desc) m.setAttribute('content', desc);
+}
+
+function setTone() {
+  const dark = !!document.querySelector('#main .page.is-dark');
+  document.body.dataset.tone = dark ? 'dark' : 'light';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', dark ? '#120e22' : '#f7f6fb');
+}
+
+function renderChrome() {
+  const top = $('#topbar'), tab = $('#tabbar'), foot = $('#site-foot');
+  if (top) top.innerHTML = header(ctx);
+  if (tab) tab.innerHTML = tabbar(ctx);
+  if (foot && lastRenderedLang !== ctx.lang) foot.innerHTML = footer(ctx);
+  lastRenderedLang = ctx.lang;
+  document.body.dataset.route = ctx.route.name;
+}
+
+function render(opts = {}) {
+  const r = ctx.route, main = $('#main');
+  let html = '', title = ctx.t('meta.homeTitle'), desc = ctx.t('meta.homeDesc');
+  const fmtTitle = s => ctx.t('meta.titleFmt', { title: s });
+  const t = r.testId ? getTest(ctx, r.testId) : null;
+  if (r.name === 'play' && t) return renderPlay(true);
+  switch (r.name) {
+    case 'home': html = home(ctx); break;
+    case 'tests': html = testsPage(ctx); title = fmtTitle(ctx.t('tests.title')); desc = ctx.t('meta.testsDesc'); break;
+    case 'intro': {
+      let shared = null;
+      if (r.query.r !== undefined) {
+        const v = validShared(t, r.query.r, r.query.s);
+        shared = v ? { ok: true, ...v } : { invalid: true };
+        if (v && !opts.keepShare) { session.set('fromShare', t.id); track('shared_link_open', { test: t.id, lang: ctx.lang, source: 'shared' }); }
+      }
+      html = intro(ctx, shared); title = fmtTitle(tt(ctx, t.id).title); desc = tt(ctx, t.id).seo; break;
+    }
+    case 'result': {
+      const entry = state.results[t.id];
+      if (!entry) { navigate(`/${ctx.lang}/tests/${t.id}/`, { replace: true }); return; }
+      const res = isComplete(t, entry.a) ? score(t, entry.a) : null;
+      html = resultView(ctx, t, entry, res);
+      title = fmtTitle(rt(ctx, t.id, entry.r).name + ' — ' + tt(ctx, t.id).short); desc = tt(ctx, t.id).seo;
+      track('result_view', { test: t.id, lang: ctx.lang });
+      break;
+    }
+    case 'collection': html = collectionView(ctx); title = fmtTitle(ctx.t('collection.title')); desc = ctx.t('meta.collectionDesc'); track('collection_view', { lang: ctx.lang }); break;
+    case 'privacy': html = privacy(ctx); title = fmtTitle(ctx.t('privacy.title')); desc = ctx.t('privacy.lead'); break;
+    default: html = notFound(ctx); title = fmtTitle(ctx.t('errors.notFound'));
+  }
+  renderChrome();
+  main.innerHTML = html;
+  setTone();
+  setMeta(title, desc);
+  document.documentElement.classList.remove('booting');
+  afterRender();
+  if (!opts.keepScroll) window.scrollTo(0, 0);
+  if (r.name === 'result' && pendingReveal && pendingReveal.test === r.testId) showReveal();
+  else if (!opts.noFocus) focusHeading();
+}
+
+function focusHeading() {
+  const h = $('#main h1');
+  if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+}
+
+function afterRender() {
+  mountAds(document);
+  const filters = $('#main [data-filter]') ? true : false;
+  if (filters && ctx.route.name === 'home') { /* in-place filter handled by click delegate */ }
+}
+
+// ---------- play ----------
+function startPlay(t, fresh) {
+  const d = state.drafts[t.id];
+  if (!fresh && d && Object.keys(d.a).length) {
+    const answers = sanitizeAnswers(t, d.a);
+    const i = Math.min(Number.isInteger(d.i) ? d.i : firstUnanswered(t, answers), t.questions.length - 1);
+    play = { test: t, answers, i, phase: 'ask' };
+  } else {
+    play = { test: t, answers: {}, i: 0, phase: 'ask' };
+    track('test_start', { test: t.id, lang: ctx.lang });
+    if (session.get('fromShare') === t.id) { track('shared_link_test_start', { test: t.id, lang: ctx.lang, source: 'shared' }); session.del('fromShare'); }
+    if (session.get('fromNext') === t.id) { track('next_test_start', { test: t.id, lang: ctx.lang, source: 'result' }); session.del('fromNext'); }
+  }
+  setPhase();
+}
+function setPhase() {
+  const q = play.test.questions[play.i];
+  play.phase = q.mem && !play.answers[q.id] ? 'study' : 'ask';
+}
+function saveDraft() {
+  if (!play) return;
+  if (!Object.keys(play.answers).length) { delete state.drafts[play.test.id]; persist(); return; }
+  state.drafts[play.test.id] = { a: { ...play.answers }, i: play.i, t: Date.now() };
+  persist();
+}
+
+function renderPlay(full) {
+  const t = getTest(ctx, ctx.route.testId);
+  if (!play || play.test.id !== t.id) startPlay(t, false);
+  renderChrome();
+  const main = $('#main');
+  main.innerHTML = playView(ctx, play);
+  setTone();
+  document.documentElement.classList.remove('booting');
+  const T = tt(ctx, t.id);
+  setMeta(ctx.t('meta.titleFmt', { title: T.title }), T.seo);
+  if (full) window.scrollTo(0, 0);
+  const stage = main.querySelector('.play-main');
+  if (stage && !reduced()) stage.classList.add('is-enter');
+  if (play.phase === 'study') {
+    const q = t.questions[play.i];
+    memTimer = setTimeout(() => { if (play && play.phase === 'study') { play.phase = 'ask'; renderPlay(false); } }, (q.mem.sec || 5) * 1000);
+  }
+  const prompt = main.querySelector('#q-prompt') || main.querySelector('.q-kicker');
+  if (prompt) { prompt.setAttribute('tabindex', '-1'); prompt.focus({ preventScroll: true }); }
+}
+
+function choose(cid) {
+  if (!play || busy) return;
+  const t = play.test, q = t.questions[play.i];
+  play.answers[q.id] = cid;
+  saveDraft();
+  document.querySelectorAll('.choice').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.choice === cid)));
+  busy = true;
+  const delay = reduced() ? 60 : t.play === 'chat' ? 420 : t.play === 'sim' ? 360 : 260;
+  if (t.play === 'chat' && !reduced()) {
+    const log = document.querySelector('.chat-log');
+    if (log) { const p = document.createElement('p'); p.className = 'bubble out is-sending'; p.textContent = tt(ctx, t.id).q[q.id][cid]; log.appendChild(p); }
+  }
+  setTimeout(() => {
+    busy = false;
+    if (play.i < t.questions.length - 1) { play.i++; setPhase(); saveDraft(); renderPlay(false); scrollPlayTop(); }
+    else finish();
+  }, delay);
+}
+function scrollPlayTop() { const el = $('.play-bar'); if (el && window.scrollY > 40) window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); }
+
+function back() {
+  if (!play) return;
+  if (play.i > 0) { play.i--; play.phase = 'ask'; saveDraft(); renderPlay(false); }
+  else navigate(`/${ctx.lang}/tests/${play.test.id}/`);
+}
+
+function finish() {
+  const t = play.test;
+  const res = score(t, play.answers);
+  const info = store.recordResult(state, t, res, play.answers);
+  persist();
+  completions++;
+  track('test_complete', { test: t.id, lang: ctx.lang });
+  pendingReveal = { test: t.id, isNew: info.isNew };
+  play = null;
+  maybeInterstitial(completions);
+  navigate(`/${ctx.lang}/tests/${t.id}/result`, { replace: true });
+}
+
+// ---------- reveal ----------
+function showReveal() {
+  const t = getTest(ctx, pendingReveal.test); const entry = state.results[t.id];
+  const root = $('#overlay');
+  root.innerHTML = revealView(ctx, t, entry.r, t.kind === 'quiz' ? entry.s : null, pendingReveal.isNew);
+  document.body.classList.add('has-overlay');
+  const el = root.querySelector('.reveal');
+  requestAnimationFrame(() => el.classList.add(reduced() ? 'is-static' : 'is-play'));
+  setTimeout(() => root.querySelector('.reveal-go')?.focus(), reduced() ? 0 : 900);
+  state.seen[t.id] = entry.r; persist();
+  pendingReveal = null;
+}
+function closeOverlay() {
+  const root = $('#overlay'); if (!root.innerHTML) return;
+  const el = root.firstElementChild;
+  document.body.classList.remove('has-overlay');
+  if (el && !reduced()) { el.classList.add('is-out'); setTimeout(() => { root.innerHTML = ''; }, 220); } else root.innerHTML = '';
+  focusHeading();
+}
+
+// ---------- share ----------
+function shareURL(t, entry) { return SITE_ORIGIN() + sharePath(ctx.lang, t.id, entry.r, t.kind === 'quiz' ? entry.s : null); }
+const SITE_ORIGIN = () => (location.origin && location.origin !== 'null' ? location.origin : SITE.url);
+const host = () => new URL(SITE.url).host;
+
+function status(msg, el) {
+  const s = el || document.querySelector('[data-status]');
+  if (!s) return;
+  s.textContent = msg; s.classList.add('is-on');
+  clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove('is-on'), 3200);
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* fallback */ }
+  try {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch { return false; }
+}
+
+async function onCopy() {
+  const t = getTest(ctx, ctx.route.testId), entry = state.results[t.id];
+  track('share_click', { test: t.id, lang: ctx.lang, method: 'link' });
+  const ok = await copyText(shareURL(t, entry));
+  status(ok ? ctx.t('result.copied') : ctx.t('result.copyFail') + ' ' + shareURL(t, entry));
+}
+async function onNativeShare() {
+  const t = getTest(ctx, ctx.route.testId), entry = state.results[t.id];
+  const R = rt(ctx, t.id, entry.r);
+  track('share_click', { test: t.id, lang: ctx.lang, method: 'native' });
+  const url = shareURL(t, entry);
+  if (navigator.share) {
+    try { await navigator.share({ title: 'MindPop — ' + tt(ctx, t.id).title, text: ctx.t('result.shareText', { name: R.name, line: R.line }), url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const ok = await copyText(url);
+  status(ok ? ctx.t('result.copied') : ctx.t('result.shareFail'));
+}
+
+async function onSaveImage(format) {
+  const t = getTest(ctx, ctx.route.testId), entry = state.results[t.id];
+  const R = rt(ctx, t.id, entry.r);
+  track('share_click', { test: t.id, lang: ctx.lang, method: format === 'story' ? 'image-story' : 'image-feed' });
+  status(ctx.t('result.making'));
+  try {
+    const { drawResultCard, canvasToBlob } = await import('./card.js');
+    const def = t.results.find(r => r.id === entry.r);
+    const cv = await drawResultCard({
+      lang: ctx.lang, cat: t.cat, format, svg: characterSVG(def.art, { uid: 'png', forceVector: true }),
+      testTitle: tt(ctx, t.id).title, catName: ctx.t('cat.' + t.cat + '.name'), name: R.name, line: R.line,
+      score: t.kind === 'quiz' ? ctx.t('result.score', { n: entry.s, total: t.questions.length }) : '',
+      tagline: ctx.t('brand.tagline'), host: host(), cta: ctx.t('result.cardCta'),
+    });
+    const blob = await canvasToBlob(cv);
+    openImageModal(blob, `mindpop-${t.id}-${entry.r}-${format}.png`);
+    status('');
+  } catch (e) { console.warn(e); status(ctx.t('result.imageFail')); }
+}
+
+async function onSaveProfile() {
+  const p = buildProfile(TESTS, state.results);
+  if (p.level === 0) return;
+  track('share_click', { lang: ctx.lang, method: 'profile' });
+  try {
+    const { drawProfileCard, canvasToBlob } = await import('./card.js');
+    const svgs = p.done.map(d => characterSVG(d.test.results.find(r => r.id === d.resultId).art, { uid: 'pp' + d.test.id, forceVector: true }));
+    const title = p.level === 1 ? ctx.t('profile.coreIs', { noun: ctx.t('traits.' + p.top + '.noun') }) : profileTitle(ctx, p);
+    const cv = await drawProfileCard({ lang: ctx.lang, title, level: ctx.t('profile.level' + p.level), sub: ctx.t('traits.' + p.top + '.desc'), kws: [p.top, p.second, p.third].map(k => ctx.t('traits.' + k + '.adj')), svgs, host: host(), tagline: ctx.t('brand.tagline'), n: p.n, total: p.total });
+    openImageModal(await canvasToBlob(cv), 'mindpop-profile.png');
+  } catch (e) { console.warn(e); status(ctx.t('result.imageFail')); }
+}
+
+function openImageModal(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
+  const canShareFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+  const root = $('#overlay');
+  root.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(ctx.t('result.imageReady'))}"><div class="modal-card">
+  <button class="icon-btn modal-x" type="button" data-action="close-modal" aria-label="${esc(ctx.t('play.close'))}">${icon('x')}</button>
+  <p class="modal-title">${esc(ctx.t('result.imageReady'))}</p>
+  <img class="modal-img" src="${url}" alt="${esc(ctx.t('result.imageAlt'))}">
+  <p class="fine">${esc(ctx.t('result.imageHint'))}</p>
+  <div class="modal-actions">${canShareFile ? `<button class="btn btn-primary" type="button" data-action="share-file">${icon('share')}${esc(ctx.t('result.shareImage'))}</button>` : ''}<a class="btn ${canShareFile ? 'btn-tonal' : 'btn-primary'}" href="${url}" download="${esc(name)}">${icon('download')}${esc(ctx.t('result.download'))}</a></div>
+</div></div>`;
+  document.body.classList.add('has-overlay');
+  root.querySelector('.modal-x').focus();
+  root._file = file; root._url = url;
+}
+
+// ---------- events ----------
+function onClick(e) {
+  const a = e.target.closest('a');
+  const act = e.target.closest('[data-action]');
+  if (act) {
+    const name = act.dataset.action;
+    if (name === 'close-reveal') { if (e.target.closest('.reveal-card') && !e.target.closest('.reveal-go')) return; e.preventDefault(); closeOverlay(); return; }
+    if (name === 'close-modal') { e.preventDefault(); const r = $('#overlay'); if (r._url) URL.revokeObjectURL(r._url); closeOverlay(); return; }
+    if (name === 'share-file') { e.preventDefault(); const r = $('#overlay'); navigator.share({ files: [r._file] }).catch(() => {}); return; }
+    if (name === 'exit') { e.preventDefault(); navigate(`/${ctx.lang}/tests/${ctx.route.testId}/`); return; }
+    if (name === 'back') { e.preventDefault(); back(); return; }
+    if (name === 'mem-ready') { e.preventDefault(); clearTimeout(memTimer); play.phase = 'ask'; renderPlay(false); return; }
+    if (name === 'restart') { e.preventDefault(); delete state.drafts[ctx.route.testId]; persist(); play = null; startPlay(getTest(ctx, ctx.route.testId), true); navigate(`/${ctx.lang}/tests/${ctx.route.testId}/play`); return; }
+    if (name === 'start' || name === 'retake') { const id = ctx.route.testId; if (!state.drafts[id]) { play = null; startPlay(getTest(ctx, id), true); } }
+    if (name === 'copy-link') { e.preventDefault(); onCopy(); return; }
+    if (name === 'native-share') { e.preventDefault(); onNativeShare(); return; }
+    if (name === 'save-image') { e.preventDefault(); onSaveImage(act.dataset.format || 'feed'); return; }
+    if (name === 'save-profile') { e.preventDefault(); onSaveProfile(); return; }
+    if (name === 'clear-data') {
+      e.preventDefault();
+      if (!confirm(ctx.t('privacy.confirm'))) return;
+      store.clearAll(); Object.assign(state, store.empty(), { lang: ctx.lang }); persist(); play = null;
+      render({ keepScroll: true, noFocus: true }); status(ctx.t('privacy.cleared'));
+      return;
+    }
+  }
+  const choice = e.target.closest('.choice');
+  if (choice && play) { e.preventDefault(); choose(choice.dataset.choice); return; }
+  const filter = e.target.closest('[data-filter]');
+  if (filter) {
+    e.preventDefault();
+    const cat = filter.dataset.filter;
+    const sec = filter.closest('.section, .page');
+    sec.querySelectorAll('[data-filter]').forEach(f => { f.classList.toggle('is-on', f === filter); f.toggleAttribute('aria-current', f === filter); });
+    const grid = sec.querySelector('[data-grid]');
+    grid.outerHTML = testGrid(ctx, cat, cat === 'all');
+    sec.querySelector('[data-cat-intro]').innerHTML = catIntro(ctx, cat);
+    if (ctx.route.name === 'tests') history.replaceState(null, '', `/${ctx.lang}/tests/${cat === 'all' ? '' : '?cat=' + cat}`);
+    mountAds(sec);
+    return;
+  }
+  if (a && a.hasAttribute('data-link') && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !a.target) {
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin) return;
+    e.preventDefault();
+    if (a.closest('.rsec-next')) { const id = u.pathname.split('/')[3]; if (id) session.set('fromNext', id); }
+    if (u.pathname === location.pathname && u.search === location.search) { window.scrollTo(0, 0); return; }
+    navigate(u.pathname + u.search + u.hash);
+  }
+}
+
+async function onChange(e) {
+  if (e.target.matches('[data-action="lang"]')) {
+    const lang = e.target.value;
+    if (!LANG_CODES.includes(lang)) return;
+    try { await setLang(lang); } catch { e.target.value = ctx.lang; return; }
+    const p = location.pathname.split('/'); p[1] = lang;
+    history.replaceState(null, '', p.join('/') + location.search);
+    ctx.route = parseRoute(location);
+    if (ctx.route.name === 'play') renderPlay(false); else render({ keepScroll: true, keepShare: true, noFocus: true });
+  }
+}
+
+function onKey(e) {
+  if (e.key === 'Escape' && $('#overlay').innerHTML) { closeOverlay(); return; }
+  if (!play || ctx.route.name !== 'play' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+  const btns = [...document.querySelectorAll('.choice')];
+  const idx = '1234'.indexOf(e.key) >= 0 ? '1234'.indexOf(e.key) : 'abcd'.indexOf(e.key.toLowerCase());
+  if (idx >= 0 && btns[idx] && e.key.length === 1) { e.preventDefault(); choose(btns[idx].dataset.choice); }
+  else if (e.key === 'Backspace') { e.preventDefault(); back(); }
+  else if (e.key === 'Enter' && play.phase === 'study') { e.preventDefault(); clearTimeout(memTimer); play.phase = 'ask'; renderPlay(false); }
+}
+
+document.addEventListener('click', onClick);
+document.addEventListener('change', onChange);
+document.addEventListener('keydown', onKey);
+window.addEventListener('popstate', () => { closeOverlay(); route(); });
+window.addEventListener('storage', e => { if (e.key === store.KEY) { Object.assign(state, store.load(TESTS)); } });
+
+route().catch(err => {
+  console.error(err);
+  document.documentElement.classList.remove('booting');
+  const m = $('#main'); if (m && !m.innerHTML.trim()) m.innerHTML = '<p class="notice">MindPop could not load. Please refresh.</p>';
+});
+window.__mindpop = { state, parseRoute, version: BASE };

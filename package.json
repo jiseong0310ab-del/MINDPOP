@@ -2,7 +2,15 @@
   "name": "mindpop",
   "private": true,
   "type": "module",
+  "description": "MindPop — free interactive self-discovery tests. Static site, no runtime dependencies.",
+  "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --check public/app.js && node tests/engine.test.js"
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs 8000",
+    "serve": "node scripts/serve.mjs 8000",
+    "validate": "node scripts/validate-cli.mjs",
+    "test": "node --test tests/*.test.js && node scripts/build.mjs",
+    "test:e2e": "node qa/e2e.mjs",
+    "og": "node scripts/og.mjs"
   }
 }

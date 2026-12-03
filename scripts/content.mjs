@@ -5,7 +5,26 @@ import { pathToFileURL } from 'node:url';
 
 export async function loadContent(root) {
   const imp = p => import(pathToFileURL(path.join(root, p)).href);
-  const { TESTS } = await imp('content/tests/index.js');
+  const { TESTS: source } = await imp('content/tests/index.js');
+  const TESTS = structuredClone(source);
+  // Automatic local art discovery. Vector definitions remain the fallback for locked
+  // silhouettes and failed raster loads. Explicit overrides must exist on disk.
+  const staticRoot = path.join(root, 'static');
+  function attach(art, id, name) {
+    if (!art) return;
+    if (art.image) {
+      if (!/^\/art\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:webp|png|jpe?g)$/i.test(art.image) || !fs.existsSync(path.join(staticRoot, art.image))) throw Error('Missing or invalid art path: ' + art.image);
+      return;
+    }
+    for (const ext of ['webp', 'png', 'jpg', 'jpeg']) {
+      const rel = `/art/${id}/${name}.${ext}`;
+      if (fs.existsSync(path.join(staticRoot, rel))) { art.image = rel; return; }
+    }
+  }
+  for (const t of TESTS) {
+    attach(t.cover, t.id, 'cover');
+    for (const r of t.results) attach(r.art, t.id, r.id);
+  }
   const { LANGS } = await imp('src/app/config.js');
   const LOCALES = {};
   for (const { code } of LANGS) {

@@ -87,13 +87,8 @@ function roundRect(ctx, x, y, w, h, r) {
 
 function background(ctx, W, H, cat) {
   const c = CATS[cat];
-  const g = ctx.createLinearGradient(0, 0, W, H);
-  if (c.dark) { g.addColorStop(0, '#352943'); g.addColorStop(1, '#191321'); }
-  else { g.addColorStop(0, c.bg); g.addColorStop(1, c.c2); }
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  const blob = (x, y, r, col, a) => { const rg = ctx.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col + a); rg.addColorStop(1, col + '00'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H); };
-  blob(W * 0.85, H * 0.12, W * 0.55, c.c1, c.dark ? '55' : '33');
-  blob(W * 0.1, H * 0.7, W * 0.6, c.c2, c.dark ? '33' : '55');
+  ctx.fillStyle = c.dark ? '#312140' : c.c2;
+  ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = c.dark ? '#ffffff26' : '#ffffffb0';
   ctx.lineWidth = 3;
   roundRect(ctx, 26, 26, W - 52, H - 52, 42); ctx.stroke();
@@ -103,8 +98,8 @@ function brand(ctx, x, y, size, ink, accent, family) {
   ctx.textAlign = 'left'; ctx.font = `800 ${size}px ${FONTS.en}`;
   ctx.fillStyle = ink; ctx.fillText('mind', x, y);
   const w = ctx.measureText('mind').width;
-  ctx.fillStyle = accent; ctx.fillText('pop', x + w, y);
-  return w + ctx.measureText('pop').width;
+  ctx.fillStyle = accent; ctx.fillText('pop.', x + w, y);
+  return w + ctx.measureText('pop.').width;
 }
 
 function pill(ctx, text, xRight, y, size, bg, fg, family) {
@@ -147,9 +142,13 @@ export async function drawResultCard(d) {
   const quoteSpace = lFit.lines.length * lFit.size * 1.4;
   const artH = Math.max(100, Math.min(story ? 820 : 600, footerLimit - cy - scoreSpace - titleSpace - quoteSpace - 66));
   const artW = Math.min(W - pad * 2, artH / 1.1);
-  const glow = ctx.createRadialGradient(W / 2, cy + artH * 0.5, 10, W / 2, cy + artH * 0.5, artH * 0.55);
-  glow.addColorStop(0, c.dark ? '#8a6bff55' : '#ffffffee'); glow.addColorStop(1, c.dark ? '#8a6bff00' : '#ffffff00');
-  ctx.fillStyle = glow; ctx.fillRect(0, cy - 20, W, artH + 40);
+  // Thin elliptical rings match the on-screen collectible poster.
+  if (typeof ctx.ellipse === 'function') {
+    ctx.strokeStyle = c.dark ? '#ffffff40' : '#ffffffc0'; ctx.lineWidth = 3;
+    for (const angle of [-0.44,0.56]) {
+      ctx.beginPath(); ctx.ellipse(W/2,cy+artH/2,Math.min(W*.40,artH*.65),artH*.34,angle,0,Math.PI*2); ctx.stroke();
+    }
+  }
   try {
     const img = await loadArt(d.svg, d.imagePath, artW * 2, artH * 2);
     containArt(ctx, img, (W - artW) / 2, cy, artW, artH);

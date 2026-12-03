@@ -8,3 +8,8 @@ Design intent: clean editorial mobile shell, dimensional collectible content, or
 - Asset placement: static/art/<test-id>/cover.webp and static/art/<test-id>/<result-id>.webp (recommended 768–1024px transparent WebP or PNG; keep optimized). Set cover.image or result.art.image to /art/...; keep vector spec for silhouettes and export fallback. Build copies static assets. The same art path is passed to canvas exports.
 - Do not add real advertisements or analytics before approval.
 - QA: screenshot checks at 375/390/430px and desktop, all five locales, feed/story exports on actual iPhone Safari. Node-based render checks are not visual QA.
+
+## v0.4 asset handoff
+Drop an original WebP or PNG at the documented path. The build now discovers it automatically, without editing test definitions; explicit references must point to a real local file. The same asset feeds the catalog, result cards, collection and share export. Keep existing vector fallback. Asset production and visual acceptance remain separate tasks.
+
+First collection: brain (cover, gut, clue, pattern, architect, master), shadow (cover, judge, rival, ledger, wall, control), love (cover, strategist, direct, joker, romantic, keeper), startup (cover, hunter, maker, community, fixer, storyteller). 24 individual images total. Use a consistent camera, scale and light, but do not use recolors alone to distinguish personalities. Avoid text in the artwork. The artwork must be legible at a 64px collection thumbnail and a full-size share card. No third-party characters.

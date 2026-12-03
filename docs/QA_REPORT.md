@@ -1,0 +1,32 @@
+# QA report
+
+## Audit baseline
+
+Main `927cb48` and the release-audit branch were built locally. The content validator reports 5 tests, 58 questions, 5 locales, 0 errors and 0 warnings. The Node suite reports 26 passed, 0 failed and 1 TODO for the 15-test launch target. It checks score bands, reachability, tie resolution, restoration, migration and simulated export bounds. The build reports 45 localized pages. The art bundle decodes to 29 images and the OG generator produced 31 PNGs.
+
+## Browser evidence
+
+- Playwright Chromium ran the five home locales at 375, 390, 430 and 1280 CSS pixels without page-level horizontal overflow. The Korean 390px home was inspected visually. Its character and primary action fit in the first 844px. The same 0/5 collection count appears twice in that viewport.
+- The five tests completed in Korean. Refresh, back and switching from Korean to Japanese preserved the selected reasoning answer. The suite opened feed and story result cards and decoded them at 1080×1350 and 1080×1920. A fresh recipient context opened each shared result.
+- The extended suite exported the mini profile after five distinct completions, rejected an invalid share outcome, verified one start event per actual retake and cleared the collection through privacy settings. No uncaught page errors were recorded in the Chromium run.
+- A separate system Chromium check copied an actual result URL, verified its only query fields were result and score, opened it in a new context and started the same test. A result recommendation opened its next test. A downloaded feed PNG decoded at 1080×1350. The accessibility snapshot exposed named choices and a labelled diagram for both Korean shape questions.
+- [Baseline GitHub Actions](https://github.com/jiseong0310ab-del/MINDPOP/actions/runs/47144078201) passed the original Chromium and WebKit suite. The local WebKit executable downloaded, but this host lacked GTK4 and other shared libraries. Use the branch CI for the extended WebKit checks.
+
+## Remaining verification
+
+Native iPhone Safari, Photos/Files integration, native share sheet, VoiceOver, switch control, screen-reader reading order and editorial/visual acceptance of every translated card remain open. Page width checks cannot detect text clipped inside a card. Conduct a native-language pass at increased font sizes. Ad-network failure behavior with live units and payment/consent eligibility require a separate operator review. Verify final canonicals and OG previews once an origin is chosen.
+
+## Reproduce
+
+```sh
+npm run validate
+npm test
+npm install --no-save --package-lock=false playwright@1.56.1
+npx playwright install --with-deps chromium webkit
+npm run og
+npm run build
+npm run test:e2e
+node scripts/serve.mjs 3000
+```
+
+Install Noto CJK fonts when generating OG images. Browser captures are written to `qa/screenshots/`. Generated social images live in `static/og/` and are copied into `dist/`. The production host value in `src/app/config.js` is provisional.

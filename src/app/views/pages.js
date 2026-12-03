@@ -20,50 +20,29 @@ function catIntro(ctx, cat) {
 }
 
 export function home(ctx) {
-  const featured = ctx.tests.filter(t => t.featured).sort((a, b) => a.featured - b.featured);
-  const heroCast = featured.map((t, i) => `<div class="hero-fig hero-fig-${i}" style="${catVars(t.cat)}">${coverArt(t)}</div>`).join('');
-  const drafts = ctx.tests.filter(t => testStatus(ctx, t).kind === 'draft').sort((a, b) => (ctx.state.drafts[b.id].t || 0) - (ctx.state.drafts[a.id].t || 0));
-  const n = Object.keys(ctx.state.results).length;
-  const p = buildProfile(ctx.tests, ctx.state.results);
-  const nextMs = [5, 10, 15].find(m => n < m);
-  const cont = drafts.length ? `<section class="section continue" aria-labelledby="h-cont">
-  <div class="sec-head"><h2 id="h-cont">${icon('rotate-ccw')}${esc(ctx.t('home.continue'))}</h2></div>
-  <div class="cont-list">${drafts.slice(0, 3).map(t => { const d = ctx.state.drafts[t.id]; const k = Object.keys(d.a).length; return `<a class="cont-item" data-cat="${t.cat}" style="${catVars(t.cat)}" href="${href(ctx.lang, '/tests/' + t.id + '/play')}" data-link><span class="cont-art" aria-hidden="true">${coverArt(t, { pedestal: false, crop: true })}</span><span class="cont-body"><b>${esc(tt(ctx, t.id).title)}</b><span class="mini-bar"><i style="width:${Math.round(k / t.questions.length * 100)}%"></i></span><small>${esc(ctx.t('home.continueAt', { n: k, total: t.questions.length }))}</small></span>${icon('chevron-right')}</a>`; }).join('')}</div>
-</section>` : '';
-  const dex = `<section class="section dex-strip" aria-labelledby="h-dex">
-  <a class="dex-card" href="${href(ctx.lang, '/collection/')}" data-link>
-    <div class="dex-copy"><p class="eyebrow">${esc(ctx.t('home.dexEyebrow'))}</p><h2 id="h-dex">${esc(ctx.t('home.dexTitle'))}</h2>
-    <p class="dex-sub">${n ? esc(ctx.t('home.dexProgress', { n, total: ctx.tests.length })) + (nextMs ? ' · ' + esc(ctx.t('home.dexNext', { n: nextMs - n })) : '') : esc(ctx.t('home.dexEmpty'))}</p>
-    <div class="dex-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${ctx.tests.length}" aria-valuenow="${n}"><i style="width:${n / ctx.tests.length * 100}%"></i></div></div>
-    <div class="dex-faces" aria-hidden="true">${ctx.tests.slice(0, 15).map(t => { const r = ctx.state.results[t.id]; return `<span class="dex-face ${r ? 'is-got' : ''}" style="${catVars(t.cat)}">${r ? resultArt(t, r.r, { pedestal: false, crop: true }) : ''}</span>`; }).join('')}</div>
-    <span class="dex-go">${icon('arrow-right')}</span>
-  </a>
-</section>`;
-  return `<div class="page page-home">
-<section class="hero" aria-labelledby="h-hero">
-  <div class="hero-copy">
-    <p class="eyebrow eyebrow-brand"><span class="spark" aria-hidden="true"></span>${esc(ctx.t('brand.tagline'))}</p>
-    <h1 id="h-hero">${rich(ctx.t('home.heroTitle'))}</h1>
-    <p class="lead">${esc(ctx.t('home.heroSub'))}</p>
-    <div class="cta-row"><a class="btn btn-primary btn-lg" href="${href(ctx.lang, '/tests/' + (ctx.tests.find(t => t.hero) || featured[0]).id + '/')}" data-link>${esc(ctx.t('home.heroCta'))}${icon('arrow-right')}</a><a class="btn btn-quiet btn-lg" href="${ctx.tests.length > featured.length ? '#all-tests' : href(ctx.lang, '/tests/')}"${ctx.tests.length > featured.length ? '' : ' data-link'}>${esc(ctx.t('home.heroCta2'))}</a></div>
-    <ul class="hero-points"><li>${icon('gift')}${esc(ctx.t('home.point1'))}</li><li>${icon('clock')}${esc(ctx.t('home.point2'))}</li><li>${icon('library')}${esc(ctx.t('home.point3'))}</li></ul>
-  </div>
-  <div class="hero-art" aria-hidden="true"><div class="hero-stage">${heroCast}</div></div>
+  const featured = ctx.tests.filter(t => t.featured).sort((a,b)=>a.featured-b.featured);
+  const lead = featured.find(t=>t.id==='shadow') || featured[0] || ctx.tests[0];
+  const T = tt(ctx,lead.id);
+  const rest = featured.filter(t=>t!==lead);
+  const more = ctx.tests.filter(t=>!featured.includes(t));
+  const drafts = ctx.tests.filter(t=>testStatus(ctx,t).kind==='draft').sort((a,b)=>(ctx.state.drafts[b.id].t||0)-(ctx.state.drafts[a.id].t||0));
+  const n = ctx.tests.filter(t=>ctx.state.results[t.id]).length;
+  const next = [5,10,15].find(m=>n<m && m<=ctx.tests.length);
+  const resume = drafts[0];
+  return `<div class="page page-home discovery">
+<header class="discovery-head" aria-labelledby="h-hero">
+ <div><p class="discovery-kicker">MindPop / 01</p><h1 id="h-hero">${rich(ctx.t('home.heroTitle'))}</h1><p class="lead">${esc(ctx.t('home.heroSub'))}</p></div>
+ <a class="discovery-count" href="${href(ctx.lang,'/collection/')}" data-link aria-label="${esc(ctx.t('nav.collection'))}"><span>${icon('library')}</span><b>${n}<small>/${ctx.tests.length}</small></b></a>
+</header>
+${resume ? `<section class="resume-band"><a class="cont-item" href="${href(ctx.lang,'/tests/'+resume.id+'/play')}" data-link style="${catVars(resume.cat)}"><span class="cont-art" aria-hidden="true">${coverArt(resume,{pedestal:false,crop:true})}</span><span class="cont-body"><small>${esc(ctx.t('home.continue'))}</small><b>${esc(tt(ctx,resume.id).title)}</b><span class="mini-bar"><i style="width:${Object.keys(ctx.state.drafts[resume.id].a).length/resume.questions.length*100}%"></i></span></span>${icon('arrow-right')}</a></section>` : ''}
+<section class="lead-feature" style="${catVars(lead.cat)}" data-cat="${lead.cat}" aria-labelledby="lead-title">
+ <div class="lead-visual" aria-hidden="true"><span class="lead-orbit"></span><span class="lead-orbit orbit-two"></span><span class="lead-number">01</span>${coverArt(lead,{pedestal:false})}</div>
+ <div class="lead-copy"><span class="lead-label">${esc(ctx.t('cat.'+lead.cat+'.name'))} / ${esc(ctx.t('mode.'+lead.play))}</span><h2 id="lead-title">${esc(T.title)}</h2><p>${esc(T.hook)}</p><a class="lead-cta" href="${href(ctx.lang,'/tests/'+lead.id+'/')}" data-link>${esc(ctx.t('intro.start'))}${icon('arrow-right')}</a><span class="lead-time">${icon('clock')}${esc(ctx.t('card.min',{n:lead.minutes}))}</span></div>
 </section>
-${cont}
-<section class="section" aria-labelledby="h-feat">
-  <div class="sec-head"><h2 id="h-feat">${esc(ctx.t('home.featured'))}</h2><p>${esc(ctx.t('home.featuredSub'))}</p></div>
-  <div class="fgrid">${featured.map(t => testCard(ctx, t, 'tcard-feature')).join('')}</div>
-</section>
-${dex}
-${ctx.tests.length > featured.length ? `<section class="section" id="all-tests" aria-labelledby="h-all">
-  <div class="sec-head"><h2 id="h-all">${esc(ctx.t('home.all'))}</h2><p>${esc(ctx.t('home.allSub', { n: ctx.tests.length }))}</p></div>
-  ${catFilter(ctx, 'all')}
-  <div data-cat-intro></div>
-  ${testGrid(ctx, 'all', true)}
-</section>` : adSlot('home-native', ctx.t('ads.label'))}
-<p class="fine center">${icon('lock')}${esc(ctx.t('home.privacyNote'))}</p>
-</div>`;
+<section class="section discover-featured" aria-labelledby="h-feat"><div class="sec-head"><div><h2 id="h-feat">${esc(ctx.t('home.featured'))}</h2><p>${esc(ctx.t('home.featuredSub'))}</p></div><a class="section-link" href="${href(ctx.lang,'/tests/')}" data-link>${esc(ctx.t('nav.tests'))}${icon('arrow-right')}</a></div><div class="discovery-grid">${rest.map(t=>testCard(ctx,t,'tcard-feature')).join('')}</div></section>
+${more.length ? `<section class="section" id="all-tests" aria-labelledby="h-all"><div class="sec-head"><div><h2 id="h-all">${esc(ctx.t('home.all'))}</h2><p>${esc(ctx.t('home.allSub',{n:ctx.tests.length}))}</p></div><a class="section-link" href="${href(ctx.lang,'/tests/')}" data-link>${icon('arrow-right')}</a></div><div class="discovery-grid more-grid">${more.map(t=>testCard(ctx,t,'tcard-feature')).join('')}</div></section>` : ''}
+<section class="section dex-strip" aria-labelledby="h-dex"><a class="dex-card" href="${href(ctx.lang,'/collection/')}" data-link><div class="dex-copy"><p class="eyebrow">${esc(ctx.t('home.dexEyebrow'))}</p><h2 id="h-dex">${esc(ctx.t('home.dexTitle'))}</h2><p class="dex-sub">${esc(ctx.t('home.dexProgress',{n,total:ctx.tests.length}))}${next?' · '+esc(ctx.t('home.dexNext',{n:next-n})):''}</p><div class="dex-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${ctx.tests.length}" aria-valuenow="${n}"><i style="width:${n/ctx.tests.length*100}%"></i></div></div><div class="dex-faces" aria-hidden="true">${ctx.tests.map(t=>{const r=ctx.state.results[t.id];return `<span class="dex-face ${r?'is-got':''}" style="${catVars(t.cat)}">${r?resultArt(t,r.r,{pedestal:false,crop:true}):coverArt(t,{silhouette:true,pedestal:false,crop:true})}</span>`}).join('')}</div><span class="dex-go">${icon('arrow-right')}</span></a></section>
+${adSlot('home-native',ctx.t('ads.label'))}<p class="fine center">${icon('lock')}${esc(ctx.t('home.privacyNote'))}</p></div>`;
 }
 
 export function testsPage(ctx) {
@@ -103,7 +82,7 @@ export function intro(ctx, shared) {
   }).join('');
   return `<div class="page page-intro ${CATS[t.cat].dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
 <section class="intro-hero">
-  <div class="intro-art" aria-hidden="true"><span class="intro-glow"></span>${coverArt(t)}</div>
+  <div class="intro-art" aria-hidden="true"><span class="intro-glow"></span><span class="cover-edition">${esc(t.cat.toUpperCase())} / ${String(ctx.tests.indexOf(t)+1).padStart(2,'0')}</span>${coverArt(t,{pedestal:false})}</div>
   <div class="intro-copy">
     <nav class="crumbs" aria-label="${esc(ctx.t('nav.breadcrumb'))}"><a href="${href(ctx.lang, '/tests/')}" data-link>${esc(ctx.t('nav.tests'))}</a>${icon('chevron-right')}<a href="${href(ctx.lang, '/tests/?cat=' + t.cat)}" data-link>${esc(ctx.t('cat.' + t.cat + '.name'))}</a></nav>
     <h1>${esc(T.title)}</h1>

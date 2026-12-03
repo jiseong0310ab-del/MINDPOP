@@ -9,9 +9,9 @@ import { cellSVG } from './play.js';
 export function resultCard(ctx, t, rid, scoreVal, cls = '') {
   const T = tt(ctx, t.id), R = rt(ctx, t.id, rid);
   return `<div class="rcard ${cls} ${CATS[t.cat].dark ? 'is-dark' : ''}" style="${catVars(t.cat)}">
-  <div class="rcard-top"><span class="rcard-brand">mind<b>pop</b></span>${catChip(ctx, t.cat, 'chip-sm chip-on')}</div>
+  <div class="rcard-top"><span class="rcard-brand">mind<b>pop.</b></span>${catChip(ctx, t.cat, 'chip-sm chip-on')}</div>
   <p class="rcard-test">${esc(T.title)}</p>
-  <div class="rcard-art"><span class="rcard-glow"></span>${resultArt(t, rid, { title: R.name })}</div>
+  <div class="rcard-art"><span class="result-orbit"></span><span class="result-orbit result-orbit-inner"></span>${resultArt(t, rid, { title: R.name })}</div>
   ${scoreVal != null ? `<p class="rcard-score">${esc(ctx.t('result.score', { n: scoreVal, total: t.questions.length }))}</p>` : ''}
   <h1 class="rcard-name">${esc(R.name)}</h1>
   <p class="rcard-line">${esc(R.line)}</p>
@@ -47,7 +47,7 @@ export function result(ctx, t, entry, res) {
   const T = tt(ctx, t.id), R = rt(ctx, t.id, entry.r);
   const recs = recommend(ctx.tests, t.id, ctx.state.results, 3);
   const n = Object.keys(ctx.state.results).length;
-  const nextMs = [5, 10, 15].find(m => n < m);
+  const nextMs = [5, 10, 15].find(m => n < m && m <= ctx.tests.length);
   const evidence = t.kind === 'quiz' ? '' : (() => {
     const items = (res && res.evidence || []).map(qid => {
       const q = t.questions.find(x => x.id === qid); const Q = T.q[qid] || {};
@@ -61,17 +61,17 @@ export function result(ctx, t, entry, res) {
 <div class="result-grid">
   <div class="result-hero">
     ${resultCard(ctx, t, entry.r, t.kind === 'quiz' ? entry.s : null)}
-    <div class="share-row" role="group" aria-label="${esc(ctx.t('result.shareGroup'))}">
+    <div class="result-share-panel"><div class="share-row" role="group" aria-label="${esc(ctx.t('result.shareGroup'))}">
       <button class="btn btn-primary" type="button" data-action="save-image" data-format="feed">${icon('download')}${esc(ctx.t('result.save'))}</button>
       <button class="btn btn-tonal" type="button" data-action="copy-link">${icon('link')}${esc(ctx.t('result.copy'))}</button>
       <button class="btn btn-tonal" type="button" data-action="native-share">${icon('share')}${esc(ctx.t('result.share'))}</button>
     </div>
     <button class="linkish" type="button" data-action="save-image" data-format="story">${icon('smartphone')}${esc(ctx.t('result.saveStory'))}</button>
-    <p class="status" role="status" aria-live="polite" data-status></p>
+    <p class="status" role="status" aria-live="polite" data-status></p></div>
   </div>
   <div class="result-body">
+    <section class="rsec rsec-summary"><h2>${icon('sparkles')}${esc(ctx.t('result.summary'))}</h2><p>${rich(R.summary)}</p></section>
     ${evidence}
-    <section class="rsec"><h2>${icon('sparkles')}${esc(ctx.t('result.summary'))}</h2><p>${rich(R.summary)}</p></section>
     <div class="rsec-pair">
       <section class="rsec rsec-good"><h3>${icon('star')}${esc(ctx.t('result.strengths'))}</h3><ul>${(R.strengths || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></section>
       <section class="rsec rsec-snag"><h3>${icon('zap')}${esc(ctx.t('result.snags'))}</h3><ul>${(R.snags || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></section>

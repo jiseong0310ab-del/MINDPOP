@@ -7,7 +7,7 @@ import { mkdir } from 'node:fs/promises';
 const port=8765, origin='http://127.0.0.1:'+port;
 const server=spawn(process.execPath,['scripts/serve.mjs',String(port)],{stdio:'ignore'});
 const langs=['ko','en','ja','zh-hans','zh-hant'];
-const ids=['brain','shadow','love','startup'];
+const ids=['brain','shadow','love','startup','gullible'];
 const errors=[];
 try {
   for(let i=0;i<100;i++){try{if((await fetch(origin+'/ko/')).ok)break;}catch{}await sleep(100);if(i===99)throw Error('Preview server did not start');}
@@ -23,7 +23,7 @@ try {
       const noOverflow=async()=>{assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow at '+page.url());};
       for(const width of [375,390,430,1280]){
         await page.setViewportSize({width,height:844});
-        for(const lang of langs){await visit('/'+lang+'/');await noOverflow();assert.ok(await page.locator('.tcard').count()>=4);}
+        for(const lang of langs){await visit('/'+lang+'/');await noOverflow();assert.equal(await page.locator('.lead-feature').count(),1);assert.ok(await page.locator('.tcard').count()>=ids.length-1);}
       }
       await page.setViewportSize({width:390,height:844});
       await visit('/ko/');await page.screenshot({path:'qa/screenshots/'+name+'-home.png',fullPage:true});
@@ -68,11 +68,11 @@ try {
         const friend=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
         try{const other=await friend.newPage();await other.goto(origin+'/en/tests/'+id+'/'+query);await other.locator('.shared-card').waitFor();assert.equal(await other.locator('.choice').count(),0);}finally{await friend.close();}
       }
-      await visit('/ko/collection/');assert.equal(await page.locator('.slot.is-got').count(),4);await noOverflow();
+      await visit('/ko/collection/');assert.equal(await page.locator('.slot.is-got').count(),ids.length);await noOverflow();
       await page.screenshot({path:'qa/screenshots/'+name+'-collection.png',fullPage:true});
       assert.deepEqual(errors,[]);
       await context.close();
-      console.log(name+': mobile layouts, five locales, four tests, resume, PNGs, sharing and collection passed');
+      console.log(name+': mobile layouts, five locales, five tests, resume, PNGs, sharing and collection passed');
     }finally{await browser.close();}
   }
 }finally{server.kill();}

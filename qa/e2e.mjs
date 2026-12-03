@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { mkdir } from 'node:fs/promises';
+import { TESTS } from '../content/tests/index.js';
+import { LANG_CODES } from '../src/app/config.js';
 const port=8765, origin='http://127.0.0.1:'+port;
 const server=spawn(process.execPath,['scripts/serve.mjs',String(port)],{stdio:'ignore'});
-const langs=['ko','en','ja','zh-hans','zh-hant'];
-const ids=['brain','shadow','love','startup','gullible'];
+const ids = TESTS.map(test => test.id);
 const errors=[];
 try {
   for(let i=0;i<100;i++){try{if((await fetch(origin+'/ko/')).ok)break;}catch{}await sleep(100);if(i===99)throw Error('Preview server did not start');}
@@ -23,7 +24,7 @@ try {
       const noOverflow=async()=>{assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow at '+page.url());};
       for(const width of [375,390,430,1280]){
         await page.setViewportSize({width,height:844});
-        for(const lang of langs){await visit('/'+lang+'/');await noOverflow();assert.equal(await page.locator('.lead-feature').count(),1);assert.ok(await page.locator('.tcard').count()>=ids.length-1);}
+        for(const lang of LANG_CODES){await visit('/'+lang+'/');await noOverflow();assert.equal(await page.locator('.lead-feature').count(),1);assert.ok(await page.locator('.tcard').count()>=ids.length-1);}
       }
       await page.setViewportSize({width:390,height:844});
       await visit('/ko/');await page.screenshot({path:'qa/screenshots/'+name+'-home.png',fullPage:true});
@@ -42,12 +43,14 @@ try {
       await page.locator('.choice').first().click();
       await page.locator('.play-main[data-q="q2"]').waitFor();
       // Complete each flagship test and verify actual PNG decoding in both ratios.
-      for(const id of ids){
+      for(const {id, questions} of TESTS){
         await visit('/ko/tests/'+id+'/play');
-        for(let i=0;i<12;i++){
+        for(let i=0;i<questions.length;i++){
           const q=page.locator('.play-main[data-q]');
           if(!await q.count())break;
           const before=await q.getAttribute('data-q');
+          const readyButton = page.locator('[data-action="mem-ready"]');
+          if (await readyButton.count()) await readyButton.click();
           await page.locator('.choice').first().click();
           await page.waitForFunction(old=>!document.querySelector('.play-main[data-q]')||document.querySelector('.play-main[data-q]').dataset.q!==old,before);
         }
@@ -70,9 +73,36 @@ try {
       }
       await visit('/ko/collection/');assert.equal(await page.locator('.slot.is-got').count(),ids.length);await noOverflow();
       await page.screenshot({path:'qa/screenshots/'+name+'-collection.png',fullPage:true});
+      await page.locator('[data-action="save-profile"]').click();
+      await page.locator('.modal-img').evaluate(img => img.decode());
+      await page.locator('[data-action="close-modal"]').click();
+      await visit('/ko/tests/brain/?r=unknown-result');
+      await page.locator('.notice[role="status"]').waitFor();
+      assert.equal(await page.locator('.shared-card').count(), 0);
+
+      // Asking to retake opens the introduction. Only entering play starts a run.
+      await visit('/ko/tests/love/result');
+      await page.evaluate(() => {
+        window.starts = 0;
+        window.addEventListener('mindpop:event', event => {
+          if (event.detail.name === 'test_start') window.starts++;
+        });
+      });
+      await page.locator('[data-action="retake"]').click();
+      await page.locator('.page-intro').waitFor();
+      assert.equal(await page.evaluate(() => window.starts), 0);
+      await page.locator('[data-action="start"]').click();
+      await page.locator('.play-main').waitFor();
+      assert.equal(await page.evaluate(() => window.starts), 1);
+
+      await visit('/ko/privacy/');
+      page.once('dialog', dialog => dialog.accept());
+      await page.locator('[data-action="clear-data"]').click();
+      await visit('/ko/collection/');
+      assert.equal(await page.locator('.slot.is-got').count(), 0);
       assert.deepEqual(errors,[]);
       await context.close();
-      console.log(name+': mobile layouts, five locales, five tests, resume, PNGs, sharing and collection passed');
+      console.log(name+': mobile layouts, '+LANG_CODES.length+' locales, '+ids.length+' tests, resume, PNGs, sharing and collection passed');
     }finally{await browser.close();}
   }
 }finally{server.kill();}

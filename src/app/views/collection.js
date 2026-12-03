@@ -12,9 +12,9 @@ export function profileTitle(ctx, p) {
 }
 
 function profileCard(ctx, p) {
-  const next = [5, 10, 15].find(m => p.n < m);
+  const next = [5, 10, 15].find(m => p.n < m && m <= p.total);
   if (p.level === 0) {
-    return `<section class="profile profile-locked" aria-labelledby="h-prof"><div class="profile-lock">${icon('lock')}</div><div><p class="eyebrow">${esc(ctx.t('profile.eyebrow'))}</p><h2 id="h-prof">${esc(ctx.t('profile.lockedTitle'))}</h2><p>${esc(ctx.t('profile.lockedBody', { n: 5 - p.n }))}</p><div class="steps">${[5, 10, 15].map(m => `<span class="${p.n >= m ? 'is-on' : ''}"><b>${m}</b>${esc(ctx.t('profile.step' + m))}</span>`).join('')}</div></div></section>`;
+    return `<section class="profile profile-locked" aria-labelledby="h-prof"><div class="profile-lock">${icon('lock')}</div><div><p class="eyebrow">${esc(ctx.t('profile.eyebrow'))}</p><h2 id="h-prof">${esc(ctx.t('profile.lockedTitle'))}</h2><p>${esc(ctx.t('profile.lockedBody', { n: 5 - p.n }))}</p><div class="steps">${[5, 10, 15].filter(m=>m<=p.total).map(m => `<span class="${p.n >= m ? 'is-on' : ''}"><b>${m}</b>${esc(ctx.t('profile.step' + m))}</span>`).join('')}</div></div></section>`;
   }
   const top = ctx.t('traits.' + p.top);
   const kw = [p.top, p.second, p.third].map(k => `<span class="kw">#${esc(ctx.t('traits.' + k + '.adj'))}</span>`).join('');
@@ -44,7 +44,7 @@ export function collection(ctx) {
   const p = buildProfile(ctx.tests, ctx.state.results);
   const pct = Math.round(p.n / p.total * 100);
   const ring = `<div class="ring" style="--p:${pct}" role="img" aria-label="${esc(ctx.t('collection.progress', { n: p.n, total: p.total }))}"><span><b>${p.n}</b>/${p.total}</span></div>`;
-  const groups = CAT_ORDER.map(c => {
+  const groups = CAT_ORDER.filter(c => ctx.tests.some(t => t.cat === c)).map(c => {
     const list = ctx.tests.filter(t => t.cat === c);
     const got = list.filter(t => ctx.state.results[t.id]).length;
     return `<section class="dex-group" style="${catVars(c)}" aria-labelledby="h-${c}">

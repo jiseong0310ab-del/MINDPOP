@@ -254,7 +254,7 @@ let seq = 0;
  * spec: { body, color, accent, ears, eyes, mouth, brows, blush, arms, prop, head, face, neck, back, pattern, belly, tilt }
  */
 export function characterSVG(spec = {}, opt = {}) {
-  if (spec.image && !opt.forceVector) {
+  if (typeof spec.image === 'string' && /^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.(?:webp|png|jpe?g)$/i.test(spec.image) && !opt.forceVector && !opt.silhouette) {
     return `<img class="char-img" src="${spec.image}" alt="${opt.title ? String(opt.title).replace(/"/g, '&quot;') : ''}" loading="lazy" decoding="async">`;
   }
   const u = 'm' + (opt.uid || (++seq).toString(36));

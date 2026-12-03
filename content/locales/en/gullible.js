@@ -1,119 +1,222 @@
 export default {
-  title: 'How easily are you fooled?',
-  short: 'Trick Detector',
-  hook: 'Sneaky charts, slippery ads, convincing headlines. Can you spot all 12 traps?',
-  intro: 'The ads, news and posts you see every day hide more *sleight of hand* than you think. Charts that inflate numbers, conditions hiding behind “up to”, and cause-and-effect stories that sound right but aren’t. Find the trap in 12 realistic cases. At the end you get scores by area and an explanation for every case.',
-  seo: 'Misleading charts, ad tricks, false cause-and-effect and logical fallacies. Test your trick-spotting skills with 12 realistic cases. Free, no sign-up, about 4 minutes.',
-  areas: { stats: 'Number traps', ads: 'Ad tricks', cause: 'False cause', fallacy: 'Fallacies' },
-  q: {
-    q1: {
-      card: { title: 'Our customers are the MOST satisfied!', note: 'Customer satisfaction score (out of 100)', x: ['Brand A', 'Brand B', 'Brand C', 'Us'] },
-      prompt: 'What’s wrong with this chart?',
-      a: 'The axis starts at 97, so 1–2 points look enormous', b: 'It doesn’t name the competitors', c: 'It uses colour to highlight their own bar', d: 'Four bars is too few',
-      exp: 'The axis starts at *97*, not 0. The real scores are 98 and 102, a 4-point gap, but the bars look several times taller. Check where the axis starts before you read the bars.',
-    },
-    q2: {
-      card: { tag: 'AD', title: 'Season sale: up to 70% OFF!', body: 'Today only. Prices you’ll regret missing', fine: '*Selected items only. Most items 10–20% off', cta: 'Shop now' },
-      prompt: 'What should you watch out for most?',
-      a: '“Today only” is too emotional', b: 'The discount is too big to be real', c: '“Up to” 70% applies to a few items; most are 10–20%', d: 'The button text is too short',
-      exp: 'The key words are *“up to”*. The 70% covers a handful of items, and the fine print says most are 10–20% off. The big number in an ad is usually the single best case.',
-    },
-    q3: {
-      card: { src: 'Health News', title: 'Daily coffee drinkers live longer, study finds', body: 'People who drink two or more cups a day had a longer average lifespan, according to a new survey. Experts say coffee should be encouraged…' },
-      prompt: 'What’s the right conclusion from this article?',
-      a: 'Two cups a day will make you live longer', b: 'Coffee and long life appear together, but that doesn’t prove coffee causes it', c: 'Skipping coffee shortens your life', d: 'It’s a study, so it can be trusted as is',
-      exp: 'Two things *showing up together* doesn’t mean one causes the other. People who can afford a café habit may also differ in income or lifestyle. Hidden factors like that are called *confounders*.',
-    },
-    q4: {
-      card: { user: 'HealthKing_Dave', meta: '120K followers', body: 'Never worn a seatbelt in 30 years and I’m totally fine lol. Seatbelts are overrated', stats: '8,421 likes' },
-      prompt: 'What’s the biggest flaw in this claim?',
-      a: 'He has too much influence with that many followers', b: 'The tone is too casual', c: 'Thirty years is too short a time', d: 'One lucky person’s experience is generalised to everyone',
-      exp: '*One person’s experience* isn’t statistics. You hear from the people who were fine, but the people who weren’t can’t post. This is called *survivorship bias*.',
-    },
-    q5: {
-      card: { tag: 'AD', title: '9 out of 10 dentists recommend it', body: 'The premium whitening toothpaste experts trust', fine: '*Survey of 10 dentists. Multiple answers allowed' },
-      prompt: 'What’s easy to miss in “9 out of 10”?',
-      a: 'Dentists never recommend toothpaste', b: 'Only 10 people were asked, and they could pick several brands', c: '9 is suspiciously precise', d: 'Whitening toothpaste doesn’t work',
-      exp: 'The survey asked *only 10 dentists*, and *multiple answers* were allowed, so they may have recommended other brands too. “9 recommend it” doesn’t mean “9 recommend only this”.',
-    },
-    q6: {
-      card: { src: 'Text message', lines: ['[Delivery] Your parcel is on hold due to an address mismatch.', 'Pay the $1.99 redelivery fee: bit.ly/3xK9pQ'] },
-      prompt: 'What’s the most suspicious part of this text?',
-      a: 'It asks for payment through a shortened link', b: 'The fee is too cheap', c: 'It calls you “customer”', d: 'The wording is overly polite',
-      exp: 'Asking for payment through an unknown *short link* is classic smishing. The smaller the amount, the less people hesitate. Track parcels in the official app or site, never through a link in a text.',
-    },
-    q7: {
-      card: { src: 'Local News', title: 'Ice cream sales rise along with drownings; city considers limits', body: 'Officials noted that ice cream sales and swimming accidents are increasing together and…' },
-      prompt: 'What’s missing from this article’s logic?',
-      a: 'Calorie information for ice cream', b: 'The exact source of the accident figures', c: 'The economic effect of limiting sales', d: 'A shared cause, hot weather, that drives both',
-      exp: 'Ice cream doesn’t cause accidents. *Hot weather* increases both. A hidden factor that moves two things at once is called a *common cause*.',
-    },
-    q8: {
-      card: { user: 'TownWatch', meta: '32K subscribers', body: 'If you don’t support this policy 100%, you hate our town. There is no middle ground.', stats: '2,107 likes' },
-      prompt: 'What trick is this post using?',
-      a: 'It leans on subscriber count for authority', b: 'It uses too many emotional words', c: 'It pretends there are only two options', d: 'Its only problem is not explaining the policy',
-      exp: 'There are many options: partial support, conditional support, other alternatives. The post forces it into *just two*. That is a *false dilemma*.',
-    },
-    q9: {
-      card: { title: 'Crime in our area UP 50%!', note: 'Reported incidents this year', x: ['Last year', 'This year'] },
-      prompt: 'What’s the catch in “up 50%”?',
-      a: 'Crime statistics are never reliable', b: 'The chart colours are sensational', c: 'It went from 2 incidents to 3. One more', d: 'Last year’s data is missing',
-      exp: '*2 → 3* really is a 50% increase. The smaller the numbers, the more dramatic the percentage. When you see a percent, check the actual counts.',
-    },
-    q10: {
-      card: { tag: 'AD', title: 'Only 3 left! Deal ends in 09:59', body: '27 people are viewing this page right now', cta: 'Buy now' },
-      prompt: 'What is this ad really after?',
-      a: 'Giving you accurate stock information', b: 'Showing you other people’s reviews', c: 'Making price comparison easier', d: 'Rushing you so you don’t compare',
-      exp: '“Only 3 left”, a timer, “27 people viewing”: all of it is built to create *urgency*. Often the timer restarts when you refresh. The more rushed you feel, the more you should compare.',
-    },
-    q11: {
-      card: { title: 'Unemployment falls after new mayor takes office!', note: 'Unemployment rate (%) · pink = after taking office', x: ['2020', '2021', '2022', '2023', '2024'] },
-      prompt: 'What does the chart actually show?',
-      a: 'Unemployment was already falling at the same pace before', b: 'The mayor’s policies lowered unemployment', c: 'Unemployment dropped sharply in 2024', d: 'Unemployment will keep falling',
-      exp: 'Unemployment had been falling *by one point every year* before the mayor arrived. Turning “happened after” into “happened because” is the *post hoc fallacy*.',
-    },
-    q12: {
-      card: { user: 'FactBomber', meta: '56K followers', body: 'No need to even look at that professor’s climate data. She drives everywhere lol', stats: '3,980 likes' },
-      prompt: 'What’s wrong with this rebuttal?',
-      a: 'It doesn’t quote the data accurately', b: 'It attacks the person instead of the data', c: 'Driving really has no effect on climate', d: 'The “lol” makes it unserious',
-      exp: 'Whether the data is right has *nothing to do* with whether she drives. Attacking the person instead of the argument is an *ad hominem* fallacy.',
-    },
+  "title": "How easily are you fooled?",
+  "short": "Fact Check",
+  "hook": "Ten persuasive claims. Can you spot the catch?",
+  "intro": "Read ten fictional ads, posts and news claims, then pick the best-supported judgment. This is not an intelligence or personality diagnosis.",
+  "seo": "A free ten-question challenge in spotting misleading claims, statistics and missing evidence.",
+  "areas": {
+    "numbers": "Numbers",
+    "evidence": "Evidence",
+    "source": "Sources"
   },
-  r: {
-    trusting: {
-      name: 'The Wholehearted Believer', line: 'There’s no such thing as a bad ad, right?',
-      summary: 'You see the world *in good faith*. It makes you easy to befriend, but traps built on purpose, like today’s, tend to catch you. The good news is that tricks follow patterns, and patterns can be learned.',
-      strengths: ['You take in people and information with an open mind.', 'Curiosity beats suspicion, so you try new things quickly.'],
-      snags: ['Big numbers and urgent tones move you easily.', 'Anything labelled “a study shows” is easy for you to accept.'],
-      tip: 'This week, look for one thing in every ad: *the fine print*. The big letters promise. The small letters take it back.',
+  "q": {
+    "q1": {
+      "prompt": "How much cheaper is it than yesterday?",
+      "card": {
+        "title": "Half price!",
+        "body": "Yesterday: $10. Today: list price $20, 50% off, pay $10.",
+        "user": "Half price!",
+        "src": "MindPop",
+        "tag": "MindPop"
+      },
+      "a": "$5",
+      "b": "$10",
+      "c": "$0",
+      "d": "$20",
+      "exp": "The amount paid is $10 on both days."
     },
-    stroller: {
-      name: 'The Half-Sceptical Stroller', line: '“Hmm, that’s weird…” and keeps walking.',
-      summary: 'Your instincts are good. You often sensed something was off, but moved on before pinning down *what*. Hold onto that feeling a moment longer and you’ll dodge most traps.',
-      strengths: ['Deals that look too good make you pause by instinct.', 'You have a nose for advertising language.'],
-      snags: ['When stats or causation get tangled, you leave it to others.', 'You notice something strange but don’t go check.'],
-      tip: 'When something feels off, ask three questions: Who? How many? Compared with what?',
+    "q2": {
+      "prompt": "What does this study establish?",
+      "card": {
+        "title": "Coffee and grades",
+        "body": "Students with higher grades were more likely to drink coffee.",
+        "user": "Coffee and grades",
+        "src": "MindPop",
+        "tag": "MindPop"
+      },
+      "a": "An association was observed.",
+      "b": "Coffee improves grades.",
+      "c": "Grades change the taste of coffee.",
+      "d": "Avoiding coffee lowers grades.",
+      "exp": "An association alone does not establish cause."
     },
-    apprentice: {
-      name: 'The Fact-Check Apprentice', line: 'Source first, please.',
-      summary: 'You caught most of the traps. Faced with ads and numbers, you *doubt once more*. The few you missed were probably convincing cause-and-effect or slick logic.',
-      strengths: ['You find and read the fine print.', 'You want the real numbers behind the percentages.'],
-      snags: ['Smooth logic can slip a fallacy past you.', 'You doubt less when a claim agrees with you.'],
-      tip: 'Next time, fact-check claims you *agree with* just as hard. That’s where real skill shows.',
+    "q3": {
+      "prompt": "Can we say 95% of all consumers recommend it?",
+      "card": {
+        "title": "Overwhelming approval",
+        "body": "95 of 100 members of a product fan club recommend the product.",
+        "user": "Overwhelming approval",
+        "src": "MindPop",
+        "tag": "MindPop"
+      },
+      "a": "100 people represent everyone.",
+      "b": "Fans are always objective.",
+      "c": "95% makes sampling irrelevant.",
+      "d": "The fan-club sample may not represent all consumers.",
+      "exp": "The sample was selected from a fan club."
     },
-    spotter: {
-      name: 'The Trap Spotter', line: 'Redraw that chart, starting with the axis.',
-      summary: 'Numbers, ads, causation, logic: you saw through nearly every trap. When information reaches you, you look at *how it was made*. People probably ask you “is this real?” a lot.',
-      strengths: ['You catch distorted charts and stats fast.', 'You can explain exactly where the logic breaks.'],
-      snags: ['Doubting everything can wear you out.', 'Seeing an error and not correcting it is hard for you.'],
-      tip: 'Share your spotting skills with one person. A family group chat is a great place to start.',
+    "q4": {
+      "prompt": "What is the absolute increase in rate?",
+      "card": {
+        "title": "Risk doubles",
+        "body": "An adverse event rises from 1 in 10,000 to 2 in 10,000.",
+        "user": "Risk doubles",
+        "src": "MindPop",
+        "tag": "MindPop"
+      },
+      "a": "1 percentage point",
+      "b": "0.01 percentage points",
+      "c": "2 percentage points",
+      "d": "100 percentage points",
+      "exp": "The additional 1 in 10,000 equals 0.01 percentage points."
     },
-    decoder: {
-      name: 'The Trick Decoder', line: 'Trap? I can see the blueprint.',
-      summary: 'You decoded nearly all 12 traps, and you read the *intent* behind information. Still, today’s result shows how you did on these cases. It is not a shield against every trick in the world.',
-      strengths: ['You check source, sample and comparison automatically.', 'You can name each trap and explain it.'],
-      snags: ['Habitual doubt can make you suspicious of sincerity too.', 'People keep asking you to verify things, which gets tiring.'],
-      tip: 'Next up: the observation test. Does your eye for tricks also help you remember what you see?',
+    "q5": {
+      "prompt": "What is the flaw?",
+      "card": {
+        "title": "Only two options",
+        "body": "If you don't use our service, you have no desire to succeed.",
+        "user": "Only two options",
+        "src": "MindPop",
+        "tag": "MindPop"
+      },
+      "a": "It ignores other possibilities.",
+      "b": "Every successful person uses it.",
+      "c": "It means the price is low.",
+      "d": "It proves nobody uses it.",
+      "exp": "You can want success without using this service."
     },
+    "q6": {
+      "prompt": "What should you do first?",
+      "card": {
+        "title": "Celebrity quote",
+        "body": "A screenshot claims a celebrity endorsed a new wellness method. No original link.",
+        "user": "Celebrity quote",
+        "src": "MindPop",
+        "tag": "MindPop"
+      },
+      "a": "Believe it because they're famous.",
+      "b": "Like the screenshot.",
+      "c": "Check the original quote and its context.",
+      "d": "Dismiss every opposing opinion.",
+      "exp": "A screenshot can be edited or misquoted."
+    },
+    "q7": {
+      "prompt": "Does that establish the app works for everyone?",
+      "card": {
+        "title": "One friend's review",
+        "body": "A friend's exam score rose 20 points after using a study app.",
+        "user": "One friend's review",
+        "src": "MindPop",
+        "tag": "MindPop"
+      },
+      "a": "Everyone gains 20 points.",
+      "b": "One example cannot establish general effectiveness.",
+      "c": "The app never works.",
+      "d": "The friend definitely lied.",
+      "exp": "Other causes and a comparison group matter."
+    },
+    "q8": {
+      "prompt": "How do the observed recovery rates compare?",
+      "card": {
+        "title": "Hospital outcomes",
+        "body": "Hospital A: 90 of 100 recovered. B: 9 of 10 recovered.",
+        "user": "Hospital outcomes",
+        "src": "MindPop",
+        "tag": "MindPop"
+      },
+      "a": "A is ten times higher.",
+      "b": "B is 10% higher.",
+      "c": "A is 81 percentage points higher.",
+      "d": "Both are 90%.",
+      "exp": "Divide each numerator by its denominator. The rates match; sample sizes differ."
+    },
+    "q9": {
+      "prompt": "What would strengthen the endorsement?",
+      "card": {
+        "title": "Expert approved",
+        "body": "An ad says 'expert recommended' but gives no name or research.",
+        "user": "Expert approved",
+        "src": "MindPop",
+        "tag": "MindPop"
+      },
+      "a": "Check the expert's credentials and evidence.",
+      "b": "Use larger type.",
+      "c": "Play famous music.",
+      "d": "Repeat the slogan three times.",
+      "exp": "Relevant expertise and verifiable evidence matter."
+    },
+    "q10": {
+      "prompt": "Chance of tails on the next independent toss?",
+      "card": {
+        "title": "A coin remembers?",
+        "body": "Five heads in a row with a fair coin.",
+        "user": "A coin remembers?",
+        "src": "MindPop",
+        "tag": "MindPop"
+      },
+      "a": "Almost 100%",
+      "b": "50%",
+      "c": "10%",
+      "d": "0%",
+      "exp": "For independent fair tosses, past outcomes do not change the next probability."
+    }
   },
+  "r": {
+    "impulse": {
+      "name": "Gut Explorer",
+      "line": "Believe now. Check later.",
+      "summary": "Several persuasive claims caught you in this round.",
+      "strengths": [
+        "Decide quickly",
+        "Try unfamiliar problems"
+      ],
+      "snags": [
+        "May miss denominators",
+        "May skip sources"
+      ],
+      "tip": "Next time you see a striking claim, check the original source, denominator and comparison."
+    },
+    "curious": {
+      "name": "Curious Collector",
+      "line": "Wait, where did that number come from?",
+      "summary": "You spotted some traps; comparisons and sources deserve another look.",
+      "strengths": [
+        "Ask questions",
+        "Take in new information"
+      ],
+      "snags": [
+        "Big numbers may distract",
+        "Anecdotes can mislead"
+      ],
+      "tip": "Next time you see a striking claim, check the original source, denominator and comparison."
+    },
+    "checker": {
+      "name": "Evidence Checker",
+      "line": "Denominators before drama.",
+      "summary": "You avoided most traps. Review the explanations for the rest.",
+      "strengths": [
+        "Seek comparisons",
+        "Examine evidence"
+      ],
+      "snags": [
+        "Complex wording can mislead",
+        "Checking takes time"
+      ],
+      "tip": "Next time you see a striking claim, check the original source, denominator and comparison."
+    },
+    "inspector": {
+      "name": "Fact Detective",
+      "line": "Source link, please.",
+      "summary": "You caught nearly all the traps in this set. The score applies only to these questions.",
+      "strengths": [
+        "Distinguish cause from association",
+        "Check sources and denominators"
+      ],
+      "snags": [
+        "Some questions have no clear answer",
+        "Confidence still needs verification"
+      ],
+      "tip": "Next time you see a striking claim, check the original source, denominator and comparison."
+    }
+  }
 };

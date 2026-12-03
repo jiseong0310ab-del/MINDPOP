@@ -50,13 +50,14 @@ export function testCard(ctx, t, variant = '') {
   const T = tt(ctx, t.id); const st = testStatus(ctx, t);
   const status = st.kind === 'draft' ? `<span class="tstat tstat-draft">${icon('play')}${esc(ctx.t('card.resume'))} · ${st.n}/${t.questions.length}</span>`
     : st.kind === 'done' ? `<span class="tstat tstat-done">${icon('check')}${esc(ctx.t('card.done'))}</span>` : '';
-  return `<a class="tcard ${variant} ${CATS[t.cat].dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}" href="${href(ctx.lang, '/tests/' + t.id + '/')}" data-link>
-  <div class="tcard-art" aria-hidden="true"><span class="tcard-glow"></span>${st.kind === 'done' ? resultArt(t, st.r.r, { pedestal: true }) : coverArt(t)}</div>
+  const compact = variant.includes('tcard-compact');
+  return `<a class="tcard ${variant} ${CATS[t.cat].dark?'is-dark':''}" data-cat="${t.cat}" style="${catVars(t.cat)}" href="${href(ctx.lang,'/tests/'+t.id+'/')}" data-link>
+  <div class="tcard-art" aria-hidden="true"><span class="poster-orbit"></span><span class="poster-orbit poster-orbit-2"></span>${compact?'':`<span class="poster-no">${String(ctx.tests.indexOf(t)+1).padStart(2,'0')}</span><span class="art-stamp">${icon(CATS[t.cat].icon)}</span>`}${coverArt(t,{pedestal:false})}</div>
   <div class="tcard-body">
-    <div class="tcard-top">${catChip(ctx, t.cat, 'chip-sm')}${status}</div>
+    <div class="tcard-top"><span class="poster-category">${esc(ctx.t('cat.'+t.cat+'.name'))}</span>${status}</div>
     <h3 class="tcard-title">${esc(T.title)}</h3>
-    ${variant.includes('tcard-feature') ? `<p class="tcard-hook">${esc(T.hook)}</p>` : ''}
-    <p class="tcard-meta">${icon('list-checks')}${esc(ctx.t('card.q', { n: t.questions.length }))}<span class="sep"></span>${icon('clock')}${esc(ctx.t('card.min', { n: t.minutes }))}</p>
+    ${compact?'':`<p class="tcard-hook">${esc(T.hook)}</p>`}
+    <div class="poster-bottom"><p class="tcard-meta">${icon('clock')}${esc(ctx.t('card.min',{n:t.minutes}))}</p><span class="poster-arrow" aria-hidden="true">${icon('arrow-up-right')}</span></div>
   </div>
 </a>`;
 }
@@ -69,7 +70,7 @@ export function header(ctx) {
   const n = Object.keys(ctx.state.results).length;
   const cur = ctx.route.name;
   return `<div class="topbar-in">
-  <a class="brand" href="${href(ctx.lang)}" data-link aria-label="MindPop — ${esc(ctx.t('nav.home'))}"><span class="brand-mark" aria-hidden="true"><i></i></span><span class="brand-word">mind<b>pop</b></span></a>
+  <a class="brand" href="${href(ctx.lang)}" data-link aria-label="MindPop — ${esc(ctx.t('nav.home'))}"><span class="brand-mark" aria-hidden="true"><i></i></span><span class="brand-word">mind<b>pop.</b></span></a>
   <nav class="topnav" aria-label="${esc(ctx.t('nav.main'))}">
     <a href="${href(ctx.lang)}" data-link ${cur === 'home' ? 'aria-current="page"' : ''}>${esc(ctx.t('nav.home'))}</a>
     <a href="${href(ctx.lang, '/tests/')}" data-link ${cur === 'tests' ? 'aria-current="page"' : ''}>${esc(ctx.t('nav.tests'))}</a>

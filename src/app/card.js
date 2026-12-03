@@ -38,13 +38,12 @@ function fit(ctx, text, { maxW, maxLines, size, min, weight = 800, family }) {
   for (; s >= min; s -= 2) {
     ctx.font = `${weight} ${s}px ${family}`;
     lines = wrapLines(ctx, text, maxW);
-    if (lines.length <= maxLines) return { size: s, lines };
+    if (lines.length <= maxLines && lines.every(l => ctx.measureText(l).width <= maxW)) return { size: s, lines };
   }
   ctx.font = `${weight} ${min}px ${family}`;
   lines = wrapLines(ctx, text, maxW).slice(0, maxLines);
-  let last = lines[maxLines - 1];
-  while (last && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1);
-  lines[maxLines - 1] = last + '…';
+  if (!lines.length) return { size: min, lines: [''] };
+  lines = lines.map((line, i) => { const needsEllipsis = ctx.measureText(line).width > maxW || (i === maxLines - 1 && wrapLines(ctx, text, maxW).length > maxLines); if (!needsEllipsis) return line; while (line && ctx.measureText(line + '…').width > maxW) line = line.slice(0, -1); return line + '…'; });
   return { size: min, lines };
 }
 
@@ -63,30 +62,44 @@ function loadSVG(svg, w, h) {
   });
 }
 
+async function loadArt(svg, imagePath, w, h) {
+  if (imagePath) {
+    try {
+      const url = new URL(imagePath, location.origin);
+      if (url.origin !== location.origin) throw new Error('Only local artwork is allowed');
+      return await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img); img.onerror = reject; img.src = url.href;
+      });
+    } catch { /* Keep the original vector as a fallback. */ }
+  }
+  return loadSVG(svg, w, h);
+}
+function containArt(ctx, img, x, y, w, h) {
+  const ratio = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+  const iw = img.naturalWidth * ratio, ih = img.naturalHeight * ratio;
+  ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+}
+
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 
 function background(ctx, W, H, cat) {
   const c = CATS[cat];
-  const g = ctx.createLinearGradient(0, 0, W, H);
-  if (c.dark) { g.addColorStop(0, '#2a2147'); g.addColorStop(1, '#120e22'); }
-  else { g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, c.bg); g.addColorStop(1, c.c2); }
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  const blob = (x, y, r, col, a) => { const rg = ctx.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col + a); rg.addColorStop(1, col + '00'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H); };
-  blob(W * 0.85, H * 0.12, W * 0.55, c.c1, c.dark ? '55' : '33');
-  blob(W * 0.1, H * 0.7, W * 0.6, c.c2, c.dark ? '33' : '55');
-  // subtle dot grid
-  ctx.fillStyle = c.dark ? '#ffffff10' : '#1d183010';
-  for (let x = 40; x < W; x += 48) for (let y = 40; y < H; y += 48) { ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = c.dark ? '#312140' : c.c2;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = c.dark ? '#ffffff26' : '#ffffffb0';
+  ctx.lineWidth = 3;
+  roundRect(ctx, 26, 26, W - 52, H - 52, 42); ctx.stroke();
 }
 
 function brand(ctx, x, y, size, ink, accent, family) {
   ctx.textAlign = 'left'; ctx.font = `800 ${size}px ${FONTS.en}`;
   ctx.fillStyle = ink; ctx.fillText('mind', x, y);
   const w = ctx.measureText('mind').width;
-  ctx.fillStyle = accent; ctx.fillText('pop', x + w, y);
-  return w + ctx.measureText('pop').width;
+  ctx.fillStyle = accent; ctx.fillText('pop.', x + w, y);
+  return w + ctx.measureText('pop.').width;
 }
 
 function pill(ctx, text, xRight, y, size, bg, fg, family) {
@@ -118,29 +131,40 @@ export async function drawResultCard(d) {
   const tFit = fit(ctx, d.testTitle, { maxW: W - pad * 2, maxLines: 2, size: story ? 40 : 34, min: 26, weight: 600, family: fam });
   let y = drawLines(ctx, tFit, W / 2, top + (story ? 110 : 84), 1.35);
 
-  // character stage
-  const artH = story ? 820 : 600, artW = artH / 1.1;
-  const cy = y + (story ? 40 : 16);
-  const glow = ctx.createRadialGradient(W / 2, cy + artH * 0.5, 10, W / 2, cy + artH * 0.5, artH * 0.55);
-  glow.addColorStop(0, c.dark ? '#8a6bff55' : '#ffffffee'); glow.addColorStop(1, c.dark ? '#8a6bff00' : '#ffffff00');
-  ctx.fillStyle = glow; ctx.fillRect(0, cy - 40, W, artH + 80);
-  try { const img = await loadSVG(d.svg, artW * 2, artH * 2); ctx.drawImage(img, (W - artW) / 2, cy, artW, artH); } catch { /* card still works without art */ }
-  y = cy + artH + (story ? 50 : 30);
-
+  // Reserve the title, quote, and footer before sizing artwork. All five locales
+  // and both export formats share the same bounded vertical layout.
+  const nFit = fit(ctx, d.name, { maxW: W - pad * 2, maxLines: 2, size: story ? 90 : 70, min: 46, weight: 900, family: fam });
+  const lFit = fit(ctx, '“' + d.line + '”', { maxW: W - pad * 2 - 40, maxLines: story ? 4 : 3, size: story ? 46 : 38, min: 28, weight: 600, family: fam });
+  const cy = y + (story ? 30 : 12);
+  const footerLimit = H - (story ? 240 : 175);
+  const scoreSpace = d.score ? 82 : 20;
+  const titleSpace = nFit.lines.length * nFit.size * 1.18;
+  const quoteSpace = lFit.lines.length * lFit.size * 1.4;
+  const artH = Math.max(100, Math.min(story ? 820 : 600, footerLimit - cy - scoreSpace - titleSpace - quoteSpace - 66));
+  const artW = Math.min(W - pad * 2, artH / 1.1);
+  // Thin elliptical rings match the on-screen collectible poster.
+  if (typeof ctx.ellipse === 'function') {
+    ctx.strokeStyle = c.dark ? '#ffffff40' : '#ffffffc0'; ctx.lineWidth = 3;
+    for (const angle of [-0.44,0.56]) {
+      ctx.beginPath(); ctx.ellipse(W/2,cy+artH/2,Math.min(W*.40,artH*.65),artH*.34,angle,0,Math.PI*2); ctx.stroke();
+    }
+  }
+  try {
+    const img = await loadArt(d.svg, d.imagePath, artW * 2, artH * 2);
+    containArt(ctx, img, (W - artW) / 2, cy, artW, artH);
+  } catch { /* card remains usable without art */ }
+  y = cy + artH + 26;
   if (d.score) {
-    ctx.font = `800 ${story ? 40 : 34}px ${fam}`;
-    const w = ctx.measureText(d.score).width + 56, h = story ? 70 : 60;
-    roundRect(ctx, (W - w) / 2, y - h * 0.72, w, h, h / 2); ctx.fillStyle = c.c1; ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(d.score, W / 2, y);
-    y += story ? 90 : 76;
-  } else y += story ? 40 : 30;
-
-  ctx.fillStyle = ink;
-  const nFit = fit(ctx, d.name, { maxW: W - pad * 2, maxLines: 2, size: story ? 96 : 80, min: 52, weight: 900, family: fam });
-  y = drawLines(ctx, nFit, W / 2, y + nFit.size * 0.2, 1.18);
-  ctx.fillStyle = sub;
-  const lFit = fit(ctx, '“' + d.line + '”', { maxW: W - pad * 2 - 40, maxLines: story ? 4 : 3, size: story ? 50 : 42, min: 30, weight: 600, family: fam });
-  drawLines(ctx, lFit, W / 2, y + (story ? 40 : 26), 1.4);
+    ctx.font = `800 34px ${fam}`;
+    const w = ctx.measureText(d.score).width + 56, h = 60;
+    roundRect(ctx, (W - w) / 2, y, w, h, h / 2); ctx.fillStyle = c.dark ? c.c2 : c.deep; ctx.fill();
+    ctx.fillStyle = c.dark ? '#20172d' : '#fff'; ctx.textAlign = 'center'; ctx.fillText(d.score, W / 2, y + 42);
+    y += 82;
+  } else y += 20;
+  ctx.font = `900 ${nFit.size}px ${fam}`; ctx.fillStyle = ink;
+  y = drawLines(ctx, nFit, W / 2, y + nFit.size * .82, 1.18);
+  ctx.font = `600 ${lFit.size}px ${fam}`; ctx.fillStyle = sub;
+  drawLines(ctx, lFit, W / 2, y + 14, 1.4);
 
   // footer
   const fy = H - (story ? 140 : 80);
@@ -184,8 +208,8 @@ export async function drawProfileCard(d) {
   for (const k of kw) { const w = ctx.measureText(k).width + 40; roundRect(ctx, x, ky - 42, w, 60, 30); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.fillStyle = '#4b2fd6'; ctx.textAlign = 'center'; ctx.fillText(k, x + w / 2, ky); x += w + 16; }
   // character grid (up to 15)
   const cols = 5, cell = 170, gx = (W - cols * cell) / 2, gy = ky + 60;
-  const imgs = await Promise.all(d.svgs.slice(0, 15).map(s => loadSVG(s, cell * 2, cell * 2.2).catch(() => null)));
-  imgs.forEach((img, i) => { if (img) ctx.drawImage(img, gx + (i % cols) * cell, gy + Math.floor(i / cols) * (cell * 1.05), cell, cell * 1.1); });
+  const imgs = await Promise.all(d.svgs.slice(0, 15).map((s,i) => loadArt(s, d.imagePaths?.[i], cell * 2, cell * 2.2).catch(() => null)));
+  imgs.forEach((img, i) => { if (img) containArt(ctx, img, gx + (i % cols) * cell, gy + Math.floor(i / cols) * (cell * 1.05), cell, cell * 1.1); });
   ctx.fillStyle = '#4a4560'; ctx.font = `700 30px ${fam}`; ctx.textAlign = 'center';
   ctx.fillText(`${d.n} / ${d.total}`, W / 2, H - 150);
   ctx.font = `600 28px ${fam}`; ctx.textAlign = 'left'; ctx.fillText(d.tagline, pad, H - 80);

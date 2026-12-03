@@ -47,7 +47,7 @@ export function result(ctx, t, entry, res) {
   const T = tt(ctx, t.id), R = rt(ctx, t.id, entry.r);
   const recs = recommend(ctx.tests, t.id, ctx.state.results, 3);
   const n = Object.keys(ctx.state.results).length;
-  const nextMs = [5, 10, 15].find(m => n < m);
+  const nextMs = [5, 10, 15].find(m => n < m && m <= ctx.tests.length);
   const evidence = t.kind === 'quiz' ? '' : (() => {
     const items = (res && res.evidence || []).map(qid => {
       const q = t.questions.find(x => x.id === qid); const Q = T.q[qid] || {};

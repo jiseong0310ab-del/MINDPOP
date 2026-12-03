@@ -10,7 +10,7 @@
 Node 22 recommended. No runtime dependencies.
 ```sh
 npm test
-npm install --no-save --package-lock=false playwright@1.51.1
+npm install --no-save --package-lock=false playwright@1.56.1
 npx playwright install --with-deps chromium webkit
 npm run og
 npm run build
@@ -26,3 +26,5 @@ Install Noto CJK fonts on the build machine for social previews. The browser CI 
 - Validate share sheets and saved images on iOS; perform accessibility review.
 - Confirm advertising approval, consent, provider setup and payment eligibility.
 - No public deployment requested or performed.
+
+Browser CI uses Ubuntu 24.04 because the initial ubuntu-latest runner moved to Ubuntu 26.04, which the original Playwright version did not support. The first browser job failed before launching a browser; unit tests passed.

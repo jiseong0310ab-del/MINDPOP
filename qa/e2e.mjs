@@ -9,11 +9,12 @@ import { LANG_CODES } from '../src/app/config.js';
 const port=8765, origin='http://127.0.0.1:'+port;
 const server=spawn(process.execPath,['scripts/serve.mjs',String(port)],{stdio:'ignore'});
 const ids = TESTS.map(test => test.id);
+const engines=(process.env.QA_BROWSERS||'chromium,webkit').split(',');
 const errors=[];
 try {
   for(let i=0;i<100;i++){try{if((await fetch(origin+'/ko/')).ok)break;}catch{}await sleep(100);if(i===99)throw Error('Preview server did not start');}
   await mkdir('qa/screenshots',{recursive:true});
-  for(const [name,type] of [['chromium',chromium],['webkit',webkit]]) {
+  for(const [name,type] of [['chromium',chromium],['webkit',webkit]].filter(([n])=>engines.includes(n))) {
     const browser=await type.launch({headless:true});
     try{
       const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
@@ -42,7 +43,7 @@ try {
       assert.equal(await page.locator('.choice').first().getAttribute('aria-pressed'),'true');
       await page.locator('.choice').first().click();
       await page.locator('.play-main[data-q="q2"]').waitFor();
-      // Complete each flagship test and verify actual PNG decoding in both ratios.
+      // Complete every catalog test and verify actual PNG decoding in both ratios.
       for(const {id, questions} of TESTS){
         await visit('/ko/tests/'+id+'/play');
         for(let i=0;i<questions.length;i++){

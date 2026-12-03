@@ -77,7 +77,8 @@ function choiceLabel(ctx, q, Q, cid) {
 export function choicesHTML(ctx, test, q, Q, selected) {
   const ids = choiceIds(q);
   const labels = ids.map(cid => choiceLabel(ctx, q, Q, cid));
-  const short = labels.every(l => (l.text || '').length <= 8 && !l.icon) || labels.every(l => l.cell);
+  // big-tile grid only for numbers/very short labels; words stay in a readable list
+  const short = labels.every(l => !l.icon && (/^[\d\s/.,:%+-]+$/.test(l.text || '') || (l.text || '').length <= 4)) || labels.every(l => l.cell);
   const visual = labels.some(l => l.icon || l.swatch || l.cell);
   const cls = labels.every(l => l.cell) ? 'choices-cells' : visual ? 'choices-visual' : short ? 'choices-grid' : 'choices-list';
   return `<div class="choices ${cls}" role="group" aria-label="${esc(ctx.t('play.choose'))}">${ids.map((cid, i) => {

@@ -545,7 +545,7 @@ body[data-tone="dark"] .lang-pill select option { color: #1b1630; }
 .dex-head .lead { margin-top: 4px; font-size: 15px; }
 .profile { padding: 20px; border-radius: var(--r-2xl); background: radial-gradient(100% 120% at 100% 0%, #ffe0ee 0, transparent 50%), linear-gradient(150deg, #f6f2ff, #ebe4ff); box-shadow: var(--sh-2), inset 0 0 0 1px rgba(255, 255, 255, .8); }
 .profile-l2, .profile-l3 { background: radial-gradient(100% 120% at 100% 0%, #ff7aa8 0, transparent 45%), linear-gradient(135deg, #2a1a73, #6440f0); color: #fff; }
-.profile-l2 p, .profile-l3 p { color: #ddd3ff; }
+.profile.profile-l2 p, .profile.profile-l3 p { color: #ddd3ff; }
 .profile h2 { margin-top: 10px; font-size: clamp(24px, 6.4vw, 32px); }
 .profile p { margin-top: 8px; color: var(--ink-2); line-height: 1.7; }
 .profile-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -918,7 +918,9 @@ body[data-tone="dark"] .lang-pill select option { color: #1b1630; }
 .dex-head .eyebrow,.dex-head .lead{color:#ddd2f2}
 .dex-head h1{color:#fff}
 .dex-head .ring{background:conic-gradient(#c6b0ff calc(var(--p)*1%),#ffffff22 0)}
-.dex-head .ring>span{background:#292238;color:#fff}
+.dex-head .ring::before{background:#292238}
+.dex-head .ring>span{color:#c9bde6}
+.dex-head .ring b{color:#fff}
 .profile{border-radius:17px}
 .dex-group .dex-grid{gap:10px}
 .slot{background:#fff;border:1px solid #e3dfe9;border-radius:15px;padding:12px 9px;position:relative}

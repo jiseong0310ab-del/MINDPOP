@@ -78,4 +78,6 @@ Fixes found while checking the new tests:
 - **Profile card.** With 15 characters, a two-line title and a three-line summary pushed the third row of characters onto the "15 / 15" line. The cells now shrink to fit the remaining height. A unit test covers this case and fails on the old layout.
 - **Sim HUD labels.** The ko and en cash labels wrapped at 320–360 px. They are now 생활비(개월) and "Months left".
 
+CI: the browser job failed twice because installing WebKit's system packages from the Ubuntu mirror sometimes slowed to about 60 kB/s. It now runs in the official `mcr.microsoft.com/playwright:v1.56.1-noble` image, which already contains both browsers, and finishes in about 3 minutes. Installing Noto CJK for the OG previews is best effort with a 3-minute limit. Keep the image tag equal to the pinned `playwright` version.
+
 Artwork for the ten newer tests is still the vector fallback.

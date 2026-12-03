@@ -33,7 +33,7 @@ Main `927cb48` and the release-audit branch were built locally. The content vali
 - At 360×740, played restart (ko, zh-hant, ja), novel (ja, ko), impression (zh-hans) and motive (en) to the result. No page-level overflow. The story paper, sim HUD and result pages were inspected visually.
 - HUD labels of restart and startup were measured at 320 px in all five locales. Each fits on one line after the ko and en label changes.
 - Rendered the profile PNG with 10 (ja) and 15 (ko, en) completions and the level-3 collection profile at 360 px with all five categories.
-- WebKit and real iPhone Safari were not run in this container.
+- GitHub Actions on PR #12 passed the full browser suite in both Chromium and WebKit for all 15 tests. WebKit was not run in this container, and real iPhone Safari was not tested.
 
 ## Remaining verification
 

@@ -15,7 +15,7 @@ const OUT = path.join(ROOT, process.argv.includes('--out') ? process.argv[proces
 const imp = p => import(pathToFileURL(path.join(ROOT, p)).href);
 
 const { SITE, LANGS, CATS } = await imp('src/app/config.js');
-const { TESTS, LOCALES } = await loadContent(ROOT);
+const { TESTS, LOCALES, ART_FILES } = await loadContent(ROOT);
 const problems = validate(TESTS, LOCALES);
 if (problems.errors.length) { console.error('Content validation failed:\n' + problems.errors.join('\n')); process.exit(1); }
 if (problems.warnings.length) console.warn(problems.warnings.length + ' content warnings (run npm run validate)');
@@ -46,6 +46,9 @@ for (const k in localeJSON) write(`assets/${HASH}/locales/${k}.json`, localeJSON
 // static files (favicon, licenses, og images…)
 const STATIC = path.join(ROOT, 'static');
 if (fs.existsSync(STATIC)) for (const f of walk(STATIC)) write(path.relative(STATIC, f), fs.readFileSync(f));
+
+for (const [name, bytes] of ART_FILES) write('art/' + name, bytes);
+console.log('Original art bundle: ' + ART_FILES.size + ' files');
 
 // ---------- pages ----------
 const abs = p => SITE.url + p;

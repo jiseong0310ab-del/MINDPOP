@@ -939,3 +939,8 @@ body[data-tone="dark"] .share-row .btn-tonal{background:#21192f;color:#f3edff;bo
 @media(min-width:900px){.discovery-head{margin-top:20px}.lead-copy{padding:46px}.lead-visual{min-height:330px}.lead-feature{border-radius:26px}.discovery .section{margin-top:40px}.discovery-grid{gap:20px}.tcard-body{padding:16px}.rcard-art{width:min(83%,320px)}.intro-hero{grid-template-columns:1fr 1fr;padding:35px 40px}.intro-art{order:2;max-width:380px}.result-grid{gap:40px}.result-hero{top:calc(var(--topbar-h) + 12px)}}
 @media(max-width:359px){.discovery-count{padding:8px}.discovery-head h1{font-size:28px}.lead-copy{padding:16px}.lead-time{margin-left:6px}.tcard-body{padding:10px}.tcard-title,.tcard-feature .tcard-title{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.lead-visual>svg,.tcard,.choice,.rcard{animation:none!important;transition:none!important}}
+
+/* Original 512px transparent art: prioritize character readability on editorial covers. */
+.lead-visual>.char-img{height:100%;max-width:94%;filter:drop-shadow(0 8px 12px #160d2650)}
+.tcard-art>.char-img{width:94%;max-height:96%;filter:drop-shadow(0 4px 8px #30213b20)}
+.intro-art>.char-img{max-width:98%;height:100%;object-fit:contain}

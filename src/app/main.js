@@ -458,7 +458,17 @@ async function onChange(e) {
 }
 
 function onKey(e) {
-  if (e.key === 'Escape' && $('#overlay').firstElementChild) { closeOverlay(); return; }
+  const overlay = $('#overlay').firstElementChild;
+  if (e.key === 'Escape' && overlay) { closeOverlay(); return; }
+  if (e.key === 'Tab' && overlay && !overlay.classList.contains('is-out')) { // keep focus inside the dialog
+    const f = [...overlay.querySelectorAll('button, a[href]')].filter(el => el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (!overlay.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    return;
+  }
   if (!play || ctx.route.name !== 'play' || e.metaKey || e.ctrlKey || e.altKey) return;
   if (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
   const btns = [...document.querySelectorAll('.choice')];

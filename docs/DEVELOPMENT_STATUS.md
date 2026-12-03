@@ -44,7 +44,7 @@ No new tests or artwork. Fixes found by reading the controller and by checking e
 - **Overlays.** The modal fade-out no longer wipes an overlay opened during the fade, and the PNG object URL is released however the modal closes.
 - **Scrolling.** Back and reload return to the same position in long lists (`history.state`). Page changes jump instead of gliding, because `html` has smooth scrolling.
 - **Cross-tab sync.** When another tab changes or clears saved data, non-play pages re-render.
-- **Accessibility.** Filter tabs drop `aria-current` instead of leaving it empty. Reduced-motion users no longer wait through animation delays; chat bubbles had been blank for up to 0.7 s.
+- **Accessibility.** Tab and Shift+Tab stay inside the result reveal and the image dialog. Filter tabs drop `aria-current` instead of leaving it empty. Reduced-motion users no longer wait through animation delays; chat bubbles had been blank for up to 0.7 s.
 - **Layout at 360 px.** The wordmark and the collection count no longer wrap. Sim HUD labels such as ja 検証シグナル are no longer cut off. Short display lines use balanced wrapping.
 - **Share cards.** Korean text on PNG cards wraps between words, matching the page's `keep-all`, instead of splitting a word.
 - **Formatting.** Sim HUD money uses the page language rather than the device locale.

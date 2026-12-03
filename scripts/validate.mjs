@@ -92,6 +92,8 @@ export function validate(TESTS, LOCALES) {
       for (const q of t.questions) {
         const Q = T.q && T.q[q.id];
         if (!Q) { E(`${al} missing question ${q.id}`); continue; }
+        if (['grid', 'row'].includes(q.vis?.type) && !Q.diagram?.trim()) E(`${al} ${q.id} missing diagram description`);
+        for (const cid of choiceIds(q)) if (q.opts?.[cid]?.cell && !Q[cid]?.trim()) E(`${al} ${q.id} missing accessible choice ${cid}`);
         if (!Q.prompt) E(`${al} ${q.id} missing prompt`);
         if (t.play === 'chat' && !(Q.msg && Q.msg.length) && !Q.sys) E(`${al} ${q.id} chat needs msg`);
         if (t.play === 'story' && !Q.text) E(`${al} ${q.id} story needs text`);

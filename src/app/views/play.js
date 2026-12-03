@@ -23,12 +23,12 @@ export function cellSVG(spec, size = 64) {
   return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><g transform="rotate(${rot} 32 32)">${body}</g></svg>`;
 }
 
-function puzzleVis(v) {
+function puzzleVis(v, description) {
   if (!v) return '';
-  if (v.type === 'seq') return `<div class="vis-seq" aria-hidden="true">${v.items.map(x => `<span class="${x === '?' ? 'is-q' : ''}">${esc(x)}</span>`).join('')}</div>`;
-  if (v.type === 'grid') return `<div class="vis-grid" style="--cols:${v.cols || 3}" aria-hidden="true">${v.cells.map(c => `<span class="${c === '?' ? 'is-q' : ''}">${cellSVG(c, 56)}</span>`).join('')}</div>`;
-  if (v.type === 'row') return `<div class="vis-row" aria-hidden="true">${v.cells.map(c => `<span class="${c === '?' ? 'is-q' : ''}">${cellSVG(c, 52)}</span>`).join('<i>→</i>')}</div>`;
-  if (v.type === 'boxes') return `<div class="vis-boxes" aria-hidden="true">${v.items.map(x => `<span>${esc(x)}</span>`).join('')}</div>`;
+  if (v.type === 'seq') return `<div class="vis-seq">${v.items.map(x => `<span class="${x === '?' ? 'is-q' : ''}">${esc(x)}</span>`).join('')}</div>`;
+  if (v.type === 'grid') return `<div class="vis-grid" style="--cols:${v.cols || 3}" role="img" aria-label="${esc(description)}">${v.cells.map(c => `<span class="${c === '?' ? 'is-q' : ''}">${cellSVG(c, 56)}</span>`).join('')}</div>`;
+  if (v.type === 'row') return `<div class="vis-row" role="img" aria-label="${esc(description)}">${v.cells.map(c => `<span class="${c === '?' ? 'is-q' : ''}">${cellSVG(c, 52)}</span>`).join('<i>→</i>')}</div>`;
+  if (v.type === 'boxes') return `<div class="vis-boxes">${v.items.map(x => `<span>${esc(x)}</span>`).join('')}</div>`;
   return '';
 }
 
@@ -65,12 +65,12 @@ function detectCard(ctx, v, Q) {
 
 function choiceLabel(ctx, q, Q, cid) {
   const o = q.opts && q.opts[cid];
+  if (o?.cell) return { cell: o.cell, text: Q[cid] };
   if (Q && Q[cid] != null) return { text: Q[cid] };
   if (o == null) return { text: cid };
   if (typeof o === 'string' || typeof o === 'number') return { text: String(o) };
   if (o.i) return { text: ctx.t('items.' + o.i), icon: o.i, color: o.c };
   if (o.color) return { text: ctx.t('colors.' + o.color), swatch: o.hex };
-  if (o.cell) return { text: o.alt || '', cell: o.cell };
   return { text: String(o.n ?? cid) };
 }
 
@@ -83,7 +83,7 @@ export function choicesHTML(ctx, test, q, Q, selected) {
   return `<div class="choices ${cls}" role="group" aria-label="${esc(ctx.t('play.choose'))}">${ids.map((cid, i) => {
     const l = labels[i];
     const lead = l.cell ? `<span class="ccell">${cellSVG(l.cell, 48)}</span>` : l.icon ? `<span class="cicon" style="--ic:${l.color || 'var(--c1)'}">${icon(l.icon)}</span>` : l.swatch ? `<span class="cswatch" style="background:${l.swatch}"></span>` : `<span class="ckey" aria-hidden="true">${String.fromCharCode(65 + i)}</span>`;
-    return `<button class="choice" type="button" data-choice="${cid}" aria-pressed="${selected === cid}">${lead}<span class="clabel">${esc(l.text)}</span>${l.cell && l.text ? '' : ''}</button>`;
+    return `<button class="choice" type="button" data-choice="${cid}" aria-pressed="${selected === cid}">${lead}<span class="${l.cell ? 'sr-only' : 'clabel'}">${esc(l.text)}</span></button>`;
   }).join('')}</div>`;
 }
 
@@ -102,7 +102,7 @@ export function play(ctx, s) {
 
   switch (t.play) {
     case 'puzzle':
-      stage = `${kicker(ctx.t('play.qn', { n: s.i + 1 }) + ' · ' + (T.areas ? T.areas[q.area] : ''), 'puzzle')}${prompt}${puzzleVis(q.vis)}`;
+      stage = `${kicker(ctx.t('play.qn', { n: s.i + 1 }) + ' · ' + (T.areas ? T.areas[q.area] : ''), 'puzzle')}${prompt}${puzzleVis(q.vis, Q.diagram)}`;
       break;
     case 'memory': {
       if (s.phase === 'study' && q.mem) {

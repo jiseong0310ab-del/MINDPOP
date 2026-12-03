@@ -18,7 +18,13 @@ export default {
       a: 'A and 4', b: 'A and 7', c: 'A only', d: 'A, 4 and 7',
       exp: 'An odd number behind A breaks the rule, so flip A. A vowel behind 7 also breaks it, so flip 7. Nothing behind 4 can break the rule. Most people pick 4, but that only *confirms*. It doesn’t *test*.',
     },
-    q5: { prompt: 'Which tile fills the gap?', exp: 'Every row and column uses each shape and each colour once. And each shape has a fixed count: circle 1, square 2, triangle 3. The bottom row is missing the square and the blue, so it is *two blue squares*.' },
+    q5: {
+      diagram: "Top row: one blue circle, two pink squares, three green triangles. Middle: two green squares, three blue triangles, one pink circle. Bottom: three pink triangles, one green circle, blank.",
+      a: "Two pink squares",
+      b: "Two blue circles",
+      c: "Three blue squares",
+      d: "Two blue squares",
+      prompt: 'Which tile fills the gap?', exp: 'Every row and column uses each shape and each colour once. And each shape has a fixed count: circle 1, square 2, triangle 3. The bottom row is missing the square and the blue, so it is *two blue squares*.' },
     q6: {
       prompt: 'Exactly one of three friends ate the last slice of cake alone. *Exactly one* is telling the truth. Max: “Sara ate it.” Sara: “I didn’t.” Leo: “I didn’t.” Who ate it?',
       a: 'Leo', b: 'Max', c: 'Sara', d: 'Impossible to say',
@@ -30,7 +36,13 @@ export default {
       a: 'It rained', b: 'It didn’t rain', c: 'You can’t tell whether it rained', d: 'The rule was broken',
       exp: 'The rule only says rain → cancellation. A power cut or an injury could cancel it too. Concluding the cause from the result is a classic fallacy called *affirming the consequent*.',
     },
-    q9: { prompt: 'Which tile comes next?', exp: 'Three things change at once. The count goes 1→2→3→*4*. The arrow turns 90° each step: up, right, down, *left*. The colour alternates blue and pink, so *pink*. Only one tile satisfies all three rules.' },
+    q9: {
+      diagram: "One blue triangle pointing up, two pink triangles pointing right, three blue triangles pointing down, blank.",
+      a: "Four pink triangles pointing left",
+      b: "Four blue triangles pointing left",
+      c: "Four pink triangles pointing right",
+      d: "Three pink triangles pointing left",
+      prompt: 'Which tile comes next?', exp: 'Three things change at once. The count goes 1→2→3→*4*. The arrow turns 90° each step: up, right, down, *left*. The colour alternates blue and pink, so *pink*. Only one tile satisfies all three rules.' },
     q10: {
       prompt: 'Five people stand in line. Theo is first and Hana is last. June stands right behind Sora, and Mina is somewhere ahead of June. Who is in the middle (3rd)?',
       a: 'Mina', b: 'Sora', c: 'June', d: 'Theo',

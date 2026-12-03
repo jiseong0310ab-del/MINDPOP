@@ -255,7 +255,7 @@ let seq = 0;
  */
 export function characterSVG(spec = {}, opt = {}) {
   if (typeof spec.image === 'string' && /^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.(?:webp|png|jpe?g)$/i.test(spec.image) && !opt.forceVector && !opt.silhouette) {
-    return `<img class="char-img" src="${spec.image}" alt="${opt.title ? String(opt.title).replace(/"/g, '&quot;') : ''}" loading="lazy" decoding="async">`;
+    return `<img class="char-img" src="${spec.image}" alt="${opt.title ? String(opt.title).replace(/"/g, '&quot;') : ''}" width="512" height="512" loading="${opt.priority ? 'eager' : 'lazy'}" ${opt.priority ? 'fetchpriority="high"' : ''} decoding="async">`;
   }
   const u = 'm' + (opt.uid || (++seq).toString(36));
   const b = BODIES[spec.body] || BODIES.bean;

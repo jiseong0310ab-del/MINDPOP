@@ -8,7 +8,7 @@ import { loadContent } from './content.mjs';
 import { characterSVG } from '../src/app/character.js';
 import { CATS } from '../src/app/config.js';
 import { esc } from '../src/app/views/common.js';
-const {TESTS,LOCALES}=await loadContent(fileURLToPath(new URL('../',import.meta.url)));
+const {TESTS,LOCALES,ART_FILES}=await loadContent(fileURLToPath(new URL('../',import.meta.url)));
 const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
@@ -18,7 +18,7 @@ try{
   const title=T?.title||L.ui.meta.homeTitle;
   const sub=T?.hook||L.ui.meta.homeDesc;
   const artFor=async(t,i)=>{
-   if(t.cover.image){const ext=t.cover.image.split('.').pop().toLowerCase();const mime=ext==='jpg'||ext==='jpeg'?'jpeg':ext;const data=await readFile(path.join('static',t.cover.image));return '<img alt="" src="data:image/'+mime+';base64,'+data.toString('base64')+'">';}
+   if(t.cover.image){const ext=t.cover.image.split('.').pop().toLowerCase();const mime=ext==='jpg'||ext==='jpeg'?'jpeg':ext;const data=ART_FILES.get(t.cover.image.slice(5)) || await readFile(path.join('static',t.cover.image));return '<img alt="" src="data:image/'+mime+';base64,'+data.toString('base64')+'">';}
    return characterSVG(t.cover,{forceVector:true,uid:'og'+i});
   };
   const art=test?await artFor(test,1):(await Promise.all(TESTS.slice(0,4).map(artFor))).join('');

@@ -3,7 +3,7 @@ export default {
   meta: {
     titleFmt: '{title} | MindPop',
     homeTitle: 'MindPop 마인드팝 — 무료 심리 테스트 & 두뇌 챌린지',
-    homeDesc: '두뇌, 그림자, 연애, 야망까지. 3분이면 끝나는 무료 테스트로 또 다른 나를 발견하고 결과 캐릭터를 모아 보세요. 가입 없이 바로 시작.',
+    homeDesc: '두뇌, 그림자, 연애, 야망까지. 3~5분이면 끝나는 무료 테스트로 또 다른 나를 발견하고 결과 캐릭터를 모아 보세요. 가입 없이 바로 시작.',
     testsDesc: "두뇌, 연애, 어두운 자아, 창업까지. 무료 테스트와 정보 판단력 챌린지를 만나 보세요.",
     collectionDesc: '내가 발견한 캐릭터를 모아 보는 자아 도감. 이 기기에만 저장됩니다.',
   },
@@ -28,7 +28,7 @@ export default {
     all: '전체 테스트', allSub: '{n}개 테스트 · 오늘 기분대로 골라 보세요', allCats: '전체',
     privacyNote: '답변은 이 브라우저에만 저장돼요. 어디에도 업로드되지 않아요.',
   },
-  tests: { eyebrow: '탐색', title: '전체 테스트', sub: '다섯 가지 얼굴의 나를 비추는 무료 테스트 {n}개.' },
+  tests: { eyebrow: '탐색', title: '전체 테스트', sub: '여러 얼굴의 나를 비추는 무료 테스트 {n}개.' },
   card: { q: '{n}문항', min: '{n}분', resume: '이어하기', done: '획득 완료' },
   mode: { puzzle: '퍼즐 풀이', memory: '기억력 게임', detect: '속임수 찾기', chat: '메신저 시뮬레이션', scene: '상황 카드', sim: '시뮬레이션', story: '스토리 선택형' },
   intro: {
@@ -86,7 +86,7 @@ export default {
   },
   footer: { disclaimer: '재미와 자기 탐색을 위한 콘텐츠예요. 심리·의학·IQ 검사가 아닙니다.', privacy: '개인정보', licenses: '라이선스', links: '하단 메뉴' },
   ads: { label: '광고' },
-  errors: { notFound: '페이지를 찾을 수 없어요', notFoundSub: '오래된 링크일 수 있어요. 대신 테스트를 하나 해 보세요.', noscript: '테스트를 진행하려면 자바스크립트가 필요해요.' },
+  errors: { offline: '불러오지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.', notFound: '페이지를 찾을 수 없어요', notFoundSub: '오래된 링크일 수 있어요. 대신 테스트를 하나 해 보세요.', noscript: '테스트를 진행하려면 자바스크립트가 필요해요.' },
   items: {
     key: '열쇠', umbrella: '우산', coffee: '커피', glasses: '안경', camera: '카메라', headphones: '헤드폰', lamp: '램프', apple: '사과', scissors: '가위', watch: '손목시계',
     smartphone: '휴대폰', backpack: '백팩', cat: '고양이', fish: '물고기', 'flower-2': '꽃', leaf: '나뭇잎', cloud: '구름', sun: '해', palette: '팔레트', pencil: '연필',

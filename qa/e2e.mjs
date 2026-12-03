@@ -96,6 +96,19 @@ try {
       await page.locator('.play-main').waitFor();
       assert.equal(await page.evaluate(() => window.starts), 1);
 
+      // New pages start at the top; Back returns to the same spot in a long list.
+      await visit('/ko/tests/');
+      const listCard = page.locator('#main a.tcard').nth(7);
+      await listCard.scrollIntoViewIfNeeded();
+      const listY = await page.evaluate(() => scrollY);
+      assert.ok(listY > 0);
+      await listCard.click();
+      await page.locator('.page-intro').waitFor();
+      assert.equal(await page.evaluate(() => scrollY), 0);
+      await page.goBack();
+      await page.locator('#main a.tcard').first().waitFor();
+      assert.ok(Math.abs(await page.evaluate(() => scrollY) - listY) <= 2, 'scroll position restored on Back');
+
       await visit('/ko/privacy/');
       page.once('dialog', dialog => dialog.accept());
       await page.locator('[data-action="clear-data"]').click();

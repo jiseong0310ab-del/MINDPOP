@@ -10,17 +10,21 @@ const FONTS = {
   'zh-hans': '"PingFang SC","Noto Sans SC","Microsoft YaHei","Source Han Sans SC",system-ui,sans-serif',
   'zh-hant': '"PingFang TC","Noto Sans TC","Microsoft JhengHei","Source Han Sans TC",system-ui,sans-serif',
 };
-const CLOSE = '、。，．,.!！?？」』）)】〕〉》ー〜…·:：;；%';
+const CLOSE = '、。，．,.!！?？」』）)】〕〉》ー〜…·:：;；%”’';
 const OPEN = '「『（(【〔〈《“‘';
+// Latin and Hangul words stay whole (Korean wraps between words, like CSS keep-all);
+// Chinese and Japanese break between characters.
+const TOKEN = /[A-Za-z0-9À-ÿ'’\-\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]+[.,!?:;)~”’…]*|\s+|./gu;
 
-/** Break text into lines that fit maxW. CJK breaks between characters; Latin words stay whole. */
+/** Break text into lines that fit maxW. A word wider than the whole line is split by character. */
 export function wrapLines(ctx, text, maxW) {
   const tokens = [];
-  for (const m of String(text).matchAll(/[A-Za-z0-9À-ÿ'’\-]+[.,!?:;)]*|\s+|./gu)) tokens.push(m[0]);
+  for (const m of String(text).matchAll(TOKEN)) tokens.push(m[0]);
   const lines = []; let line = '';
   for (let i = 0; i < tokens.length; i++) {
     const tk = tokens[i];
     if (/^\s+$/.test(tk)) { if (line) line += ' '; continue; }
+    if (tk.length > 1 && ctx.measureText(tk).width > maxW) { tokens.splice(i + 1, 0, ...[...tk]); continue; }
     const next = line + tk;
     if (ctx.measureText(next).width <= maxW || !line.trim()) { line = next; continue; }
     // kinsoku: don't start a line with closing punctuation; don't end with opening.

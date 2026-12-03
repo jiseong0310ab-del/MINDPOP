@@ -671,7 +671,7 @@ body[data-tone="dark"] .lang-pill select option { color: #1b1630; }
 }
 @media (hover: none) { .tcard:hover { transform: none; box-shadow: var(--sh-1), inset 0 0 0 1px var(--line); } .choice:hover { box-shadow: var(--sh-1), inset 0 0 0 1.5px var(--line); } .page-play.is-dark .choice:hover { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .1); } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
   .mem-timer i { animation: none !important; }
 }
 
@@ -1047,3 +1047,24 @@ body[data-tone="dark"] .share-row .btn-tonal{background:#21192f;color:#f3edff;bo
   .tcard-hook,.tcard-feature .tcard-hook { font-size:12px; }
   .rcard { padding:16px; }
 }
+/* Floating status for pages without an inline status line (e.g. a failed language load). */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;width:max-content;max-width:calc(100% - 32px);margin:0;padding:10px 16px;border-radius:999px;background:#1b1630;color:#fff;box-shadow:0 8px 24px #0d0a1933;pointer-events:none}
+/* Header on 360px phones: the wordmark and the collection count never wrap. */
+.brand-word,.dex-pill span{white-space:nowrap}
+@media (max-width:374px){
+  .topbar-in{gap:8px}
+  .brand{gap:7px}
+  .brand-word{font-size:20px}
+  .topbar-actions{gap:6px}
+  .lang-pill{padding:0 8px}
+}
+/* Sim HUD on phones: icon and value share a row, the label gets the full cell width. */
+@media (max-width:419px){
+  .hud-item{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:6px;row-gap:3px;padding:8px 10px}
+  .hud-item>span:last-child{display:contents}
+  .hud-ic,.mode-sim .hud-ic{display:grid;width:24px;height:24px;border-radius:7px}
+  .hud-ic .i{width:14px;height:14px}
+  .hud-item small{grid-column:1/-1;white-space:normal;overflow:visible;line-height:1.25}
+}
+/* Short display lines: avoid a lone word or "式。" on the last line (progressive enhancement). */
+.rcard-name,.rcard-line,.q-prompt,.reveal-front h2,.reveal-front p,.tcard-title,.discovery-head h1{text-wrap:balance}

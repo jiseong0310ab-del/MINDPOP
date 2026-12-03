@@ -3,7 +3,7 @@ export default {
   meta: {
     titleFmt: '{title} | MindPop',
     homeTitle: 'MindPop — 免費性格測驗與燒腦挑戰',
-    homeDesc: '大腦、暗黑面、戀愛、野心。3分鐘就能玩完的免費測驗，遇見另一個自己，收集專屬結果角色。免註冊。',
+    homeDesc: '大腦、暗黑面、戀愛、野心。3到5分鐘就能玩完的免費測驗，遇見另一個自己，收集專屬結果角色。免註冊。',
     testsDesc: "免費探索推理力、性格、戀愛、創業與資訊判斷力挑戰。",
     collectionDesc: '收錄你發現的每一個角色的自我圖鑑，只儲存在這台裝置上。',
   },
@@ -28,7 +28,7 @@ export default {
     all: '全部測驗', allSub: '共{n}個・照今天的心情挑一個', allCats: '全部',
     privacyNote: '答案只會存在這個瀏覽器裡，不會上傳到任何地方。',
   },
-  tests: { eyebrow: '探索', title: '全部測驗', sub: '從五個面向照見你的{n}個免費測驗。' },
+  tests: { eyebrow: '探索', title: '全部測驗', sub: '從不同面向照見你的{n}個免費測驗。' },
   card: { q: '{n}題', min: '{n}分鐘', resume: '繼續', done: '已收集' },
   mode: { puzzle: '解謎', memory: '記憶遊戲', detect: '識破話術', chat: '聊天模擬', scene: '情境卡', sim: '模擬經營', story: '劇情選擇' },
   intro: {
@@ -86,7 +86,7 @@ export default {
   },
   footer: { disclaimer: '僅供娛樂與自我探索，不是心理、醫療或智商測驗。', privacy: '隱私', licenses: '授權', links: '頁尾' },
   ads: { label: '廣告' },
-  errors: { notFound: '頁面走丟了', notFoundSub: '連結可能已經過期，不如去玩個測驗吧。', noscript: '需要啟用 JavaScript 才能進行測驗。' },
+  errors: { offline: '載入失敗，請檢查網路後再試一次。', notFound: '頁面走丟了', notFoundSub: '連結可能已經過期，不如去玩個測驗吧。', noscript: '需要啟用 JavaScript 才能進行測驗。' },
   items: {
     key: '鑰匙', umbrella: '雨傘', coffee: '咖啡', glasses: '眼鏡', camera: '相機', headphones: '耳機', lamp: '檯燈', apple: '蘋果', scissors: '剪刀', watch: '手錶',
     smartphone: '手機', backpack: '背包', cat: '貓', fish: '魚', 'flower-2': '花', leaf: '葉子', cloud: '雲', sun: '太陽', palette: '調色盤', pencil: '鉛筆',

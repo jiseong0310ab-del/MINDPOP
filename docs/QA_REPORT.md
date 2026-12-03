@@ -12,6 +12,19 @@ Main `927cb48` and the release-audit branch were built locally. The content vali
 - A separate system Chromium check copied an actual result URL, verified its only query fields were result and score, opened it in a new context and started the same test. A result recommendation opened its next test. A downloaded feed PNG decoded at 1080×1350. The accessibility snapshot exposed named choices and a labelled diagram for both Korean shape questions.
 - [Baseline GitHub Actions](https://github.com/jiseong0310ab-del/MINDPOP/actions/runs/47144078201) passed the original Chromium and WebKit suite. The local WebKit executable downloaded, but this host lacked GTK4 and other shared libraries. Use the branch CI for the extended WebKit checks.
 
+## v0.11 checks (11 tests)
+
+- Played every question of all 11 tests in ko, en, ja and zh-hant in Chromium at 360×740. Each screen was checked for page overflow, off-screen elements and leaf text clipped inside its box (`scrollWidth > clientWidth`). Before the fixes this found the wrapped header count and the cut sim HUD labels. Afterwards the only finding is the decorative poster orbits, which are clipped on purpose.
+- Rendered the Korean feed card in the browser and inspected it. Korean words are no longer split across lines.
+- Targeted Chromium checks covered:
+  - one study timer after a language switch;
+  - the last choice winning a rapid ja→zh-hant switch with ja delayed;
+  - the localized toast for a blocked locale file;
+  - a single `aria-current` on the filters;
+  - a clear in one tab reflected in another;
+  - list scroll restored on Back, forward and reload.
+- WebKit and real iPhone Safari were not run in this container.
+
 ## Remaining verification
 
 Native iPhone Safari, Photos/Files integration, native share sheet, VoiceOver, switch control, screen-reader reading order and editorial/visual acceptance of every translated card remain open. Page width checks cannot detect text clipped inside a card. Conduct a native-language pass at increased font sizes. Ad-network failure behavior with live units and payment/consent eligibility require a separate operator review. Verify final canonicals and OG previews once an origin is chosen.

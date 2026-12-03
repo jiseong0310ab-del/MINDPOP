@@ -3,7 +3,7 @@ export default {
   meta: {
     titleFmt: '{title} | MindPop',
     homeTitle: 'MindPop（マインドポップ）— 無料の性格診断＆脳トレチャレンジ',
-    homeDesc: '頭脳、影の性格、恋愛、野心。3分で終わる無料診断で「もうひとりの自分」に出会い、結果キャラクターを集めよう。登録不要。',
+    homeDesc: '頭脳、影の性格、恋愛、野心。3〜5分で終わる無料診断で「もうひとりの自分」に出会い、結果キャラクターを集めよう。登録不要。',
     testsDesc: "推理力、性格、恋愛、起業、情報判断力の無料テストを楽しもう。",
     collectionDesc: 'これまでに見つけたキャラクターを集めた自分図鑑。この端末にだけ保存されます。',
   },
@@ -28,7 +28,7 @@ export default {
     all: 'すべてのテスト', allSub: '全{n}本・今日の気分で選んでね', allCats: 'すべて',
     privacyNote: '回答はこのブラウザにだけ保存されます。どこにもアップロードされません。',
   },
-  tests: { eyebrow: 'さがす', title: 'すべてのテスト', sub: '5つの側面からあなたを映す無料テスト{n}本。' },
+  tests: { eyebrow: 'さがす', title: 'すべてのテスト', sub: 'いろいろな角度からあなたを映す無料テスト{n}本。' },
   card: { q: '全{n}問', min: '{n}分', resume: '続きから', done: '獲得済み' },
   mode: { puzzle: 'パズル', memory: '記憶ゲーム', detect: 'トリック発見', chat: 'チャット体験', scene: 'シチュエーション', sim: 'シミュレーション', story: 'ストーリー分岐' },
   intro: {
@@ -86,7 +86,7 @@ export default {
   },
   footer: { disclaimer: '楽しみと自己理解のためのコンテンツです。心理・医療・IQの検査ではありません。', privacy: 'プライバシー', licenses: 'ライセンス', links: 'フッター' },
   ads: { label: '広告' },
-  errors: { notFound: 'ページが見つかりません', notFoundSub: 'リンクが古いのかもしれません。かわりにテストをどうぞ。', noscript: 'テストを動かすにはJavaScriptが必要です。' },
+  errors: { offline: '読み込めませんでした。通信状況を確認して、もう一度お試しください。', notFound: 'ページが見つかりません', notFoundSub: 'リンクが古いのかもしれません。かわりにテストをどうぞ。', noscript: 'テストを動かすにはJavaScriptが必要です。' },
   items: {
     key: 'カギ', umbrella: 'カサ', coffee: 'コーヒー', glasses: 'メガネ', camera: 'カメラ', headphones: 'ヘッドホン', lamp: 'ランプ', apple: 'リンゴ', scissors: 'ハサミ', watch: '腕時計',
     smartphone: 'スマホ', backpack: 'リュック', cat: 'ネコ', fish: '魚', 'flower-2': '花', leaf: '葉っぱ', cloud: '雲', sun: '太陽', palette: 'パレット', pencil: 'えんぴつ',

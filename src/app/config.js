@@ -14,6 +14,8 @@ export const LANGS = [
   { code: 'zh-hant', hreflang: 'zh-Hant', name: '繁體中文', og: 'zh_TW' },
 ];
 export const LANG_CODES = LANGS.map(l => l.code);
+// BCP 47 tag for Intl formatting (zh-hans → zh-Hans).
+export const langTag = code => (LANGS.find(l => l.code === code) || LANGS[0]).hreflang;
 export const DEFAULT_LANG = 'en';
 
 /** Pick a supported language from navigator.languages-like input. */

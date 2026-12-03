@@ -1,8 +1,17 @@
 name: MindPop checks
-on: [push, pull_request]
+# PR branches are checked once (pull_request); main is checked on push.
+on:
+  push:
+    branches: [main]
+  pull_request:
+# A newer push to the same branch cancels the run it supersedes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -12,6 +21,7 @@ jobs:
       - run: npm test
   browser:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15 # a full run takes about 4 minutes; fail fast if a download hangs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

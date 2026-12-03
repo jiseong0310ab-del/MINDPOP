@@ -44,7 +44,7 @@ export function collection(ctx) {
   const p = buildProfile(ctx.tests, ctx.state.results);
   const pct = Math.round(p.n / p.total * 100);
   const ring = `<div class="ring" style="--p:${pct}" role="img" aria-label="${esc(ctx.t('collection.progress', { n: p.n, total: p.total }))}"><span><b>${p.n}</b>/${p.total}</span></div>`;
-  const groups = CAT_ORDER.map(c => {
+  const groups = CAT_ORDER.filter(c => ctx.tests.some(t => t.cat === c)).map(c => {
     const list = ctx.tests.filter(t => t.cat === c);
     const got = list.filter(t => ctx.state.results[t.id]).length;
     return `<section class="dex-group" style="${catVars(c)}" aria-labelledby="h-${c}">

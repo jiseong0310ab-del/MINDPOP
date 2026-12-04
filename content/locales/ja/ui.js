@@ -1,4 +1,19 @@
 export default {
+  topics: {
+    "heading": "どんな自分を知りたい？",
+    "love": "恋愛",
+    "relations": "人との関係",
+    "values": "価値観と感情",
+    "thinking": "問題の解き方",
+    "explore": "探す",
+    "all": "すべて",
+    "range": "基本12問・追加は最大3問",
+    "question": "質問",
+    "extra": "追加の質問",
+    "receiving": "うれしい愛情表現",
+    "archive": "すべての記録",
+    "recent": "最近の結果"
+},
   discovery: {"start": "自分の傾向を知る", "browse": "タイプを見比べる", "history": "自分の記録", "chosen": "自分が選んだ場面", "other": "一緒に表れた傾向", "compare": "近いタイプと比べる", "mixed": "どちらもよく選んでいます。", "early": "初対面のとき", "late": "親しくなってから", "revisit": "選択を振り返る", "original": "元の場面", "first": "この場面での最初の行動"},
   brand: { tagline: 'Meet your other self.' },
   meta: {

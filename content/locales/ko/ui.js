@@ -1,4 +1,19 @@
 export default {
+  topics: {
+    "heading": "어떤 모습이 궁금해요?",
+    "love": "연애",
+    "relations": "사람들과의 관계",
+    "values": "가치관·감정",
+    "thinking": "문제 푸는 방식",
+    "explore": "탐색",
+    "all": "전체",
+    "range": "기본 12문항 · 최대 3문항 추가",
+    "question": "질문",
+    "extra": "추가 질문",
+    "receiving": "내가 반가워하는 표현",
+    "archive": "전체 기록",
+    "recent": "최근 결과"
+},
   discovery: {"start": "내 성향 알아보기", "browse": "성향 둘러보기", "history": "내 기록", "chosen": "내가 고른 장면", "other": "함께 나타난 성향", "compare": "비슷한 유형 비교", "mixed": "두 방식을 모두 자주 골랐어요.", "early": "처음 만났을 때", "late": "친해진 뒤", "revisit": "내 선택 돌아보기", "original": "문제에 나온 장면", "first": "이 장면에서 먼저 한 일"},
   brand: { tagline: 'Meet your other self.' },
   meta: {

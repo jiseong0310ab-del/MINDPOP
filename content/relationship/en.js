@@ -110,6 +110,7 @@ export default {
     "Everyday company builds closeness. You adjust small things together as you go.",
     "You remember a passing preference for the next meeting. Getting close and finding words both take time."
   ],
+  "misunderstandings": ["Wanting to talk now can sound like asking for an immediate answer.", "While you gather your thoughts, the other person may think the conversation is over."],
   "feedback": [
     [
       "You put appreciation into words.",

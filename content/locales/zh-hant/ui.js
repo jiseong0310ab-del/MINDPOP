@@ -1,4 +1,19 @@
 export default {
+  topics: {
+    "heading": "想了解自己的哪一面？",
+    "love": "戀愛",
+    "relations": "人際關係",
+    "values": "價值觀與情緒",
+    "thinking": "解決問題",
+    "explore": "探索",
+    "all": "全部",
+    "range": "基本12題，最多追加3題",
+    "question": "問題",
+    "extra": "追加問題",
+    "receiving": "我喜歡收到的關心",
+    "archive": "全部紀錄",
+    "recent": "最近結果"
+},
   discovery: {"start": "了解我的傾向", "browse": "瀏覽類型", "history": "我的紀錄", "chosen": "我選過的情境", "other": "回答中的其他傾向", "compare": "比較相近類型", "mixed": "兩種方式你都常選。", "early": "初次見面", "late": "熟悉以後", "revisit": "回顧我的選擇", "original": "原始情境", "first": "在這個情境中先做什麼"},
   brand: { tagline: 'Meet your other self.' },
   meta: {

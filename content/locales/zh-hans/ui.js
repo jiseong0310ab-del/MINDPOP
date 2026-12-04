@@ -1,4 +1,19 @@
 export default {
+  topics: {
+    "heading": "想了解自己的哪一面？",
+    "love": "恋爱",
+    "relations": "人际关系",
+    "values": "价值观与情绪",
+    "thinking": "解决问题",
+    "explore": "探索",
+    "all": "全部",
+    "range": "基础12题，最多追加3题",
+    "question": "问题",
+    "extra": "追加问题",
+    "receiving": "我喜欢收到的关心",
+    "archive": "全部记录",
+    "recent": "最近结果"
+},
   discovery: {"start": "了解我的倾向", "browse": "浏览类型", "history": "我的记录", "chosen": "我选过的场景", "other": "回答中的其他倾向", "compare": "比较相近类型", "mixed": "两种方式你都常选。", "early": "初次见面", "late": "熟悉以后", "revisit": "回顾我的选择", "original": "原始场景", "first": "在这个场景中先做什么"},
   brand: { tagline: 'Meet your other self.' },
   meta: {

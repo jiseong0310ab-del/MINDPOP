@@ -1,4 +1,19 @@
 export default {
+  topics: {
+    "heading": "What would you like to discover?",
+    "love": "Romance",
+    "relations": "Relationships",
+    "values": "Values and emotions",
+    "thinking": "Problem solving",
+    "explore": "Explore",
+    "all": "All",
+    "range": "12 questions · up to 3 follow-ups",
+    "question": "Question",
+    "extra": "Follow-up",
+    "receiving": "How I like to receive care",
+    "archive": "Full history",
+    "recent": "Recent results"
+},
   discovery: {"start": "Find my style", "browse": "Explore profiles", "history": "My history", "chosen": "A choice I made", "other": "Other patterns in my answers", "compare": "Compare a related profile", "mixed": "You often chose both approaches.", "early": "At first", "late": "After getting closer", "revisit": "Revisit my choices", "original": "Original scene", "first": "First move in this scene"},
   brand: { tagline: 'Meet your other self.' },
   meta: {

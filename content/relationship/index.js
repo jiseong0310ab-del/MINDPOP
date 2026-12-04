@@ -23,13 +23,15 @@ export function addRelationshipEdition(test, translations) {
     T.axes = data.axes;
     questions.forEach((q, i) => {
       const [prompt, ...choices] = data.scenes[i];
-      T.q[q.id] = { prompt, s: prompt, a: choices[q.sides.a], b: choices[q.sides.b] };
+      // Keep the full scene for result evidence; show the final question separately during play.
+      const parts = prompt.match(/^(.+[.!?。！？])\s*([^.!?。！？]+[?？])$/u);
+      T.q[q.id] = { prompt: parts?.[2] || prompt, ctx: parts?.[1] || '', s: prompt, a: choices[q.sides.a], b: choices[q.sides.b] };
     });
     results.forEach((r, i) => {
       const labels = data.axes.map((axis, j) => axis[(i >> (2 - j)) & 1]);
       T.r[r.id] = { name: data.names[i], line: labels.join(' · '), summary: data.summaries[i],
         strengths: [data.feedback[0][i >> 2], data.feedback[1][(i >> 1) & 1]],
-        snags: [data.feedback[2][i & 1]] };
+        snags: [data.misunderstandings[i & 1]], tip: data.feedback[2][i & 1] };
     });
   }
 }

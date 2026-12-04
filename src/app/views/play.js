@@ -96,6 +96,11 @@ export function play(ctx, s) {
   const t = s.test, T = tt(ctx, t.id), q = t.questions[s.i], Q = T.q[q.id] || {};
   const n = t.questions.length, sel = s.answers[q.id] || null;
   const dark = CATS[t.cat].dark || t.play === 'scene' && t.cat === 'shadow';
+  const baseCount = t.axes ? t.relationship.base.length : n;
+  const followUp = s.i >= baseCount;
+  const progressLabel = ctx.t(followUp ? 'topics.extra' : 'topics.question');
+  const step = followUp ? s.i + 1 - baseCount : s.i + 1;
+  const steps = followUp ? n - baseCount : baseCount;
   const pct = Math.round(s.i / n * 100);
   let stage = '', choices = choicesHTML(ctx, t, q, Q, sel);
   const kicker = (txt, ic) => `<p class="q-kicker">${ic ? icon(ic) : ''}${esc(txt)}</p>`;
@@ -140,14 +145,17 @@ export function play(ctx, s) {
     case 'story':
       stage = `<div class="paper"><p class="chapter">${esc(ctx.t('play.chapter', { n: s.i + 1 }))}${Q.chap ? ' · ' + esc(Q.chap) : ''}</p><p class="story-text">${rich(Q.text || Q.ctx || '')}</p></div>${prompt}`;
       break;
-    default: // scene
-      stage = `<div class="scene-card">${q.icon ? `<span class="scene-ic" aria-hidden="true">${icon(q.icon)}</span>` : ''}<span class="scene-no">${esc(ctx.t('play.scene', { n: String(s.i + 1).padStart(2, '0') }))}</span>${Q.ctx ? `<p class="scene-ctx">${rich(Q.ctx)}</p>` : ''}</div>${prompt}`;
+    default: {
+      const context = Q.ctx && !Q.prompt?.startsWith(Q.ctx) ? Q.ctx : '';
+      stage = `${context ? `<p class="scene-ctx">${rich(context)}</p>` : ''}${prompt}`;
+      break;
+    }
   }
 
   return `<div class="page page-play mode-${t.play} ${dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
 <div class="play-bar">
   <button class="icon-btn" type="button" data-action="exit" aria-label="${esc(ctx.t('play.close'))}">${icon('x')}</button>
-  <div class="play-progress"><div class="pbar" role="progressbar" aria-label="${esc(ctx.t('play.progress'))}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${s.i}"><i style="width:${pct}%"></i></div><span class="pcount">${s.i + 1}<span>/${n}</span></span></div>
+  <div class="play-progress"><div class="pbar" role="progressbar" aria-label="${esc(ctx.t('play.progress'))}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${s.i}"><i style="width:${pct}%"></i></div><span class="pcount">${esc(progressLabel)} ${step}<span>/${steps}</span></span></div>
   <span class="play-name">${esc(T.short)}</span>
 </div>
 <div class="play-layout">

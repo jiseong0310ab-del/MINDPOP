@@ -68,10 +68,11 @@ export function result(ctx, t, entry, res) {
   const section = (key, html) => html ? `<section class="rsec"><h2>${esc(ctx.t(key))}</h2>${html}</section>` : '';
   let evidence = '';
   if (res?.votes) {
-    evidence = section('result.why', res.votes.map((pair, axis) => {
+    const mixed = res.votes.some(([a,b]) => Math.abs(a-b) === 1);
+    evidence = section('result.why', (mixed ? `<p>${esc(ctx.t('discovery.mixed'))}</p>` : '') + res.votes.map((pair, axis) => {
       const side = Number(pair[1] > pair[0]);
       const q = t.questions.findLast(q => q.axis === axis && q.sides[entry.a[q.id]] === side);
-      return `<h3>${T.axes[axis].map((label, i) => esc(label) + ' · ' + pair[i]).join(' / ')}</h3>${Math.abs(pair[0]-pair[1]) === 1 ? `<p>${esc(ctx.t('discovery.mixed'))}</p>` : ''}<ul class="evidence">${row(q, ctx.t('discovery.chosen'))}</ul>`;
+      return `<h3>${T.axes[axis].map((label, i) => esc(label) + ' · ' + pair[i]).join(' / ')}</h3><ul class="evidence">${row(q, ctx.t(['profile4','profile10','profile13'].includes(q.id) ? 'topics.receiving' : 'discovery.chosen'))}</ul>`;
     }).join(''));
   } else if (res?.totals) {
     const winner = entry.r;
@@ -91,11 +92,30 @@ export function result(ctx, t, entry, res) {
       evidence += section('discovery.revisit', `<ul class="evidence">${row(t.questions[0], ctx.t(t.id === 'impression' ? 'discovery.early' : 'discovery.chosen'))}${row(t.questions[last], ctx.t(t.id === 'impression' ? 'discovery.late' : 'discovery.chosen'))}</ul>`);
     }
   }
+  let example = '';
+  if (res) {
+    let q;
+    if (t.kind === 'quiz') q = t.questions.find(q => q.id === res.wrong[0]) || t.questions[0];
+    else if (t.axes) q = t.questions.find(q => q.axis === 0 && q.sides[entry.a[q.id]] === Number(res.votes[0][1] > res.votes[0][0]));
+    else if (t.play === 'sim' || t.play === 'story') q = t.questions[0];
+    else q = t.questions.find(q => q.c[entry.a[q.id]] === entry.r);
+    if (q) {
+      const Q = T.q[q.id];
+      const label = ['profile4','profile10','profile13'].includes(q.id) ? 'topics.receiving' : 'discovery.chosen';
+      example = t.kind === 'quiz'
+        ? section('result.answers', `<p>${rich(Q.prompt)}</p><p>${rich(Q.exp)}</p>`)
+        : section(label, `<ul class="evidence">${row(q,tt(ctx,t.id).short)}</ul>`);
+    }
+  }
   const prev = (entry.prev || []).length ? `<div class="prev"><span>${esc(ctx.t('result.prev'))}</span>${entry.prev.map(p => `<span class="prev-chip">${esc(rt(ctx, t.id, p.r).name)}${p.s != null ? ' · ' + p.s : ''}</span>`).join('')}</div>` : '';
   return `<div class="page page-result ${CATS[t.cat].dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
 <div class="result-grid">
   <div class="result-hero">
     ${resultCard(ctx, t, entry.r, t.kind === 'quiz' ? entry.s : null)}
+  </div>
+  <div class="result-body">
+    <section class="rsec rsec-summary"><h2>${icon('sparkles')}${esc(ctx.t('result.summary'))}</h2><p>${t.kind === 'quiz' && res ? esc(ctx.t('result.score',{n: res.count,total: res.total})) : rich(R.summary)}</p></section>
+    ${example}
     <div class="result-share-panel"><div class="share-row" role="group" aria-label="${esc(ctx.t('result.shareGroup'))}">
       <button class="btn btn-primary" type="button" data-action="save-image" data-format="feed">${icon('download')}${esc(ctx.t('result.save'))}</button>
       <button class="btn btn-tonal" type="button" data-action="copy-link">${icon('link')}${esc(ctx.t('result.copy'))}</button>
@@ -103,9 +123,6 @@ export function result(ctx, t, entry, res) {
     </div>
     <button class="linkish" type="button" data-action="save-image" data-format="story">${icon('smartphone')}${esc(ctx.t('result.saveStory'))}</button>
     <p class="status" role="status" aria-live="polite" data-status></p></div>
-  </div>
-  <div class="result-body">
-    <section class="rsec rsec-summary"><h2>${icon('sparkles')}${esc(ctx.t('result.summary'))}</h2><p>${t.kind === 'quiz' && res ? esc(ctx.t('result.score',{n: res.count,total: res.total})) : rich(R.summary)}</p></section>
     ${evidence}
     ${t.kind === 'quiz' || !R.strengths?.length ? '' : `<div class="rsec-pair">
       <section class="rsec rsec-good"><h3>${icon('star')}${esc(ctx.t('result.strengths'))}</h3><ul>${(R.strengths || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></section>

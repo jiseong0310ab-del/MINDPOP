@@ -34,6 +34,15 @@ try {
       }
       await page.setViewportSize({width:390,height:844});
       await visit('/ko/');await page.screenshot({path:'qa/screenshots/'+name+'-home.png',fullPage:true});
+      // Topic selection, a direct profile link and a browser Back keep the topic URL.
+      await page.locator('.topic-links a[href$="topic=love"]').click();
+      assert.equal(await page.locator('.topic-grid .topic-card').count(),13);
+      await page.locator('.topic-grid .topic-card').first().click();
+      await page.locator('.profile-title').waitFor();
+      assert.ok((await page.locator('.page-head .btn-primary').getAttribute('href')).endsWith('/love/play'));
+      await page.goBack();
+      await page.locator('.topic-grid').first().waitFor();
+      assert.ok(page.url().endsWith('/profiles/?topic=love'));
       // Resume exactly the same question after refresh and changing language.
       await visit('/ko/tests/brain/play');
       await page.locator('.choice').first().click();

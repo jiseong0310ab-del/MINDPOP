@@ -1,3 +1,4 @@
+import { topicLinks } from './pages.js';
 import { esc, rich, icon, href, tt, rt, catVars, resultArt, coverArt } from './common.js';
 import { CATS, CAT_ORDER, TRAITS } from '../config.js';
 import { buildProfile } from '../profile.js';
@@ -61,11 +62,12 @@ export function collection(ctx) {
 </section>`;
   }).join('');
   return `<div class="page page-collection">
-<header class="dex-head">
-  <div><p class="eyebrow">${esc(ctx.t('collection.eyebrow'))}</p><h1>${esc(ctx.t('discovery.history'))}</h1><p class="lead">${esc(p.n ? ctx.t('collection.sub', { n: p.n }) : ctx.t('collection.empty'))}</p></div>
-</header>
-${groups}
-<details class="section"><summary>${esc(ctx.t('collection.eyebrow'))}</summary>${ring}${profileCard(ctx, p)}</details>
+<header class="page-head"><h1>${esc(ctx.t('discovery.history'))}</h1></header>
+${ctx.tests.filter(t => ctx.state.drafts[t.id]).map(t => `<a class="topic-card" data-link href="${href(ctx.lang,'/tests/'+t.id+'/play')}"><strong>${esc(ctx.t('home.continue'))} · ${esc(tt(ctx,t.id).short)}</strong></a>`).join('')}
+${p.n ? `<section><h2>${esc(ctx.t('topics.recent'))}</h2><ul class="topic-grid">${[...p.done].sort((a,b) => ctx.state.results[b.test.id].t - ctx.state.results[a.test.id].t).map(({test:t,resultId}) =>
+  `<li><a class="topic-card" data-link href="${href(ctx.lang,'/tests/'+t.id+'/result')}"><span class="profile-icon" aria-hidden="true">${resultArt(t,resultId,{pedestal:false,crop:true})}</span><span><strong>${esc(rt(ctx,t.id,resultId).name)}</strong><small>${esc(tt(ctx,t.id).short)} · ${esc(ctx.t('intro.viewResult'))}</small></span></a></li>`).join('')}</ul></section>`
+  : `<h2>${esc(ctx.t('topics.heading'))}</h2>${topicLinks(ctx)}`}
+<details class="section"><summary>${esc(ctx.t('topics.archive'))}</summary>${groups}${ring}${profileCard(ctx, p)}</details>
 <section class="dex-data"><p>${icon('lock')}${esc(ctx.t('collection.local'))}</p><a class="btn btn-quiet btn-sm" href="${href(ctx.lang, '/privacy/')}" data-link>${icon('settings')}${esc(ctx.t('collection.manage'))}</a></section>
 </div>`;
 }

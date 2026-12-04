@@ -48,6 +48,10 @@ async function setLang(lang) {
   state.lang = lang; persist();
   const l = LANGS.find(x => x.code === lang);
   document.documentElement.lang = l.hreflang;
+  // The page shell was rendered in the language of the first page load.
+  const skip = $('.skip'), tab = $('#tabbar');
+  if (skip) skip.textContent = ctx.t('nav.skip');
+  if (tab) tab.setAttribute('aria-label', ctx.t('nav.main'));
   return true;
 }
 

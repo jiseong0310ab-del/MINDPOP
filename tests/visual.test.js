@@ -30,6 +30,21 @@ for (const [lang, L] of Object.entries(LOCALES)) {
   }
  });
 }
+test('home numbers match what the page shows',()=>{
+ for (const [lang, L] of Object.entries(LOCALES)) {
+  const ctx = {lang,L,t:makeT(L.ui),tests:TESTS,state:empty(),route:{name:'home',query:{}}};
+  const h = home(ctx);
+  // Every catalog number on the page is unique (the lead feature used to say 01 as well).
+  const nums = [...h.matchAll(/class="(?:lead-number|poster-no)">(\d+)</g)].map(m => m[1]);
+  assert.equal(nums.length, TESTS.length, lang);
+  assert.equal(new Set(nums).size, nums.length, lang + ': duplicate catalog numbers ' + nums);
+  // The second section's subtitle counts the cards in that section, not the whole catalog.
+  const more = h.split('more-grid')[1] || '';
+  const n = (more.match(/class="tcard /g) || []).length;
+  if (n) assert.ok(h.includes(ctx.t('home.moreSub', { n })), lang);
+  for (const key of ['featuredSub', 'moreSub']) assert.doesNotMatch(L.ui.home[key].replace('{n}', ''), /\d|four|四/, lang + ' ' + key + ' hard-codes a count');
+ }
+});
 test('raster source is local; undiscovered characters remain silhouettes',()=>{
  const a={body:'bean',image:'/art/example.webp'};
  assert.match(characterSVG(a),/^<img /);

@@ -84,8 +84,9 @@ try {
         await noOverflow();
         if(id==='shadow'){
           await page.screenshot({path:'qa/screenshots/'+name+'-result.png',fullPage:true});
-          for(const [w,h] of [[375,553],[390,664]]){await page.setViewportSize({width:w,height:h});await inView('.share-main','result '+w+'×'+h);}
-          await page.setViewportSize({width:390,height:844});
+          // Reload after each resize: WebKit sizes svh units when the page loads.
+          for(const [w,h] of [[375,553],[390,664]]){await page.setViewportSize({width:w,height:h});await page.reload();await ready();await inView('.share-main','result '+w+'×'+h);}
+          await page.setViewportSize({width:390,height:844});await page.reload();await ready();
         }
         for(const [format,height] of [['feed',1350],['story',1920]]){
           await page.locator('[data-action="save-image"][data-format="'+format+'"]').click();

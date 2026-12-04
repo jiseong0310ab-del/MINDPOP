@@ -33,3 +33,7 @@ These 59 files use the vector fallback today. Add each one to `art-bundle.json` 
 | restart | AMBITION | `cover`, `planner` (The Spreadsheet Phoenix), `connector` (The Contact-List Comeback), `gambler` (The All-In Comeback Kid), `grinder` (The 4 a.m. Apprentice), `reinventor` (The Clean-Slate Drifter) |
 | impression | IDENTITY | `cover`, `cold` (The Ice-Faced Prankster), `loner` (Party Starter, Cave Dweller), `wall` (The Polite Fortress), `detail` (The Secret Note-Taker), `clumsy` (All Aura, No GPS) |
 | novel | IDENTITY | `cover`, `king` (The Monarch Who Said No), `rebel` (The Smiling Rebel), `hero` (The Hero Nobody Wrote Down), `stranger` (The Outsider Who Rewrote Fate), `witness` (The Last One Watching) |
+
+
+### Incremental artwork handoff (v0.13 preparation)
+Keep the original `art-bundle.json` unchanged. Upload an additional root-level file named `art-bundle-<test-id>.json` (same version 1 format). The loader validates all bundles together, rejects duplicate paths and retains the existing aggregate 24 MB decoded limit. For charm, the six paths are cover, warmth, mystery, wildcard, charisma and honest under `charm/`. A new bundle must be committed before artwork can be counted as applied. Verify CI and browser rendering after each upload.

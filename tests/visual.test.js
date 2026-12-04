@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
 import { home, testsPage, intro } from '../src/app/views/pages.js';
 import { collection } from '../src/app/views/collection.js';
-import { resultCard, result } from '../src/app/views/result.js';
+import { resultCard, result, reveal } from '../src/app/views/result.js';
 import { makeT, header } from '../src/app/views/common.js';
 import { empty } from '../src/app/store.js';
 import { characterSVG } from '../src/app/character.js';
@@ -78,6 +78,17 @@ test('result: "send to a friend" follows the card, before saving the image',()=>
   const card = h.indexOf('class="rcard'), send = h.indexOf('data-action="native-share"'), save = h.indexOf('data-action="save-image"');
   assert.ok(card > 0 && card < send && send < save, lang);
   assert.ok(h.includes(L.ui.result.sendFriend), lang);
+ }
+});
+test('reveal: the first result introduces the collection, later ones just add to it',()=>{
+ for (const [lang, L] of Object.entries(LOCALES)) {
+  const t = TESTS.find(x => x.id === 'shadow'), r = t.results[0].id;
+  const one = {lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{shadow:{r,a:{},t:1}}}};
+  const first = reveal(one, t, r, null, true);
+  assert.ok(first.includes(L.ui.result.firstChar) && first.includes(L.ui.result.firstCharSub), lang);
+  const two = {...one, state:{...one.state, results:{...one.state.results, love:{r:TESTS.find(x=>x.id==='love').results[0].id,a:{},t:2}}}};
+  const later = reveal(two, t, r, null, true);
+  assert.ok(later.includes(L.ui.result.newChar) && !later.includes(L.ui.result.firstCharSub), lang);
  }
 });
 test('raster source is local; undiscovered characters remain silhouettes',()=>{

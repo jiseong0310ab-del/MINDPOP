@@ -49,7 +49,7 @@ export default {
     tip: '이렇게 해 보세요', experiment: '자본금 0원 실험', areas: '영역별 점수', notIQ: "이번 문제에 대한 점수예요. IQ, 백분위, 순위가 아닙니다.", answers: '정답과 해설', yourAnswer: '내 답', correct: '정답',
     next: '다음으로 발견할 나', dex: '자아 도감 {n}/{total}', dexNext: '{n}개 더 모으면 {m}개 달성 프로필 공개', dexDone: "현재 공개된 테스트를 모두 완료했어요.", retake: '다시 하기', prev: '이전 결과:',
     disclaimer: '선택을 바탕으로 한 오락용 결과예요. 심리 진단이 아닙니다.', disclaimerQuiz: '재미로 보는 퍼즐 점수예요. IQ, 백분위, 진단이 아닙니다.',
-    reveal: '나의 결과', newChar: '새 캐릭터 획득!', updated: '도감이 업데이트됐어요', seeResult: '결과 보기',
+    reveal: '나의 결과', newChar: '새 캐릭터 획득!', firstChar: '첫 캐릭터를 얻었어요', firstCharSub: '테스트를 끝낼 때마다 자아 도감에 하나씩 모여요.', updated: '도감이 업데이트됐어요', seeResult: '결과 보기',
     copied: '링크를 복사했어요. 어디든 붙여 넣어 보세요.', copyFail: '자동 복사가 안 돼요. 아래 링크를 복사해 주세요:', shareText: 'MindPop에서 “{name}” 나옴 — {line}', shareFail: '이 기기에서는 공유하기를 쓸 수 없어요. 링크 복사를 이용해 주세요.',
     making: '이미지를 만드는 중…', imageFail: '이 기기에서는 이미지를 만들 수 없어요.', imageReady: '결과 카드가 준비됐어요', imageAlt: 'MindPop 결과 카드', imageHint: '아이폰에서는 이미지를 길게 눌러 사진 앱에 저장할 수도 있어요.',
     shareImage: '공유 / 사진에 저장', download: 'PNG 다운로드', cardCta: '나의 또 다른 자아 찾기 →',

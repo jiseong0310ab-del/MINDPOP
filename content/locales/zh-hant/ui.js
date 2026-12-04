@@ -49,7 +49,7 @@ export default {
     tip: '試試這樣做', experiment: '零成本小實驗', areas: '分項得分', notIQ: "本次題目的得分，不是智商、百分等級或排名。", answers: '答案與解析', yourAnswer: '你的答案', correct: '正確答案',
     next: '接下來發現的你', dex: '自我圖鑑 {n}/{total}', dexNext: '再收集{n}個，解鎖{m}個角色檔案', dexDone: "已完成目前開放的全部測驗。", retake: '再測一次', prev: '之前的結果：',
     disclaimer: '根據你的選擇得出的娛樂結果，不是心理診斷。', disclaimerQuiz: '娛樂性的解謎得分，不是智商、百分等級或診斷。',
-    reveal: '你的結果', newChar: '獲得新角色！', updated: '圖鑑已更新', seeResult: '查看結果',
+    reveal: '你的結果', newChar: '獲得新角色！', firstChar: '獲得了第一個角色', firstCharSub: '每完成一個測驗，自我圖鑑裡就會多一個角色。', updated: '圖鑑已更新', seeResult: '查看結果',
     copied: '連結已複製，貼到哪裡都可以。', copyFail: '無法自動複製，請手動複製下面的連結：', shareText: '我在 MindPop 測出「{name}」——{line}', shareFail: '這台裝置不支援分享，請改用複製連結。',
     making: '正在製作圖片…', imageFail: '這台裝置無法產生圖片。', imageReady: '結果卡片完成了', imageAlt: 'MindPop 結果卡片', imageHint: '在 iPhone 上也可以長按圖片儲存到相簿。',
     shareImage: '分享／存到相簿', download: '下載 PNG', cardCta: '找出另一個自己 →',

@@ -49,7 +49,7 @@ export default {
     tip: '试试这样做', experiment: '零成本小实验', areas: '分项得分', notIQ: "本次题目的得分，不是智商、百分位或排名。", answers: '答案与解析', yourAnswer: '你的答案', correct: '正确答案',
     next: '接下来发现的你', dex: '自我图鉴 {n}/{total}', dexNext: '再收集{n}个，解锁{m}个角色档案', dexDone: "已完成目前开放的全部测试。", retake: '再测一次', prev: '之前的结果：',
     disclaimer: '根据你的选择得出的娱乐结果，不是心理诊断。', disclaimerQuiz: '娱乐性解谜得分，不是智商、百分位或诊断。',
-    reveal: '你的结果', newChar: '获得新角色！', updated: '图鉴已更新', seeResult: '查看结果',
+    reveal: '你的结果', newChar: '获得新角色！', firstChar: '获得了第一个角色', firstCharSub: '每完成一个测试，自我图鉴里就会多一个角色。', updated: '图鉴已更新', seeResult: '查看结果',
     copied: '链接已复制，去哪里粘贴都行。', copyFail: '无法自动复制，请手动复制下面的链接：', shareText: '我在 MindPop 测出了“{name}”——{line}', shareFail: '此设备不支持分享，请使用复制链接。',
     making: '正在生成图片…', imageFail: '此设备无法生成图片。', imageReady: '结果卡片已生成', imageAlt: 'MindPop 结果卡片', imageHint: '在 iPhone 上也可以长按图片保存到相册。',
     shareImage: '分享 / 存到相册', download: '下载 PNG', cardCta: '去找另一个自己 →',

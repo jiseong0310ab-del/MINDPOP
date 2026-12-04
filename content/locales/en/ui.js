@@ -49,7 +49,7 @@ export default {
     tip: 'Try this', experiment: 'A zero-budget experiment', areas: 'Score by area', notIQ: "Your score on this set of questions, not an IQ, percentile or ranking.", answers: 'Answers and explanations', yourAnswer: 'You', correct: 'Answer',
     next: 'Discover next', dex: 'Collection {n}/{total}', dexNext: '{n} more to unlock your {m}-character profile', dexDone: "You’ve completed every currently available test.", retake: 'Retake', prev: 'Before:',
     disclaimer: 'An entertainment result based on your choices — not a psychological diagnosis.', disclaimerQuiz: 'A puzzle score for fun. Not an IQ test, not a percentile, not a diagnosis.',
-    reveal: 'Your result', newChar: 'New character collected', updated: 'Collection updated', seeResult: 'See my result',
+    reveal: 'Your result', newChar: 'New character collected', firstChar: 'Your first character!', firstCharSub: 'Every test you finish adds one more to your Collection.', updated: 'Collection updated', seeResult: 'See my result',
     copied: 'Link copied. Paste it anywhere.', copyFail: 'Couldn’t copy automatically. Here’s the link:', shareText: 'I got “{name}” on MindPop — {line}', shareFail: 'Sharing isn’t available here. Try Copy link.',
     making: 'Making your image…', imageFail: 'Couldn’t create the image on this device.', imageReady: 'Your card is ready', imageAlt: 'Your MindPop result card', imageHint: 'On iPhone, you can also press and hold the image to save it to Photos.',
     shareImage: 'Share / save to Photos', download: 'Download PNG', cardCta: 'Find your other self →',

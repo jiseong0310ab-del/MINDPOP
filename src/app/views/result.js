@@ -98,15 +98,18 @@ export function result(ctx, t, entry, res) {
 /** Reveal overlay: card flip → character → "added to collection". Skippable by tap/Escape. */
 export function reveal(ctx, t, rid, scoreVal, isNew) {
   const R = rt(ctx, t.id, rid);
+  // The very first result introduces the collection; later ones just add to it.
+  const first = isNew && Object.keys(ctx.state.results).length === 1;
   return `<div class="reveal" role="dialog" aria-modal="true" aria-label="${esc(ctx.t('result.reveal'))}" style="${catVars(t.cat)}" data-action="close-reveal">
   <div class="reveal-rays" aria-hidden="true"></div>
   <div class="reveal-stage"><div class="reveal-card">
     <div class="reveal-face reveal-back" aria-hidden="true"><span class="reveal-logo">mind<b>pop</b></span><span class="reveal-q">?</span></div>
     <div class="reveal-face reveal-front">
-      <span class="reveal-badge">${icon(isNew ? 'sparkles' : 'refresh-cw')}${esc(ctx.t(isNew ? 'result.newChar' : 'result.updated'))}</span>
+      <span class="reveal-badge">${icon(isNew ? 'sparkles' : 'refresh-cw')}${esc(ctx.t(first ? 'result.firstChar' : isNew ? 'result.newChar' : 'result.updated'))}</span>
       <div class="reveal-art">${resultArt(t, rid)}</div>
       ${scoreVal != null ? `<p class="rcard-score">${esc(ctx.t('result.score', { n: scoreVal, total: t.questions.length }))}</p>` : ''}
       <h2>${esc(R.name)}</h2><p>${esc(R.line)}</p>
+      ${first ? `<p class="reveal-first">${esc(ctx.t('result.firstCharSub'))}</p>` : ''}
     </div>
   </div></div>
   <button class="btn btn-light reveal-go" type="button" data-action="close-reveal">${esc(ctx.t('result.seeResult'))}${icon('arrow-right')}</button>

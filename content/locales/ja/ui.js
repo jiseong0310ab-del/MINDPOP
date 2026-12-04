@@ -49,7 +49,7 @@ export default {
     tip: 'やってみて', experiment: 'ゼロ円でできる実験', areas: '分野別スコア', notIQ: "今回の問題の得点です。IQ・偏差値・順位ではありません。", answers: '正解と解説', yourAnswer: 'あなた', correct: '正解',
     next: '次に出会う自分', dex: '自分図鑑 {n}/{total}', dexNext: 'あと{n}体で{m}体達成プロフィール解放', dexDone: "公開中のテストをすべてクリアしました。", retake: 'もう一度', prev: '前回：',
     disclaimer: '回答にもとづくエンタメ診断です。心理的な診断ではありません。', disclaimerQuiz: '遊びのパズルスコアです。IQ・偏差値・診断ではありません。',
-    reveal: 'あなたの結果', newChar: '新キャラクター獲得！', updated: '図鑑を更新しました', seeResult: '結果を見る',
+    reveal: 'あなたの結果', newChar: '新キャラクター獲得！', firstChar: 'はじめてのキャラを手に入れました', firstCharSub: 'テストを終えるたびに、自分図鑑にひとつずつ集まります。', updated: '図鑑を更新しました', seeResult: '結果を見る',
     copied: 'リンクをコピーしました。どこにでも貼り付けてね。', copyFail: '自動でコピーできませんでした。こちらのリンクをどうぞ：', shareText: 'MindPopで「{name}」だった — {line}', shareFail: 'この端末ではシェア機能が使えません。リンクのコピーをお試しください。',
     making: '画像を作成中…', imageFail: 'この端末では画像を作成できませんでした。', imageReady: '結果カードができました', imageAlt: 'MindPopの結果カード', imageHint: 'iPhoneでは画像を長押しして「写真」に保存することもできます。',
     shareImage: 'シェア／写真に保存', download: 'PNGをダウンロード', cardCta: 'もうひとりの自分を探す →',

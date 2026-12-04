@@ -1101,3 +1101,22 @@ body[data-tone="dark"] #tabbar a[aria-current], body[data-tone="dark"] .dex-pill
 .profile-options p{max-width:65ch;line-height:1.6}
 
 .ex-body .review-hit{outline:3px solid currentColor;outline-offset:-3px;border-radius:6px}
+
+.profile-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-inline-end: .65rem;
+  border-radius: 50%;
+  background: #fff7ef;
+  vertical-align: middle;
+}
+.profile-icon > img, .profile-icon > svg {
+  display: block;
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+}
+.profile-title { display: flex; align-items: center; justify-content: center; gap: .65rem; }
+.profile-title .profile-icon { flex: none; width: clamp(4rem, 12vw, 6rem); height: auto; aspect-ratio: 1; margin: 0; }

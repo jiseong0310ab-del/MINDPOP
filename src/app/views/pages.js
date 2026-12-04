@@ -45,6 +45,10 @@ export function hasProfiles(t) {
   return t.kind === 'type' && !['sim', 'story'].includes(t.play);
 }
 
+function profileIcon(t, rid) {
+  return `<span class="profile-icon" aria-hidden="true">${resultArt(t, rid, { pedestal: false, crop: true })}</span>`;
+}
+
 export function profileDetail(ctx, t, rid) {
   const T = tt(ctx, t.id), R = T.r[rid];
   const types = t.relationship?.results || t.results;
@@ -71,7 +75,7 @@ export function profileDetail(ctx, t, rid) {
     }
   }
   const compare = other ? `<section class="rsec"><h2>${esc(ctx.t('discovery.compare'))}</h2><p>${rich(scene[0])}</p><dl><dt>${esc(R.name)}</dt><dd>${esc(scene[1])}</dd><dt><a data-link href="${href(ctx.lang,'/profiles/'+t.id+'/'+other.id+'/')}">${esc(T.r[other.id].name)}</a></dt><dd>${esc(scene[2])}</dd></dl></section>` : '';
-  return `<article class="page page-doc" style="${catVars(t.cat)}"><header class="page-head"><a data-link href="${href(ctx.lang,'/profiles/')}">${esc(ctx.t('discovery.browse'))}</a><p>${esc(T.short)}</p><h1>${esc(R.name)}</h1><p class="lead">${esc(R.line)}</p></header><div class="doc"><p>${rich(R.summary)}</p>
+  return `<article class="page page-doc" style="${catVars(t.cat)}"><header class="page-head"><a data-link href="${href(ctx.lang,'/profiles/')}">${esc(ctx.t('discovery.browse'))}</a><p>${esc(T.short)}</p><h1 class="profile-title">${profileIcon(t, rid)}<span>${esc(R.name)}</span></h1><p class="lead">${esc(R.line)}</p></header><div class="doc"><p>${rich(R.summary)}</p>
     ${['strengths', 'snags'].map(key => R[key]?.length ? `<h2>${esc(ctx.t('result.'+key))}</h2><p>${esc(R[key][0])}</p>` : '').join('')}${compare}<a class="btn btn-primary" data-link href="${href(ctx.lang,'/tests/'+t.id+'/')}">${esc(ctx.t('intro.start'))}</a></div></article>`;
 }
 
@@ -80,7 +84,7 @@ export function profiles(ctx) {
   return `<div class="page"><header class="page-head"><h1>${esc(ctx.t('discovery.browse'))}</h1></header>${list.map(t =>
     `<section class="section"><h2>${esc(tt(ctx,t.id).short)}</h2><ul class="profile-options">${(t.relationship?.results || t.results).map(r => {
       const R = rt(ctx,t.id,r.id);
-      return `<li><details><summary>${esc(R.name)}</summary><p>${rich(R.summary)}</p><a data-link href="${href(ctx.lang,'/profiles/'+t.id+'/'+r.id+'/')}">${esc(ctx.t('discovery.compare'))}</a></details></li>`;
+      return `<li><details><summary>${profileIcon(t, r.id)}${esc(R.name)}</summary><p>${rich(R.summary)}</p><a data-link href="${href(ctx.lang,'/profiles/'+t.id+'/'+r.id+'/')}">${esc(ctx.t('discovery.compare'))}</a></details></li>`;
     }).join('')}</ul></section>`).join('')}</div>`;
 }
 
@@ -122,7 +126,7 @@ export function intro(ctx, shared) {
       const R = ctx.L.tests[t.id].r[r.id];
       if (t.play === 'story' && R.teaser) return `<li>${esc(R.teaser)}</li>`;
       const link = hasProfiles(t) ? `<a data-link href="${href(ctx.lang,'/profiles/'+t.id+'/'+r.id+'/')}">${esc(ctx.t('discovery.compare'))}</a>` : '';
-      return `<li><details><summary>${esc(R.name)}</summary><p>${rich(R.summary)}</p>${link}</details></li>`;
+      return `<li><details><summary>${profileIcon(t, r.id)}${esc(R.name)}</summary><p>${rich(R.summary)}</p>${link}</details></li>`;
     }).join('');
   return `<div class="page page-intro ${CATS[t.cat].dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
 <section class="intro-hero">

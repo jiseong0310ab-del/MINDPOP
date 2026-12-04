@@ -66,3 +66,24 @@ test('no question prompt is reused across tests (per language)', () => {
     }
   }
 });
+
+// The brain q1/q7/q10 and genius q12 rewrites changed wording only. Saved answers, shared
+// scores and results depend on these ids, answers and mappings staying exactly as they were.
+test('rewritten questions keep their answers, options and type mappings', () => {
+  const brain = TESTS.find(t => t.id === 'brain'), genius = TESTS.find(t => t.id === 'genius');
+  const q = id => brain.questions.find(x => x.id === id);
+  assert.deepEqual(q('q1').vis.items, ['2', '6', '12', '20', '30', '?']);
+  assert.deepEqual([q('q1').opts, q('q1').correct], [{ a: '40', b: '36', c: '42', d: '44' }, 'c']);
+  assert.deepEqual([q('q7').opts, q('q7').correct], [{ a: '9/25', b: '3/10', c: '2/5', d: '1/2' }, 'b']);
+  assert.deepEqual([q('q10').ch, q('q10').correct], [4, 'b']);
+  assert.deepEqual(brain.results.map(r => [r.id, r.min]), [['gut', 0], ['clue', 4], ['pattern', 7], ['architect', 9], ['master', 11]]);
+  assert.deepEqual(genius.questions.find(x => x.id === 'q12').c, { a: 'experimenter', b: 'hacker', c: 'inventor', d: 'detective' });
+  // 3 limited of 5, drawn twice without replacement: 3/5 × 2/4 = 3/10, under one half.
+  assert.equal(3 / 5 * 2 / 4, 3 / 10);
+  for (const [lang, L] of Object.entries(LOCALES)) {
+    for (const id of ['q1', 'q7', 'q10']) assert.ok(L.tests.brain.q[id].ctx, `${lang} brain ${id} has a scene`);
+    // q10's answer is the third runner; each locale's choice b names Sora.
+    assert.ok(L.tests.brain.q.q10.exp.includes(L.tests.brain.q.q10.b), `${lang} q10 explanation names choice b`);
+    assert.doesNotMatch(JSON.stringify(L.tests.brain.q) + JSON.stringify(L.tests.genius.q), /\bIQ\b|지능 지수|知能指数|智商/, lang);
+  }
+});

@@ -103,7 +103,8 @@ export function play(ctx, s) {
 
   switch (t.play) {
     case 'puzzle':
-      stage = `${kicker(ctx.t('play.qn', { n: s.i + 1 }) + ' · ' + (T.areas ? T.areas[q.area] : ''), 'puzzle')}${prompt}${puzzleVis(q.vis, Q.diagram)}`;
+      // An optional short scene (Q.ctx) sets up the puzzle before the question itself.
+      stage = `${kicker(ctx.t('play.qn', { n: s.i + 1 }) + ' · ' + (T.areas ? T.areas[q.area] : ''), 'puzzle')}${Q.ctx ? `<p class="puzzle-ctx">${rich(Q.ctx)}</p>` : ''}${prompt}${puzzleVis(q.vis, Q.diagram)}`;
       break;
     case 'memory': {
       if (s.phase === 'study' && q.mem) {

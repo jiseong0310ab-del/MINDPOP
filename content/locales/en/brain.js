@@ -6,7 +6,7 @@ export default {
   seo: '12 puzzles across patterns, logic, probability and conditional reasoning, with area scores and full explanations. Free, no sign-up, about 5 minutes.',
   areas: { pattern: 'Patterns', logic: 'Logic', probability: 'Probability', conditional: 'If-then' },
   q: {
-    q1: { prompt: 'What comes next?', exp: 'The gaps grow by 2 each time: 4, 6, 8, 10. The next gap is 12, so 30 + 12 = *42*. You can also read it as n×(n+1): 1×2, 2×3, 3×4…' },
+    q1: { ctx: 'The elevator in your new building is odd. Ride up from the ground floor and it stops on its own at the floors below, though nobody pressed them. The building manager only says, “It’s not broken. It follows a rule.”', prompt: 'If it follows the rule, which floor does it stop at next?', exp: 'The gaps between stops grow by 2: 4, 6, 8, 10 floors. The next gap is 12, so 30 + 12 = *floor 42*. You can also read it as n×(n+1): 1×2, 2×3, 3×4…' },
     q2: {
       prompt: '“Every regular at Café A is a morning person. Some morning people work out every day.” What can you say for sure?',
       a: 'From this alone, you can’t tell whether any regulars work out', b: 'Some regulars definitely work out every day', c: 'Everyone who works out daily is a morning person', d: 'No regular works out',
@@ -30,7 +30,7 @@ export default {
       a: 'Leo', b: 'Max', c: 'Sara', d: 'Impossible to say',
       exp: 'If Max tells the truth, Sara ate it, but then Leo is lying too, so Leo also ate it. That is two culprits, which is impossible. If Leo tells the truth, Sara is lying and ate it, which makes Max truthful as well, a contradiction. Only Sara telling the truth works. Then Leo is lying, so *Leo ate it*.',
     },
-    q7: { prompt: 'A bag holds 3 red balls and 2 blue. You draw two without looking and without putting the first back. What is the chance both are red?', exp: 'The first draw is red 3/5 of the time. That leaves 2 red out of 4, so 2/4. 3/5 × 2/4 = 6/20 = *3/10*. 9/25 is the answer if you put the ball back.' },
+    q7: { ctx: 'A capsule machine has exactly 5 capsules left: *3 limited-edition keyrings and 2 regular ones*. Each capsule comes out completely at random, and nothing goes back in. You and a friend get one turn each. Your friend is sure: “There are more limited ones, so the chance we both get one is over half.”', prompt: 'What is the chance you both get a limited-edition keyring?', exp: 'The first turn gives a limited keyring 3/5 of the time. That leaves 2 limited out of 4, so the second turn is 2/4. 3/5 × 2/4 = *3/10*, well short of half (5/10). Once one limited capsule is gone, the next chance drops too. 9/25 is the answer if capsules went back in.' },
     q8: {
       prompt: '“If it rains, the match is cancelled.” Today’s match was cancelled. What do you know for sure?',
       a: 'It rained', b: 'It didn’t rain', c: 'You can’t tell whether it rained', d: 'The rule was broken',
@@ -44,9 +44,10 @@ export default {
       d: "Three pink triangles pointing left",
       prompt: 'Which tile comes next?', exp: 'Three things change at once. The count goes 1→2→3→*4*. The arrow turns 90° each step: up, right, down, *left*. The colour alternates blue and pink, so *pink*. Only one tile satisfies all three rules.' },
     q10: {
-      prompt: 'Five people stand in line. Theo is first and Hana is last. June stands right behind Sora, and Mina is somewhere ahead of June. Who is in the middle (3rd)?',
+      ctx: 'Before the class relay, someone spills a drink on the running order and the names blur. Only these clues are readable: Theo runs first and Hana runs last. June takes the baton straight from Sora. Mina runs before June.',
+      prompt: 'Who runs third?',
       a: 'Mina', b: 'Sora', c: 'June', d: 'Theo',
-      exp: 'With Theo in 1st and Hana in 5th, Mina, Sora and June fill spots 2–4. Treat “Sora then June” as one block. Mina must be ahead of June, so the only order is Mina, Sora, June. The middle is *Sora*.',
+      exp: 'With Theo 1st and Hana 5th, Mina, Sora and June fill legs 2 to 4. Treat the Sora-to-June handoff as one block. Mina must run before June, so the only order is Mina, Sora, June. The third runner is *Sora*.',
     },
     q11: {
       prompt: 'Every taxi has the same chance of being involved in an accident. 85% are green, 15% blue. A witness identifies each colour correctly 80% of the time and reports blue. Which actual colour is more likely?',

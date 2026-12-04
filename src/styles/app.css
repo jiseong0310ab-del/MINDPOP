@@ -1177,3 +1177,25 @@ body[data-tone="dark"] #tabbar a[aria-current], body[data-tone="dark"] .dex-pill
   .intro-first .shared-art { grid-column:1; grid-row:1 / span 2; align-self:center; height:112px; min-height:0; }
   .intro-first .shared-copy { grid-column:2; grid-row:2; }
 }
+
+/* Play: the scene, the question and all four answers on one phone screen. Answers and scene
+   text share one reading size (16px); the scene number goes (the progress bar counts). */
+/* During a test a phone shows no site header: the play bar keeps exit, progress and language. */
+.play-bar .lang-pill { flex:none; }
+@media (max-width:599px) {
+  body[data-route="play"] #topbar { display:none; }
+  body[data-route="play"] .play-bar { top:env(safe-area-inset-top); }
+  .play-bar { gap:10px; padding:8px 0; }
+  .scene-no { display:none; }
+  .scene-card { padding:14px 16px 16px; }
+  .scene-ctx { margin-top:0; font-size:16px; line-height:1.6; }
+  .q-prompt { margin-top:12px; }
+  .choices { gap:8px; margin-top:14px; }
+  .choice, .choices-list .choice { min-height:54px; padding:11px 14px; gap:10px; font-size:16px; line-height:1.45; }
+  /* The A–D badges are decoration on a phone: the text gets their width (fewer lines), and a
+     picked answer still shows by its outline and tint. */
+  .choices-list .ckey { display:none; }
+  body[data-route="play"] main { padding-top:4px; }
+  .play-foot { margin-top:14px; }
+}
+

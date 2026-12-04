@@ -1,9 +1,10 @@
 export default {
+  discovery: {"start": "Find my style", "browse": "Explore profiles", "history": "My history", "chosen": "A choice I made", "other": "Other patterns in my answers", "compare": "Compare a related profile", "mixed": "You often chose both approaches.", "early": "At first", "late": "After getting closer", "revisit": "Revisit my choices", "original": "Original scene", "first": "First move in this scene"},
   brand: { tagline: 'Meet your other self.' },
   meta: {
     titleFmt: '{title} | MindPop',
     homeTitle: 'MindPop — Free personality tests & brain challenges',
-    homeDesc: 'Free 3–5 minute tests about your brain, your shadow, your love life and your ambition. Every result is a collectible character. No sign-up.',
+    homeDesc: "Explore how you relate, decide and solve problems. Choose a topic and find the patterns that feel familiar.",
     testsDesc: "Explore free reasoning, personality, relationship, startup and fact-check challenges.",
     collectionDesc: 'Your MindPop collection: every character you have discovered, stored only on this device.',
   },
@@ -16,8 +17,8 @@ export default {
     identity: { name: 'Identity', tag: 'The you people meet versus the you that lives in your head.' },
   },
   home: {
-    heroTitle: 'Meet the *other you*\nyou haven’t met yet.',
-    heroSub: "Free 3–5 minute tests. Discover a new side of yourself and collect your results.",
+    heroTitle: "What is my style?",
+    heroSub: "Explore how you relate, decide and solve problems. Choose a topic and find the patterns that feel familiar.",
     heroCta: 'Start with the dark side',
     heroCta2: 'Browse all tests',
     point1: 'Free, no sign-up', point2: '3–5 min each', point3: "Collect your discoveries",

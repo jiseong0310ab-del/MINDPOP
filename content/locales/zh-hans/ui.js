@@ -1,9 +1,10 @@
 export default {
+  discovery: {"start": "了解我的倾向", "browse": "浏览类型", "history": "我的记录", "chosen": "我选过的场景", "other": "回答中的其他倾向", "compare": "比较相近类型", "mixed": "两种方式你都常选。", "early": "初次见面", "late": "熟悉以后", "revisit": "回顾我的选择", "original": "原始场景", "first": "在这个场景中先做什么"},
   brand: { tagline: 'Meet your other self.' },
   meta: {
     titleFmt: '{title} | MindPop',
     homeTitle: 'MindPop — 免费性格测试与烧脑挑战',
-    homeDesc: '大脑、暗面、恋爱、野心。3到5分钟搞定的免费测试，遇见另一个自己，收集专属结果角色。无需注册。',
+    homeDesc: "从相处方式、价值取舍到解决问题，选个主题，看看哪些倾向像你。",
     testsDesc: "免费探索推理力、性格、恋爱、创业与信息判断力挑战。",
     collectionDesc: '收录你发现的每一个角色的自我图鉴，仅保存在这台设备上。',
   },
@@ -16,8 +17,8 @@ export default {
     identity: { name: '自我', tag: '别人眼中的你，和你脑海里的你，之间的距离。' },
   },
   home: {
-    heroTitle: '遇见那个\n*还没见过的自己*',
-    heroSub: "免费、无需注册，3–5分钟发现另一个自己，把结果收进图鉴。",
+    heroTitle: "我是哪种类型？",
+    heroSub: "从相处方式、价值取舍到解决问题，选个主题，看看哪些倾向像你。",
     heroCta: '从暗黑人格测起',
     heroCta2: '查看全部测试',
     point1: '免费，无需注册', point2: '每个3~5分钟', point3: "收集发现的角色",

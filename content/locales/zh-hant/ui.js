@@ -1,9 +1,10 @@
 export default {
+  discovery: {"start": "了解我的傾向", "browse": "瀏覽類型", "history": "我的紀錄", "chosen": "我選過的情境", "other": "回答中的其他傾向", "compare": "比較相近類型", "mixed": "兩種方式你都常選。", "early": "初次見面", "late": "熟悉以後", "revisit": "回顧我的選擇", "original": "原始情境", "first": "在這個情境中先做什麼"},
   brand: { tagline: 'Meet your other self.' },
   meta: {
     titleFmt: '{title} | MindPop',
     homeTitle: 'MindPop — 免費性格測驗與燒腦挑戰',
-    homeDesc: '大腦、暗黑面、戀愛、野心。3到5分鐘就能玩完的免費測驗，遇見另一個自己，收集專屬結果角色。免註冊。',
+    homeDesc: "從相處方式、價值取捨到解決問題，選個主題，看看哪些傾向像你。",
     testsDesc: "免費探索推理力、性格、戀愛、創業與資訊判斷力挑戰。",
     collectionDesc: '收錄你發現的每一個角色的自我圖鑑，只儲存在這台裝置上。',
   },
@@ -16,8 +17,8 @@ export default {
     identity: { name: '自我', tag: '別人眼中的你，和你腦海裡的你，之間的距離。' },
   },
   home: {
-    heroTitle: '遇見那個\n*還沒見過的自己*',
-    heroSub: "免費、免註冊，3–5分鐘發現另一個自己，把結果收進圖鑑。",
+    heroTitle: "我是哪種類型？",
+    heroSub: "從相處方式、價值取捨到解決問題，選個主題，看看哪些傾向像你。",
     heroCta: '從暗黑人格開始測',
     heroCta2: '看全部測驗',
     point1: '免費、免註冊', point2: '每個3～5分鐘', point3: "收集發現的角色",

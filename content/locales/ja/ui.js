@@ -1,9 +1,10 @@
 export default {
+  discovery: {"start": "自分の傾向を知る", "browse": "タイプを見比べる", "history": "自分の記録", "chosen": "自分が選んだ場面", "other": "一緒に表れた傾向", "compare": "近いタイプと比べる", "mixed": "どちらもよく選んでいます。", "early": "初対面のとき", "late": "親しくなってから", "revisit": "選択を振り返る", "original": "元の場面", "first": "この場面での最初の行動"},
   brand: { tagline: 'Meet your other self.' },
   meta: {
     titleFmt: '{title} | MindPop',
     homeTitle: 'MindPop（マインドポップ）— 無料の性格診断＆脳トレチャレンジ',
-    homeDesc: '頭脳、影の性格、恋愛、野心。3〜5分で終わる無料診断で「もうひとりの自分」に出会い、結果キャラクターを集めよう。登録不要。',
+    homeDesc: "人との接し方、選択の基準、問題の解き方。テーマを選び、自分に近い傾向を見つけましょう。",
     testsDesc: "推理力、性格、恋愛、起業、情報判断力の無料テストを楽しもう。",
     collectionDesc: 'これまでに見つけたキャラクターを集めた自分図鑑。この端末にだけ保存されます。',
   },
@@ -16,8 +17,8 @@ export default {
     identity: { name: '素顔', tag: '人から見えるあなたと、頭の中のあなた。そのあいだ。' },
   },
   home: {
-    heroTitle: 'まだ会ったことのない\n*もうひとりの自分*へ',
-    heroSub: "登録不要、3〜5分の無料テスト。新しい自分を見つけて図鑑に集めよう。",
+    heroTitle: "私はどんなタイプ？",
+    heroSub: "人との接し方、選択の基準、問題の解き方。テーマを選び、自分に近い傾向を見つけましょう。",
     heroCta: '闇の性格診断からはじめる',
     heroCta2: 'すべてのテストを見る',
     point1: '登録不要・無料', point2: '1本3〜5分', point3: "発見したキャラを収集",

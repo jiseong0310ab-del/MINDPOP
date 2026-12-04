@@ -1,9 +1,10 @@
 export default {
+  discovery: {"start": "내 성향 알아보기", "browse": "성향 둘러보기", "history": "내 기록", "chosen": "내가 고른 장면", "other": "함께 나타난 성향", "compare": "비슷한 유형 비교", "mixed": "두 방식을 모두 자주 골랐어요.", "early": "처음 만났을 때", "late": "친해진 뒤", "revisit": "내 선택 돌아보기", "original": "문제에 나온 장면", "first": "이 장면에서 먼저 한 일"},
   brand: { tagline: 'Meet your other self.' },
   meta: {
     titleFmt: '{title} | MindPop',
     homeTitle: 'MindPop 마인드팝 — 무료 심리 테스트 & 두뇌 챌린지',
-    homeDesc: '두뇌, 그림자, 연애, 야망까지. 3~5분이면 끝나는 무료 테스트로 또 다른 나를 발견하고 결과 캐릭터를 모아 보세요. 가입 없이 바로 시작.',
+    homeDesc: "관계, 가치관, 문제를 푸는 방식. 주제를 고르고 내 경험과 닮은 성향을 찾아보세요.",
     testsDesc: "두뇌, 연애, 어두운 자아, 창업까지. 무료 테스트와 정보 판단력 챌린지를 만나 보세요.",
     collectionDesc: '내가 발견한 캐릭터를 모아 보는 자아 도감. 이 기기에만 저장됩니다.',
   },
@@ -16,8 +17,8 @@ export default {
     identity: { name: '자아', tag: '사람들이 보는 나와 내 머릿속의 나, 그 사이.' },
   },
   home: {
-    heroTitle: '나도 몰랐던\n*또 다른 나*를 만나는 시간',
-    heroSub: "가입 없이 즐기는 3~5분 테스트. 새로운 나를 발견하고 도감에 모아 보세요.",
+    heroTitle: "나는 어떤 사람일까?",
+    heroSub: "관계, 가치관, 문제를 푸는 방식. 주제를 고르고 내 경험과 닮은 성향을 찾아보세요.",
     heroCta: '어두운 자아부터 시작하기',
     heroCta2: '전체 테스트 보기',
     point1: '가입 없이 무료', point2: '테스트당 3~5분', point3: "발견한 캐릭터 수집",

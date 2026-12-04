@@ -1,3 +1,4 @@
+import { outcomes } from './love-edition.js';
 // Rule-based collection profile + next-test recommendations (pure, deterministic).
 import { TRAITS } from './config.js';
 
@@ -7,7 +8,7 @@ export function traitScores(tests, results) {
   const sc = Object.fromEntries(TRAITS.map(t => [t, 0]));
   for (const t of tests) {
     const r = results[t.id]; if (!r) continue;
-    const def = t.results.find(x => x.id === r.r); if (!def || !def.traits) continue;
+    const def = outcomes(t).find(x => x.id === r.r); if (!def || !def.traits) continue;
     const [a, b] = def.traits;
     if (a in sc) sc[a] += 2;
     if (b in sc) sc[b] += 1;

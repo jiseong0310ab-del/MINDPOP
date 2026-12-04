@@ -33,17 +33,17 @@ function puzzleVis(v, description) {
 }
 
 // ---------- memory boards ----------
-export function board(ctx, b, cls = '') {
+export function board(ctx, b, cls = '', highlight = () => false) {
   const cols = b.cols || 3;
   const cells = [];
   for (let i = 0; i < (b.size || cols * cols); i++) {
     const it = b.items.find(x => x.at === i);
-    cells.push(`<span class="mem-cell">${it ? `<span class="mem-item" style="--ic:${it.c || '#5b6cff'}">${icon(it.i)}<span class="sr-only">${esc(ctx.t('items.' + it.i))}</span></span>` : ''}</span>`);
+    cells.push(`<span class="mem-cell${it && highlight(it) ? ' review-hit' : ''}">${it ? `<span class="mem-item" style="--ic:${it.c || '#5b6cff'}">${icon(it.i)}<span class="sr-only">${esc(ctx.t('items.' + it.i))}</span></span>` : ''}</span>`);
   }
   return `<div class="mem-board ${cls}" style="--cols:${cols}">${cells.join('')}</div>`;
 }
-function seqStrip(ctx, seq) {
-  return `<ol class="mem-seq">${seq.map((it, i) => `<li style="--ic:${it.c || '#5b6cff'};--d:${i}"><span class="mem-item">${icon(it.i)}</span><span class="sr-only">${esc(ctx.t('items.' + it.i))}</span></li>`).join('')}</ol>`;
+export function seqStrip(ctx, seq, highlight = () => false) {
+  return `<ol class="mem-seq">${seq.map((it, i) => `<li class="${highlight(it) ? 'review-hit' : ''}" style="--ic:${it.c || '#5b6cff'};--d:${i}"><span class="mem-item">${icon(it.i)}</span><span class="sr-only">${esc(ctx.t('items.' + it.i))}</span></li>`).join('')}</ol>`;
 }
 
 // ---------- detect cards (ads, charts, posts) ----------

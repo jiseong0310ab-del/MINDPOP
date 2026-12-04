@@ -54,7 +54,7 @@ try {
       // Complete every catalog test and verify actual PNG decoding in both ratios.
       for(const {id, questions} of TESTS){
         await visit('/ko/tests/'+id+'/play');
-        for(let i=0;i<questions.length;i++){
+        for(let i=0;i<questions.length+(id==='love'?3:0);i++){
           const q=page.locator('.play-main[data-q]');
           if(!await q.count())break;
           const before=await q.getAttribute('data-q');
@@ -113,6 +113,7 @@ try {
 
       await visit('/ko/collection/');assert.equal(await page.locator('.slot.is-got').count(),ids.length);await noOverflow();
       await page.screenshot({path:'qa/screenshots/'+name+'-collection.png',fullPage:true});
+      await page.locator(".page-collection details > summary").click();
       await page.locator('[data-action="save-profile"]').click();
       await page.locator('.modal-img').evaluate(img => img.decode());
       await page.locator('[data-action="close-modal"]').click();

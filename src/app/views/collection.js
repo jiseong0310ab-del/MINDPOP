@@ -62,11 +62,10 @@ export function collection(ctx) {
   }).join('');
   return `<div class="page page-collection">
 <header class="dex-head">
-  ${ring}
-  <div><p class="eyebrow">${esc(ctx.t('collection.eyebrow'))}</p><h1>${esc(ctx.t('collection.title'))}</h1><p class="lead">${esc(p.n ? ctx.t('collection.sub', { n: p.n }) : ctx.t('collection.empty'))}</p></div>
+  <div><p class="eyebrow">${esc(ctx.t('collection.eyebrow'))}</p><h1>${esc(ctx.t('discovery.history'))}</h1><p class="lead">${esc(p.n ? ctx.t('collection.sub', { n: p.n }) : ctx.t('collection.empty'))}</p></div>
 </header>
-${profileCard(ctx, p)}
 ${groups}
+<details class="section"><summary>${esc(ctx.t('collection.eyebrow'))}</summary>${ring}${profileCard(ctx, p)}</details>
 <section class="dex-data"><p>${icon('lock')}${esc(ctx.t('collection.local'))}</p><a class="btn btn-quiet btn-sm" href="${href(ctx.lang, '/privacy/')}" data-link>${icon('settings')}${esc(ctx.t('collection.manage'))}</a></section>
 </div>`;
 }

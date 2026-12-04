@@ -127,10 +127,21 @@ for (const { code: lang } of LANGS) {
   let ctx = mkctx(lang, { name: 'home', query: {} });
   put('/', page({ lang, rel: '/', title: t('meta.homeTitle'), desc: t('meta.homeDesc'), routeName: 'home', body: P.home(ctx), boot: true,
     jsonld: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'MindPop', url: abs('/' + lang + '/'), inLanguage: LANGS.find(l => l.code === lang).hreflang, description: t('meta.homeDesc') } }));
+  ctx = mkctx(lang, { name: 'profiles', query: {} });
+  put('/profiles/', page({ lang, rel: '/profiles/', title: fmt(t('discovery.browse')), desc: t('discovery.browse'), routeName: 'profiles', body: P.profiles(ctx) }));
   ctx = mkctx(lang, { name: 'tests', query: {} });
   put('/tests/', page({ lang, rel: '/tests/', title: fmt(t('tests.title')), desc: t('meta.testsDesc'), routeName: 'tests', body: P.testsPage(ctx),
     jsonld: { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: TESTS.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/${lang}/tests/${x.id}/`), name: L.tests[x.id].title })) } }));
   for (const test of TESTS) {
+    if (P.hasProfiles(test)) {
+      for (const outcome of test.relationship?.results || test.results) {
+        const rel = '/profiles/' + test.id + '/' + outcome.id + '/';
+        const R = L.tests[test.id].r[outcome.id];
+        const detail = mkctx(lang, { name: 'profile', testId: test.id, query: {} });
+        put(rel, page({lang, rel, title: fmt(R.name), desc: R.summary, routeName: 'profile',
+          og: { title: R.name, image: ogImage(lang,test.id), desc: R.summary }, body: P.profileDetail(detail, test, outcome.id)}));
+      }
+    }
     const T = L.tests[test.id];
     ctx = mkctx(lang, { name: 'intro', testId: test.id, query: {} });
     put(`/tests/${test.id}/`, page({ lang, rel: `/tests/${test.id}/`, title: fmt(T.title), desc: T.seo, routeName: 'intro', tone: CATS[test.cat].dark ? 'dark' : 'light', body: P.intro(ctx, null), boot: true,

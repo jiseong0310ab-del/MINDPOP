@@ -1093,3 +1093,11 @@ body[data-tone="dark"] #tabbar a[aria-current], body[data-tone="dark"] .dex-pill
 .puzzle-ctx { margin-top: 12px; font-size: 16px; line-height: 1.65; color: var(--ink-2); }
 .puzzle-ctx em { font-style: normal; font-weight: 750; color: var(--ink); }
 .puzzle-ctx + .q-prompt { margin-top: 10px; }
+
+.discovery-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem}
+.profile-options{list-style:none;padding:0;display:grid;gap:.6rem}
+.profile-options li{border:1px solid currentColor;border-radius:12px;padding:.65rem 1rem}
+.profile-options summary{cursor:pointer;font-weight:700;padding:.3rem 0}
+.profile-options p{max-width:65ch;line-height:1.6}
+
+.ex-body .review-hit{outline:3px solid currentColor;outline-offset:-3px;border-radius:6px}

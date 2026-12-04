@@ -22,7 +22,7 @@ export function makeT(ui) {
 export const href = (lang, p = '/') => `/${lang}${p}`;
 export function tt(ctx, id) {
   const legacy = ctx.L.legacy?.[id];
-  if (legacy && ctx.route.testId === id) {
+  if (legacy && ctx.route?.testId === id) {
     const { name, query } = ctx.route;
     if (name === 'play' && ctx.state.drafts[id]?.edition === 1 ||
         name === 'result' && ctx.state.results[id]?.edition === 1 ||

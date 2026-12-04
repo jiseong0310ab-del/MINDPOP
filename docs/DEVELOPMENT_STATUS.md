@@ -131,3 +131,17 @@ None of the copy claims to measure IQ.
 
 **Analytics.** The funnel is visit → test start → completion, with shared-link arrivals by new visitors and their test starts counted separately from share clicks. It is off. See [analytics](ANALYTICS.md) for the fields, the QA exclusion and the operator switches.
 
+## v0.16: one task per screen on a phone
+
+The first screen of each phone page now holds a single job, with its button above the tab bar: start the next test, start this test, find out yours (from a shared link), answer the question, or send the result to a friend. [Design system](DESIGN_SYSTEM.md#v016-one-task-per-screen-phone) has the principles: remove before shrinking, reward after the action, group the art styles, and use two type roles.
+
+- **Home.** The lead card is the next test: one in progress, otherwise the first one not finished. Its button opens the first question. The collection counter and strip appear after the first result. The signature tests and the other ten sit in separate grids, one per art style. The gullible test is now a signature test, so that grid is 2×2.
+- **Intro and shared links.** The cover, title, facts and start button fit the first screen. A friend's link leads with the friend's character, then the test title and **Find out yours**.
+- **Questions.** On a phone, a test shows no site header. Exit, progress and language move into the play bar. Scene text and answers share 16px. The scene number and the A–D badges are gone on phones. Chat, story and memory questions got the same treatment.
+- **Result.** The character, its line and **Send to a friend** share the first screen. Save image and copy link follow.
+- **First result.** The reveal says "Your first character!" and explains the collection in one line.
+- **Art.** `content/art-fit.json` holds each image's visible area. Every frame, including the PNG cards, shows characters at one size and on one baseline. No artwork was redrawn.
+- **Type.** Titles use one weight per language, with leading of 1.3 in Korean, 1.2 in English, and 1.35 in Japanese and Chinese. Reading text uses open leading. There is no web font.
+
+Nothing new was added: no comparison feature, ads or analytics.
+

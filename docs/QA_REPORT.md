@@ -44,7 +44,8 @@ Main `927cb48` and the release-audit branch were built locally. The content vali
 ## v0.14 checks
 
 - Phone-width sweep in Chromium at 375 px, all five languages, about 1,600 page states: home with 0, 4 and 15 results and a draft, the tests page and its five filters, every intro and shared-result intro, every question of all 15 tests, every result type of every test, the collection at 0, 4, 5, 10 and 15 results, privacy and 404. Each state was checked for horizontal overflow, text pushed off screen or clipped, overlapping text, leftover keys or placeholders, untranslated English, broken images, console errors, the `<h1>` count, the `lang` attribute and tap targets.
-- Results: no overflow, broken image, console error, leftover key or untranslated string. Found and fixed the home counts, the duplicate 01, the shell language after switching and the small tap targets.
+- The same sweep at 1280 px in Korean and Japanese, plus artwork heights per card row at 320–1280 px.
+- Results: no overflow, broken image, console error, leftover key or untranslated string. Found and fixed the home counts, the duplicate 01, the shorter third card on wide screens, the shell language after switching and the small tap targets.
 - Kept as designed: card hooks are cut to two lines with an ellipsis (taking only the first sentence was tested and read worse), and the English tagline "Meet your other self." appears in every language.
 - Every number stated in test copy (questions, scenes, minutes) matches the test data.
 

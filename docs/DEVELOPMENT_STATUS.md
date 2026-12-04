@@ -105,5 +105,6 @@ Found with a phone-width sweep of every page in five languages (see [QA](QA_REPO
 - **Home counts.** The "Start here" section said "four signature tests" but showed three, because the fourth is the large lead feature above it. The subtitle no longer states a number. The next section was titled "All tests · 15 tests" but listed only the 11 tests not shown above. It is now "More tests" and counts the cards it shows.
 - **Catalog numbers.** The lead feature always showed 01, so the page had two 01s and no 05. It now shows the test's own catalog number, as the cards and intro page do.
 - **Language switch.** The skip link and the tab bar's accessible name stayed in the language of the first page load. They now follow the selected language.
+- **Card row alignment.** From 600 px up, the third "Start here" card used a different artwork ratio, so its picture was about 5% shorter than its neighbours. The browser suite now checks that cards in a row have the same artwork height.
 - **Tap targets.** Footer links and breadcrumbs were 21 px tall and the icon-only "more tests" arrow was 14 px wide. They now have a 33–44 px hit area without moving the layout.
 

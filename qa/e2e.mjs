@@ -24,9 +24,11 @@ try {
       const ready=async()=>{await page.locator('#main .page').waitFor({state:'visible'});await page.waitForFunction(()=>!document.documentElement.classList.contains('booting'));};
       const visit=async(p)=>{const res=await page.goto(origin+p);assert.equal(res.status(),200,p);await ready();};
       const noOverflow=async()=>{assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow at '+page.url());};
+      // Cards side by side must have artwork of the same height.
+      const evenRows=async(where)=>{const uneven=await page.evaluate(()=>[...document.querySelectorAll('.discovery-grid')].some(g=>{const rows={};for(const c of g.querySelectorAll(':scope>.tcard')){const a=c.querySelector('.tcard-art').getBoundingClientRect();(rows[Math.round(a.top)]??=new Set()).add(Math.round(a.height));}return Object.values(rows).some(s=>s.size>1);}));assert.ok(!uneven,'Card artwork heights differ within a row at '+where);};
       for(const width of [375,390,430,1280]){
         await page.setViewportSize({width,height:844});
-        for(const lang of LANG_CODES){await visit('/'+lang+'/');await noOverflow();assert.equal(await page.locator('.lead-feature').count(),1);assert.ok(await page.locator('.tcard').count()>=ids.length-1);}
+        for(const lang of LANG_CODES){await visit('/'+lang+'/');await noOverflow();await evenRows(width+' '+lang);assert.equal(await page.locator('.lead-feature').count(),1);assert.ok(await page.locator('.tcard').count()>=ids.length-1);}
       }
       await page.setViewportSize({width:390,height:844});
       await visit('/ko/');await page.screenshot({path:'qa/screenshots/'+name+'-home.png',fullPage:true});

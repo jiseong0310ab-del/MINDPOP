@@ -18,11 +18,12 @@ export default {
   home: {
     heroTitle: 'まだ会ったことのない\n*もうひとりの自分*へ',
     heroSub: "登録不要、3〜5分の無料テスト。新しい自分を見つけて図鑑に集めよう。",
+    startNow: "今すぐはじめる",
     heroCta: '闇の性格診断からはじめる',
     heroCta2: 'すべてのテストを見る',
     point1: '登録不要・無料', point2: '1本3〜5分', point3: "発見したキャラを収集",
     continue: '途中のテストを再開', continueAt: '{total}問中{n}問 回答済み',
-    featured: 'まずはここから', featuredSub: 'MindPopの看板テスト',
+    featured: '看板テスト', featuredSub: 'キャラクターで出会うMindPopの定番',
     dexEyebrow: '自分図鑑', dexTitle: 'すべての「自分」をコンプリートしよう',
     dexProgress: '{total}体中{n}体 発見', dexNext: 'あと{n}体で次のプロフィール解放', dexEmpty: 'テストをひとつ終えると、最初のキャラが図鑑に登録されます。',
     all: 'すべてのテスト', more: 'ほかのテスト', moreSub: 'あと{n}本・今日の気分で選んでね', allCats: 'すべて',

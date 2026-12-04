@@ -18,11 +18,12 @@ export default {
   home: {
     heroTitle: '나도 몰랐던\n*또 다른 나*를 만나는 시간',
     heroSub: "가입 없이 즐기는 3~5분 테스트. 새로운 나를 발견하고 도감에 모아 보세요.",
+    startNow: "바로 시작",
     heroCta: '어두운 자아부터 시작하기',
     heroCta2: '전체 테스트 보기',
     point1: '가입 없이 무료', point2: '테스트당 3~5분', point3: "발견한 캐릭터 수집",
     continue: '하던 테스트 이어하기', continueAt: '{total}문항 중 {n}문항 완료',
-    featured: '여기서 시작해 보세요', featuredSub: 'MindPop을 대표하는 테스트',
+    featured: '대표 테스트', featuredSub: '캐릭터로 만나는 MindPop 시그니처',
     dexEyebrow: '나의 자아 도감', dexTitle: '모든 버전의 나를 모아 보세요',
     dexProgress: '{total}개 중 {n}개 발견', dexNext: '{n}개 더 모으면 새 프로필 공개', dexEmpty: '테스트를 하나 끝내면 첫 캐릭터가 도감에 등록돼요.',
     all: '전체 테스트', more: '더 많은 테스트', moreSub: '{n}개 더 · 오늘 기분대로 골라 보세요', allCats: '전체',

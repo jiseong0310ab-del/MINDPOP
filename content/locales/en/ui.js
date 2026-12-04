@@ -18,11 +18,12 @@ export default {
   home: {
     heroTitle: 'Meet the *other you*\nyou haven’t met yet.',
     heroSub: "Free 3–5 minute tests. Discover a new side of yourself and collect your results.",
+    startNow: "Start now",
     heroCta: 'Start with the dark side',
     heroCta2: 'Browse all tests',
     point1: 'Free, no sign-up', point2: '3–5 min each', point3: "Collect your discoveries",
     continue: 'Pick up where you left off', continueAt: '{n} of {total} answered',
-    featured: 'Start here', featuredSub: 'MindPop signature tests',
+    featured: 'Signature tests', featuredSub: 'The MindPop classics, each with its own characters',
     dexEyebrow: 'My collection', dexTitle: 'Collect every version of you',
     dexProgress: '{n} of {total} discovered', dexNext: '{n} more for your next profile', dexEmpty: 'Finish any test to add your first character.',
     all: 'All tests', more: 'More tests', moreSub: '{n} more · pick a mood', allCats: 'All',

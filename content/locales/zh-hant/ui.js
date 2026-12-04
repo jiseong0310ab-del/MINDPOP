@@ -18,11 +18,12 @@ export default {
   home: {
     heroTitle: '遇見那個\n*還沒見過的自己*',
     heroSub: "免費、免註冊，3–5分鐘發現另一個自己，把結果收進圖鑑。",
+    startNow: "馬上開始",
     heroCta: '從暗黑人格開始測',
     heroCta2: '看全部測驗',
     point1: '免費、免註冊', point2: '每個3～5分鐘', point3: "收集發現的角色",
     continue: '繼續未完成的測驗', continueAt: '共{total}題，已答{n}題',
-    featured: '從這裡開始', featuredSub: 'MindPop 招牌測驗',
+    featured: '招牌測驗', featuredSub: '用角色認識自己的 MindPop 經典',
     dexEyebrow: '我的自我圖鑑', dexTitle: '集滿每一個版本的你',
     dexProgress: '已發現 {n}/{total}', dexNext: '再收集{n}個解鎖新檔案', dexEmpty: '完成任何一個測驗，第一個角色就會收進圖鑑。',
     all: '全部測驗', more: '更多測驗', moreSub: '還有{n}個・照今天的心情挑一個', allCats: '全部',

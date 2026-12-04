@@ -73,7 +73,7 @@ Chromium, with Safari's visible area at 375×553 (iPhone SE) and 390×664 (iPhon
 | Shared link: friend's result and **Find out yours** | fits, 5 languages | fits, 5 languages |
 | Shadow test: scene, question and four answers | all 12 questions, 5 languages | all 12 questions, 5 languages |
 | Result: character, line and **Send to a friend** | fits | fits |
-| Other 14 tests: four answers without scrolling | Korean and Chinese: most tests. Chat, simulation, story and memory questions still need a short scroll | every question in ko/en/ja/zh-hans, except English loop q3 (3px short) and Japanese novel q1 and q10 (12px short) |
+| All 15 tests: last answer without scrolling | Korean fits in 7 tests (genius, shadow, moral, fear, charm, motive, impression), English in 5. The rest need a 20–120px scroll on some questions: simulation (startup, restart), chat (love, loop), story (novel), memory (observe q5, q6, q11), brain q4 and q11, gullible. | Korean, English, Japanese and Simplified Chinese fit every question except English loop q3 (3px over) and Japanese novel q1 and q10 (4px over). |
 
 - The browser suite now checks home, intro, shared link, the first question and the result at both sizes, in all five languages.
 - `tests/art-fit.test.js` checks that every image has a measured box matching its bytes, and that the fit keeps characters inside the frame with their bottoms on one line.

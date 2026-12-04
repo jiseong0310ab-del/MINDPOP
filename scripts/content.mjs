@@ -56,6 +56,8 @@ export async function loadContent(root) {
       (locale.legacy ??= {})[id] = original;
     }
   }
-  addRelationshipEdition(TESTS.find(t => t.id === "love"), LOCALES);
+  const love = TESTS.find(t => t.id === "love");
+  addRelationshipEdition(love, LOCALES);
+  for (const result of love.relationship.results) attach(result.art, love.id, result.id);
   return { TESTS, LOCALES, ART_FILES };
 }

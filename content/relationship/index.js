@@ -14,7 +14,7 @@ export function addRelationshipEdition(test, translations) {
   const results = colors.map((color, i) => {
     const source = test.results[i % test.results.length];
     const art = { ...source.art, color };
-    delete art.image;
+    art.image = `/art/love/pair-${i + 1}.webp`;
     return { id: 'pair-' + (i + 1), art, traits: [i < 4 ? 'spark' : 'heart', i % 2 ? 'observer' : 'bold'] };
   });
   test.relationship = { base: questions.slice(0, 12), extra: questions.slice(12), results };

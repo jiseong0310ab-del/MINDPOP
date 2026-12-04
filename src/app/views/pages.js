@@ -19,30 +19,41 @@ function catIntro(ctx, cat) {
   return `<p class="cat-intro" style="${catVars(cat)}">${icon(CATS[cat].icon)}${esc(ctx.t('cat.' + cat + '.tag'))}</p>`;
 }
 
+/**
+ * The one test the home page puts first: a test in progress, otherwise the first one not
+ * finished yet (the shadow test, then the signature tests, then the catalog), otherwise the
+ * shadow test again.
+ */
+export function nextUp(ctx) {
+  const drafts = ctx.tests.filter(t => testStatus(ctx, t).kind === 'draft').sort((a, b) => (ctx.state.drafts[b.id].t || 0) - (ctx.state.drafts[a.id].t || 0));
+  if (drafts[0]) return { t: drafts[0], kind: 'draft', n: Object.keys(ctx.state.drafts[drafts[0].id].a).length };
+  const featured = ctx.tests.filter(t => t.featured).sort((a, b) => a.featured - b.featured);
+  const order = [...new Set([ctx.tests.find(t => t.id === 'shadow'), ...featured, ...ctx.tests].filter(Boolean))];
+  const fresh = order.find(t => !ctx.state.results[t.id]);
+  return fresh ? { t: fresh, kind: 'new' } : { t: order[0], kind: 'done' };
+}
+
 export function home(ctx) {
-  const featured = ctx.tests.filter(t => t.featured).sort((a,b)=>a.featured-b.featured);
-  const lead = featured.find(t=>t.id==='shadow') || featured[0] || ctx.tests[0];
-  const T = tt(ctx,lead.id);
-  const rest = featured.filter(t=>t!==lead);
-  const more = ctx.tests.filter(t=>!featured.includes(t));
-  const drafts = ctx.tests.filter(t=>testStatus(ctx,t).kind==='draft').sort((a,b)=>(ctx.state.drafts[b.id].t||0)-(ctx.state.drafts[a.id].t||0));
-  const n = ctx.tests.filter(t=>ctx.state.results[t.id]).length;
-  const next = [5,10,15].find(m=>n<m && m<=ctx.tests.length);
-  const resume = drafts[0];
+  const up = nextUp(ctx), lead = up.t, T = tt(ctx, lead.id);
+  // Signature tests (character covers) and the rest (object covers) sit in separate grids so
+  // the two art styles never share a row.
+  const featured = ctx.tests.filter(t => t.featured && t !== lead).sort((a, b) => a.featured - b.featured);
+  const more = ctx.tests.filter(t => !t.featured && t !== lead);
+  const n = ctx.tests.filter(t => ctx.state.results[t.id]).length;
+  const next = [5, 10, 15].find(m => n < m && m <= ctx.tests.length);
+  const cta = up.kind === 'draft' ? ctx.t('intro.resume', { n: up.n, total: lead.questions.length }) : up.kind === 'done' ? ctx.t('intro.retake') : ctx.t('home.startNow');
+  const grid = (list, cls) => `<div class="discovery-grid ${cls}">${list.map(t => testCard(ctx, t, 'tcard-feature')).join('')}</div>`;
   return `<div class="page page-home discovery">
-<header class="discovery-head" aria-labelledby="h-hero">
- <div><p class="discovery-kicker">MindPop / 01</p><h1 id="h-hero">${rich(ctx.t('home.heroTitle'))}</h1><p class="lead">${esc(ctx.t('home.heroSub'))}</p></div>
- <a class="discovery-count" href="${href(ctx.lang,'/collection/')}" data-link aria-label="${esc(ctx.t('nav.collection'))}"><span>${icon('library')}</span><b>${n}<small>/${ctx.tests.length}</small></b></a>
-</header>
-${resume ? `<section class="resume-band"><a class="cont-item" href="${href(ctx.lang,'/tests/'+resume.id+'/play')}" data-link style="${catVars(resume.cat)}"><span class="cont-art" aria-hidden="true">${coverArt(resume,{pedestal:false,crop:true})}</span><span class="cont-body"><small>${esc(ctx.t('home.continue'))}</small><b>${esc(tt(ctx,resume.id).title)}</b><span class="mini-bar"><i style="width:${Object.keys(ctx.state.drafts[resume.id].a).length/resume.questions.length*100}%"></i></span></span>${icon('arrow-right')}</a></section>` : ''}
-<section class="lead-feature" style="${catVars(lead.cat)}" data-cat="${lead.cat}" aria-labelledby="lead-title">
- <div class="lead-visual" aria-hidden="true"><span class="lead-orbit"></span><span class="lead-orbit orbit-two"></span><span class="lead-number">${String(ctx.tests.indexOf(lead)+1).padStart(2,'0')}</span>${coverArt(lead,{pedestal:false,priority:true})}</div>
- <div class="lead-copy"><span class="lead-label">${esc(ctx.t('cat.'+lead.cat+'.name'))} / ${esc(ctx.t('mode.'+lead.play))}</span><h2 id="lead-title">${esc(T.title)}</h2><p>${esc(T.hook)}</p><a class="lead-cta" href="${href(ctx.lang,'/tests/'+lead.id+'/')}" data-link>${esc(ctx.t('intro.start'))}${icon('arrow-right')}</a><span class="lead-time">${icon('clock')}${esc(ctx.t('card.min',{n:lead.minutes}))}</span></div>
-</section>
-<section class="section discover-featured" aria-labelledby="h-feat"><div class="sec-head"><div><h2 id="h-feat">${esc(ctx.t('home.featured'))}</h2><p>${esc(ctx.t('home.featuredSub'))}</p></div><a class="section-link" href="${href(ctx.lang,'/tests/')}" data-link>${esc(ctx.t('nav.tests'))}${icon('arrow-right')}</a></div><div class="discovery-grid">${rest.map(t=>testCard(ctx,t,'tcard-feature')).join('')}</div></section>
-${more.length ? `<section class="section" id="all-tests" aria-labelledby="h-all"><div class="sec-head"><div><h2 id="h-all">${esc(ctx.t('home.more'))}</h2><p>${esc(ctx.t('home.moreSub',{n:more.length}))}</p></div><a class="section-link" href="${href(ctx.lang,'/tests/')}" data-link aria-label="${esc(ctx.t('nav.tests'))}">${icon('arrow-right')}</a></div><div class="discovery-grid more-grid">${more.map(t=>testCard(ctx,t,'tcard-feature')).join('')}</div></section>` : ''}
-<section class="section dex-strip" aria-labelledby="h-dex"><a class="dex-card" href="${href(ctx.lang,'/collection/')}" data-link><div class="dex-copy"><p class="eyebrow">${esc(ctx.t('home.dexEyebrow'))}</p><h2 id="h-dex">${esc(ctx.t('home.dexTitle'))}</h2><p class="dex-sub">${esc(ctx.t('home.dexProgress',{n,total:ctx.tests.length}))}${next?' · '+esc(ctx.t('home.dexNext',{n:next-n})):''}</p><div class="dex-bar" role="progressbar" aria-label="${esc(ctx.t('home.dexTitle'))}" aria-valuemin="0" aria-valuemax="${ctx.tests.length}" aria-valuenow="${n}"><i style="width:${n/ctx.tests.length*100}%"></i></div></div><div class="dex-faces" aria-hidden="true">${ctx.tests.map(t=>{const r=ctx.state.results[t.id];return `<span class="dex-face ${r?'is-got':''}" style="${catVars(t.cat)}">${r?resultArt(t,r.r,{pedestal:false,crop:true}):coverArt(t,{silhouette:true,pedestal:false,crop:true})}</span>`}).join('')}</div><span class="dex-go">${icon('arrow-right')}</span></a></section>
-${adSlot('home-native',ctx.t('ads.label'))}<p class="fine center">${icon('lock')}${esc(ctx.t('home.privacyNote'))}</p></div>`;
+<div class="home-first"><header class="discovery-head"><h1 id="h-hero">${rich(ctx.t('home.heroTitle'))}</h1></header>
+<section class="lead-feature ${up.kind === 'draft' ? 'is-draft' : ''}" style="${catVars(lead.cat)}" data-cat="${lead.cat}" data-test="${lead.id}" aria-labelledby="lead-title">
+ <div class="lead-visual" aria-hidden="true">${coverArt(lead, { pedestal: false, priority: true })}</div>
+ <div class="lead-copy"><p class="lead-label">${esc(ctx.t('card.q', { n: lead.questions.length }))} · ${esc(ctx.t('card.min', { n: lead.minutes }))} · ${esc(ctx.t('home.point1'))}</p><h2 id="lead-title">${esc(T.title)}</h2><p class="lead-hook">${esc(T.hook)}</p>
+ ${up.kind === 'draft' ? `<span class="mini-bar" aria-hidden="true"><i style="width:${up.n / lead.questions.length * 100}%"></i></span>` : ''}<a class="lead-cta" href="${href(ctx.lang, '/tests/' + lead.id + '/play')}" data-link>${esc(cta)}${icon('arrow-right')}</a></div>
+</section></div>
+${featured.length ? `<section class="section discover-featured" aria-labelledby="h-feat"><div class="sec-head"><div><h2 id="h-feat">${esc(ctx.t('home.featured'))}</h2><p>${esc(ctx.t('home.featuredSub'))}</p></div><a class="section-link" href="${href(ctx.lang, '/tests/')}" data-link>${esc(ctx.t('nav.tests'))}${icon('arrow-right')}</a></div>${grid(featured, '')}</section>` : ''}
+${more.length ? `<section class="section" id="all-tests" aria-labelledby="h-all"><div class="sec-head"><div><h2 id="h-all">${esc(ctx.t('home.more'))}</h2><p>${esc(ctx.t('home.moreSub', { n: more.length }))}</p></div></div>${grid(more, 'more-grid')}</section>` : ''}
+${n ? `<section class="section dex-strip" aria-labelledby="h-dex"><a class="dex-card" href="${href(ctx.lang, '/collection/')}" data-link><div class="dex-copy"><p class="eyebrow">${esc(ctx.t('home.dexEyebrow'))}</p><h2 id="h-dex">${esc(ctx.t('home.dexTitle'))}</h2><p class="dex-sub">${esc(ctx.t('home.dexProgress', { n, total: ctx.tests.length }))}${next ? ' · ' + esc(ctx.t('home.dexNext', { n: next - n })) : ''}</p><div class="dex-bar" role="progressbar" aria-label="${esc(ctx.t('home.dexTitle'))}" aria-valuemin="0" aria-valuemax="${ctx.tests.length}" aria-valuenow="${n}"><i style="width:${n / ctx.tests.length * 100}%"></i></div></div><div class="dex-faces" aria-hidden="true">${ctx.tests.map(t => { const r = ctx.state.results[t.id]; return `<span class="dex-face ${r ? 'is-got' : ''}" style="${catVars(t.cat)}">${r ? resultArt(t, r.r, { pedestal: false, crop: true }) : coverArt(t, { silhouette: true, pedestal: false, crop: true })}</span>`; }).join('')}</div><span class="dex-go">${icon('arrow-right')}</span></a></section>` : ''}
+${adSlot('home-native', ctx.t('ads.label'))}<p class="fine center">${icon('lock')}${esc(ctx.t('home.privacyNote'))}</p></div>`;
 }
 
 export function testsPage(ctx) {
@@ -67,8 +78,9 @@ export function intro(ctx, shared) {
   if (shared && shared.ok) {
     const R = rt(ctx, t.id, shared.resultId);
     sharedHTML = `<section class="shared-card" aria-labelledby="h-shared">
-  <div class="shared-art">${resultArt(t, shared.resultId)}</div>
-  <div class="shared-copy"><p class="eyebrow">${esc(ctx.t('intro.sharedEyebrow'))}</p><h2 id="h-shared">${esc(R.name)}</h2>${shared.score != null ? `<p class="score-pill">${esc(ctx.t('result.score', { n: shared.score, total: t.questions.length }))}</p>` : ''}<p class="shared-line">“${esc(R.line)}”</p><p class="fine">${esc(ctx.t('intro.sharedNote'))}</p></div>
+  <p class="eyebrow">${esc(ctx.t('intro.sharedEyebrow'))}</p>
+  <div class="shared-art">${resultArt(t, shared.resultId, { priority: true })}</div>
+  <div class="shared-copy"><h2 id="h-shared">${esc(R.name)}</h2>${shared.score != null ? `<p class="score-pill">${esc(ctx.t('result.score', { n: shared.score, total: t.questions.length }))}</p>` : ''}<p class="shared-line">“${esc(R.line)}”</p></div>
 </section>`;
   } else if (shared && shared.invalid) {
     sharedHTML = `<p class="notice" role="status">${icon('info')}${esc(ctx.t('intro.sharedInvalid'))}</p>`;
@@ -81,9 +93,14 @@ export function intro(ctx, shared) {
     const got = res && res.r === r.id || (res && (res.prev || []).some(p => p.r === r.id));
     return `<li class="poss ${got ? 'is-got' : ''}" title="${got ? esc(rt(ctx, t.id, r.id).name) : '?'}">${resultArt(t, r.id, { silhouette: !got, pedestal: false, crop: true })}${got ? `<span>${esc(rt(ctx, t.id, r.id).name)}</span>` : '<span>???</span>'}</li>`;
   }).join('');
-  return `<div class="page page-intro ${CATS[t.cat].dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
+  // On a phone the first screen holds the start button: the friend's result (from a shared
+  // link) or the cover, the title, and the button. The details follow below.
+  const fromFriend = shared && shared.ok;
+  return `<div class="page page-intro ${CATS[t.cat].dark ? 'is-dark' : ''} ${fromFriend ? 'is-shared' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
+<div class="intro-first">
+${sharedHTML}
 <section class="intro-hero">
-  <div class="intro-art" aria-hidden="true"><span class="intro-glow"></span><span class="cover-edition">${esc(t.cat.toUpperCase())} / ${String(ctx.tests.indexOf(t)+1).padStart(2,'0')}</span>${coverArt(t,{pedestal:false,priority:true})}</div>
+  ${fromFriend ? '' : `<div class="intro-art" aria-hidden="true"><span class="intro-glow"></span>${coverArt(t, { pedestal: false, priority: true })}</div>`}
   <div class="intro-copy">
     <nav class="crumbs" aria-label="${esc(ctx.t('nav.breadcrumb'))}"><a href="${href(ctx.lang, '/tests/')}" data-link>${esc(ctx.t('nav.tests'))}</a>${icon('chevron-right')}<a href="${href(ctx.lang, '/tests/?cat=' + t.cat)}" data-link>${esc(ctx.t('cat.' + t.cat + '.name'))}</a></nav>
     <h1>${esc(T.title)}</h1>
@@ -95,9 +112,10 @@ export function intro(ctx, shared) {
     </ul>
   </div>
 </section>
-${sharedHTML}
+<div class="intro-actions">${primary}${mine}</div>
+</div>
 <div class="intro-body">
-  <div class="intro-actions">${primary}${mine}</div>
+  ${fromFriend ? `<p class="fine shared-note">${icon('lock')}${esc(ctx.t('intro.sharedNote'))}</p>` : ''}
   <p class="intro-desc">${rich(T.intro)}</p>
   <section class="possible" aria-labelledby="h-poss"><h2 id="h-poss">${esc(ctx.t(t.kind === 'quiz' ? 'intro.possibleQuiz' : 'intro.possible', { n: t.results.length }))}</h2><ul class="poss-list">${silhouettes}</ul></section>
   ${adSlot('intro-banner', ctx.t('ads.label'))}

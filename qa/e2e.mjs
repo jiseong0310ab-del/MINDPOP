@@ -32,6 +32,21 @@ try {
         await page.setViewportSize({width,height:844});
         for(const lang of LANG_CODES){await visit('/'+lang+'/');await noOverflow();await evenRows(width+' '+lang);assert.equal(await page.locator('.lead-feature').count(),1);assert.ok(await page.locator('.tcard').count()>=ids.length-1);}
       }
+      // One task per screen: in Safari's visible area on small iPhones (toolbars shown), each
+      // page's main button sits above the tab bar, and a question shows all its answers.
+      const shadowFirst=TESTS.find(t=>t.id==='shadow').results[0].id;
+      const inView=async(sel,what)=>{const r=await page.evaluate(sel=>{const e=document.querySelector(sel);if(!e)return null;const b=e.getBoundingClientRect();const tb=document.querySelector('#tabbar');const limit=tb&&getComputedStyle(tb).display!=='none'?tb.getBoundingClientRect().top:innerHeight;return {bottom:b.bottom,limit};},sel);assert.ok(r,what+': '+sel+' missing');assert.ok(r.bottom<=r.limit+1,what+': '+sel+' ends at '+Math.round(r.bottom)+', below '+Math.round(r.limit));};
+      for(const [w,h] of [[375,553],[390,664]]){
+        await page.setViewportSize({width:w,height:h});
+        for(const lang of LANG_CODES){
+          const at=w+'×'+h+' '+lang;
+          await visit('/'+lang+'/');await inView('.lead-cta','home '+at);
+          await visit('/'+lang+'/tests/shadow/');await inView('[data-action="start"]','intro '+at);
+          await visit('/'+lang+'/tests/shadow/?r='+shadowFirst);await inView('[data-action="start"]','shared link '+at);
+          await visit('/'+lang+'/tests/shadow/play');await inView('.choice:last-child','question '+at);
+          await page.evaluate(()=>localStorage.removeItem('mindpop:v2'));
+        }
+      }
       await page.setViewportSize({width:390,height:844});
       await visit('/ko/');await page.screenshot({path:'qa/screenshots/'+name+'-home.png',fullPage:true});
       // Resume exactly the same question after refresh and changing language.
@@ -67,7 +82,12 @@ try {
         await page.locator('.rcard').waitFor();
         if(await page.locator('.reveal-go').count())await page.locator('.reveal-go').click();
         await noOverflow();
-        if(id==='shadow')await page.screenshot({path:'qa/screenshots/'+name+'-result.png',fullPage:true});
+        if(id==='shadow'){
+          await page.screenshot({path:'qa/screenshots/'+name+'-result.png',fullPage:true});
+          // Reload after each resize: WebKit sizes svh units when the page loads.
+          for(const [w,h] of [[375,553],[390,664]]){await page.setViewportSize({width:w,height:h});await page.reload();await ready();await inView('.share-main','result '+w+'×'+h);}
+          await page.setViewportSize({width:390,height:844});await page.reload();await ready();
+        }
         for(const [format,height] of [['feed',1350],['story',1920]]){
           await page.locator('[data-action="save-image"][data-format="'+format+'"]').click();
           await page.locator('.modal-img').waitFor();

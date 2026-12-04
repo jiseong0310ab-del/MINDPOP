@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
-import { home, testsPage } from '../src/app/views/pages.js';
+import { home, testsPage, intro } from '../src/app/views/pages.js';
 import { collection } from '../src/app/views/collection.js';
-import { resultCard } from '../src/app/views/result.js';
-import { makeT } from '../src/app/views/common.js';
+import { resultCard, result, reveal } from '../src/app/views/result.js';
+import { makeT, header } from '../src/app/views/common.js';
 import { empty } from '../src/app/store.js';
 import { characterSVG } from '../src/app/character.js';
 import { drawResultCard, drawProfileCard } from '../src/app/card.js';
@@ -26,23 +26,69 @@ for (const [lang, L] of Object.entries(LOCALES)) {
   }
   for(const t of TESTS) for(const r of t.results) {
    const html=resultCard(ctx,t,r.id,t.kind==='quiz'?r.min:null);
-   assert.ok(html.includes('rcard-edition')); assert.ok(html.includes('MINDPOP')||html.includes('MEET YOUR OTHER SELF'));
+   assert.ok(html.includes('class="rcard-name"') && html.includes('class="rcard-line"') && !html.includes('result-orbit'));
   }
  });
 }
-test('home numbers match what the page shows',()=>{
+test('home: one next test first, then each art style in its own section',()=>{
  for (const [lang, L] of Object.entries(LOCALES)) {
   const ctx = {lang,L,t:makeT(L.ui),tests:TESTS,state:empty(),route:{name:'home',query:{}}};
   const h = home(ctx);
-  // Every catalog number on the page is unique (the lead feature used to say 01 as well).
-  const nums = [...h.matchAll(/class="(?:lead-number|poster-no)">(\d+)</g)].map(m => m[1]);
-  assert.equal(nums.length, TESTS.length, lang);
-  assert.equal(new Set(nums).size, nums.length, lang + ': duplicate catalog numbers ' + nums);
+  // A first visit leads with the shadow test and starts it in one tap.
+  assert.ok(h.includes('data-test="shadow"'), lang);
+  assert.ok(h.includes('href="/'+lang+'/tests/shadow/play"'), lang);
+  assert.ok(h.includes(L.ui.home.startNow), lang);
+  // The collection is introduced after the first result, not before.
+  assert.ok(!h.includes('dex-strip') && !header(ctx).includes('dex-pill'), lang);
+  // Every test appears exactly once: the lead card or one grid card.
+  for (const t of TESTS) {
+   const n = (h.match(new RegExp('href="/'+lang+'/tests/'+t.id+'/"','g')) || []).length + (h.includes('data-test="'+t.id+'"') ? 1 : 0);
+   assert.equal(n, 1, lang + ' ' + t.id);
+  }
+  // Signature tests (character covers) and the rest (object covers) never share a grid.
+  const [feat, more] = h.split('more-grid');
+  for (const t of TESTS.filter(t => t.id !== 'shadow')) assert.equal(feat.includes('/tests/'+t.id+'/"'), !!t.featured, lang + ' ' + t.id);
   // The second section's subtitle counts the cards in that section, not the whole catalog.
-  const more = h.split('more-grid')[1] || '';
   const n = (more.match(/class="tcard /g) || []).length;
-  if (n) assert.ok(h.includes(ctx.t('home.moreSub', { n })), lang);
+  assert.ok(h.includes(ctx.t('home.moreSub', { n })), lang);
   for (const key of ['featuredSub', 'moreSub']) assert.doesNotMatch(L.ui.home[key].replace('{n}', ''), /\d|four|四/, lang + ' ' + key + ' hard-codes a count');
+  // After the first result: the next test leads, and the collection shows up.
+  const after = {...ctx, state:{...empty(), results:{shadow:{r:TESTS.find(t=>t.id==='shadow').results[0].id, t:1}}}};
+  const h2 = home(after);
+  assert.ok(h2.includes('data-test="brain"') && h2.includes('dex-strip') && header(after).includes('dex-pill'), lang);
+ }
+});
+test('intro: the start button comes before the details; a shared link leads with the friend',()=>{
+ for (const [lang, L] of Object.entries(LOCALES)) {
+  const ctx = {lang,L,t:makeT(L.ui),tests:TESTS,state:empty(),route:{name:'intro',testId:'shadow',query:{}}};
+  const plain = intro(ctx, null);
+  assert.ok(plain.indexOf('data-action="start"') < plain.indexOf('class="intro-desc"'), lang);
+  assert.ok(plain.includes('class="intro-art"') && !plain.includes('shared-card'), lang);
+  const shared = intro(ctx, { ok: true, resultId: TESTS.find(t => t.id === 'shadow').results[0].id });
+  assert.equal((shared.match(/data-action="start"/g) || []).length, 1, lang);
+  assert.ok(shared.indexOf('shared-card') < shared.indexOf('<h1>') && shared.indexOf('<h1>') < shared.indexOf('data-action="start"'), lang);
+  assert.ok(shared.includes(L.ui.intro.sharedCta) && !shared.includes('class="intro-art"'), lang);
+ }
+});
+test('result: "send to a friend" follows the card, before saving the image',()=>{
+ for (const [lang, L] of Object.entries(LOCALES)) {
+  const t = TESTS.find(x => x.id === 'shadow'), r = t.results[0].id;
+  const ctx = {lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{shadow:{r,a:{},t:1}}},route:{name:'result',testId:'shadow',query:{}}};
+  const h = result(ctx, t, ctx.state.results.shadow, null);
+  const card = h.indexOf('class="rcard'), send = h.indexOf('data-action="native-share"'), save = h.indexOf('data-action="save-image"');
+  assert.ok(card > 0 && card < send && send < save, lang);
+  assert.ok(h.includes(L.ui.result.sendFriend), lang);
+ }
+});
+test('reveal: the first result introduces the collection, later ones just add to it',()=>{
+ for (const [lang, L] of Object.entries(LOCALES)) {
+  const t = TESTS.find(x => x.id === 'shadow'), r = t.results[0].id;
+  const one = {lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{shadow:{r,a:{},t:1}}}};
+  const first = reveal(one, t, r, null, true);
+  assert.ok(first.includes(L.ui.result.firstChar) && first.includes(L.ui.result.firstCharSub), lang);
+  const two = {...one, state:{...one.state, results:{...one.state.results, love:{r:TESTS.find(x=>x.id==='love').results[0].id,a:{},t:2}}}};
+  const later = reveal(two, t, r, null, true);
+  assert.ok(later.includes(L.ui.result.newChar) && !later.includes(L.ui.result.firstCharSub), lang);
  }
 });
 test('raster source is local; undiscovered characters remain silhouettes',()=>{

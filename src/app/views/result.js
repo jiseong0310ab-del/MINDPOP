@@ -11,11 +11,10 @@ export function resultCard(ctx, t, rid, scoreVal, cls = '') {
   return `<div class="rcard ${cls} ${CATS[t.cat].dark ? 'is-dark' : ''}" style="${catVars(t.cat)}">
   <div class="rcard-top"><span class="rcard-brand">mind<b>pop.</b></span>${catChip(ctx, t.cat, 'chip-sm chip-on')}</div>
   <p class="rcard-test">${esc(T.title)}</p>
-  <div class="rcard-art"><span class="result-orbit"></span><span class="result-orbit result-orbit-inner"></span>${resultArt(t, rid, { title: R.name })}</div>
+  <div class="rcard-art">${resultArt(t, rid, { title: R.name, priority: true })}</div>
   ${scoreVal != null ? `<p class="rcard-score">${esc(ctx.t('result.score', { n: scoreVal, total: t.questions.length }))}</p>` : ''}
   <h1 class="rcard-name">${esc(R.name)}</h1>
   <p class="rcard-line">${esc(R.line)}</p>
-  <div class="rcard-edition"><span>MEET YOUR OTHER SELF</span><span>${esc(t.id.toUpperCase())} / ${String(t.results.findIndex(x => x.id === rid)+1).padStart(2, '0')}</span></div>
 </div>`;
 }
 
@@ -60,11 +59,13 @@ export function result(ctx, t, entry, res) {
   return `<div class="page page-result ${CATS[t.cat].dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
 <div class="result-grid">
   <div class="result-hero">
+    <div class="result-first">
     ${resultCard(ctx, t, entry.r, t.kind === 'quiz' ? entry.s : null)}
-    <div class="result-share-panel"><div class="share-row" role="group" aria-label="${esc(ctx.t('result.shareGroup'))}">
-      <button class="btn btn-primary" type="button" data-action="save-image" data-format="feed">${icon('download')}${esc(ctx.t('result.save'))}</button>
+    <button class="btn btn-primary btn-lg btn-block share-main" type="button" data-action="native-share">${icon('share')}${esc(ctx.t('result.sendFriend'))}</button>
+    </div>
+    <div class="result-share-panel" role="group" aria-label="${esc(ctx.t('result.shareGroup'))}"><div class="share-row">
+      <button class="btn btn-tonal" type="button" data-action="save-image" data-format="feed">${icon('download')}${esc(ctx.t('result.save'))}</button>
       <button class="btn btn-tonal" type="button" data-action="copy-link">${icon('link')}${esc(ctx.t('result.copy'))}</button>
-      <button class="btn btn-tonal" type="button" data-action="native-share">${icon('share')}${esc(ctx.t('result.share'))}</button>
     </div>
     <button class="linkish" type="button" data-action="save-image" data-format="story">${icon('smartphone')}${esc(ctx.t('result.saveStory'))}</button>
     <p class="status" role="status" aria-live="polite" data-status></p></div>
@@ -97,15 +98,18 @@ export function result(ctx, t, entry, res) {
 /** Reveal overlay: card flip → character → "added to collection". Skippable by tap/Escape. */
 export function reveal(ctx, t, rid, scoreVal, isNew) {
   const R = rt(ctx, t.id, rid);
+  // The very first result introduces the collection; later ones just add to it.
+  const first = isNew && Object.keys(ctx.state.results).length === 1;
   return `<div class="reveal" role="dialog" aria-modal="true" aria-label="${esc(ctx.t('result.reveal'))}" style="${catVars(t.cat)}" data-action="close-reveal">
   <div class="reveal-rays" aria-hidden="true"></div>
   <div class="reveal-stage"><div class="reveal-card">
     <div class="reveal-face reveal-back" aria-hidden="true"><span class="reveal-logo">mind<b>pop</b></span><span class="reveal-q">?</span></div>
     <div class="reveal-face reveal-front">
-      <span class="reveal-badge">${icon(isNew ? 'sparkles' : 'refresh-cw')}${esc(ctx.t(isNew ? 'result.newChar' : 'result.updated'))}</span>
+      <span class="reveal-badge">${icon(isNew ? 'sparkles' : 'refresh-cw')}${esc(ctx.t(first ? 'result.firstChar' : isNew ? 'result.newChar' : 'result.updated'))}</span>
       <div class="reveal-art">${resultArt(t, rid)}</div>
       ${scoreVal != null ? `<p class="rcard-score">${esc(ctx.t('result.score', { n: scoreVal, total: t.questions.length }))}</p>` : ''}
       <h2>${esc(R.name)}</h2><p>${esc(R.line)}</p>
+      ${first ? `<p class="reveal-first">${esc(ctx.t('result.firstCharSub'))}</p>` : ''}
     </div>
   </div></div>
   <button class="btn btn-light reveal-go" type="button" data-action="close-reveal">${esc(ctx.t('result.seeResult'))}${icon('arrow-right')}</button>

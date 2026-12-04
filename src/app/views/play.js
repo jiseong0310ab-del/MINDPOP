@@ -1,4 +1,4 @@
-import { esc, rich, icon, tt, catVars, coverArt, href } from './common.js';
+import { esc, rich, icon, tt, catVars, coverArt, href, langSelect } from './common.js';
 import { CATS, langTag } from '../config.js';
 import { choiceIds, hudState } from '../engine.js';
 
@@ -149,6 +149,7 @@ export function play(ctx, s) {
   <button class="icon-btn" type="button" data-action="exit" aria-label="${esc(ctx.t('play.close'))}">${icon('x')}</button>
   <div class="play-progress"><div class="pbar" role="progressbar" aria-label="${esc(ctx.t('play.progress'))}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${s.i}"><i style="width:${pct}%"></i></div><span class="pcount">${s.i + 1}<span>/${n}</span></span></div>
   <span class="play-name">${esc(T.short)}</span>
+  ${langSelect(ctx)}
 </div>
 <div class="play-layout">
   <aside class="play-aside" aria-hidden="true"><div class="play-aside-art">${coverArt(t)}</div><p>${esc(T.title)}</p><ol class="pdots">${t.questions.map((x, k) => `<li class="${k < s.i ? 'is-done' : k === s.i ? 'is-cur' : ''}"></li>`).join('')}</ol></aside>

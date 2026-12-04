@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadContent } from './content.mjs';
 import { validate } from './validate.mjs';
+import { ogPath, ogStatus } from './og-jobs.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'dist');
@@ -52,11 +53,18 @@ console.log('Original art bundle: ' + ART_FILES.size + ' files');
 
 // ---------- pages ----------
 const abs = p => SITE.url + p;
+// Every page gets a share preview in its first HTML (crawlers do not run JavaScript).
+// Images are committed under static/og (see scripts/og-jobs.mjs). A test without its own
+// image falls back to the language's home image; with no image at all the build fails.
 const ogImage = (lang, id) => {
-  const rel = id ? `/og/${lang}/${id}.png` : `/og/${lang}/home.png`;
-  if (fs.existsSync(path.join(STATIC, rel))) return abs(rel);
-  return fs.existsSync(path.join(STATIC, 'og/default.png')) ? abs('/og/default.png') : null;
+  for (const rel of [ogPath(lang, id), ogPath(lang), ogPath('en')]) if (fs.existsSync(path.join(STATIC, rel))) return abs(rel);
+  throw Error(`No share preview image for ${lang}${id ? '/' + id : ''}. Run npm run og and commit static/og.`);
 };
+{
+  const { missing, stale } = ogStatus(ROOT, { TESTS, LOCALES, ART_FILES });
+  if (missing.length) console.warn(`Share previews missing (using the home image instead): ${missing.join(', ')}. Run npm run og.`);
+  if (stale.length) console.warn(`${stale.length} share preview(s) no longer match their title or artwork. Run npm run og -- --stale.`);
+}
 const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 function page({ lang, rel, title, desc, body, routeName, tone = 'light', noindex = false, jsonld = null, og = null, boot = false }) {
@@ -74,9 +82,9 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : ''}
 ${rel != null ? `<link rel="canonical" href="${abs('/' + lang + rel)}">${alternates}` : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="MindPop">
 <meta property="og:title" content="${escAttr(og ? og.title : title)}"><meta property="og:description" content="${escAttr(desc)}">
-${rel != null ? `<meta property="og:url" content="${abs('/' + lang + rel)}">` : ''}${(og ? og.image : ogImage(lang)) ? `<meta property="og:image" content="${og ? og.image : ogImage(lang)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">` : ''}
+${rel != null ? `<meta property="og:url" content="${abs('/' + lang + rel)}">` : ''}<meta property="og:image" content="${og ? og.image : ogImage(lang)}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${escAttr(og ? og.title : title)}">
 <meta property="og:locale" content="${L.og}">${LANGS.filter(x => x.code !== lang).map(x => `<meta property="og:locale:alternate" content="${x.og}">`).join('')}
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${og ? og.image : ogImage(lang)}">
 <meta name="theme-color" content="${tone === 'dark' ? '#120e22' : '#f7f6fb'}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="${A}app.css">

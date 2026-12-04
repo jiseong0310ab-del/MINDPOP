@@ -6,6 +6,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { mkdir } from 'node:fs/promises';
 import { TESTS } from '../content/tests/index.js';
 import { LANG_CODES } from '../src/app/config.js';
+import jaUI from '../content/locales/ja/ui.js';
 const port=8765, origin='http://127.0.0.1:'+port;
 const server=spawn(process.execPath,['scripts/serve.mjs',String(port)],{stdio:'ignore'});
 const ids = TESTS.map(test => test.id);
@@ -38,6 +39,9 @@ try {
       await page.locator('select[data-action="lang"]').selectOption('ja');
       await page.waitForURL('**/ja/tests/brain/play');
       await page.locator('.play-main[data-q="q2"]').waitFor();
+      // The page shell (skip link, tab bar label) follows the new language too.
+      assert.equal(await page.locator('.skip').textContent(), jaUI.nav.skip);
+      assert.equal(await page.locator('#tabbar').getAttribute('aria-label'), jaUI.nav.main);
       await page.locator('[data-action="back"]').click();
       await page.locator('.play-main[data-q="q1"]').waitFor();
       assert.equal(await page.locator('.choice').first().getAttribute('aria-pressed'),'true');

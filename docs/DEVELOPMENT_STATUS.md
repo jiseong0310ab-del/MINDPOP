@@ -97,3 +97,13 @@ Accessibility fixes found with axe-core 4.10 (78 pages scanned, now 0 violations
 - **Contrast.** The `deep` accent of ambition, identity and love was used for small text below 4.5:1. They are now `#07734f`, `#a65305` and `#c02f5d`. The score pill and sim event tag use the deep accent behind white text. The chat "online" label is darker.
 - **Dark pages.** The tab bar, footer and header count on dark pages kept the light theme's grey and purple (2.3–3.4:1). They now have dark-theme colours.
 - **Structure.** The home progress bar and the icon-only "all tests" link have accessible names. The category filters no longer claim `role="list"` without list items. The tests page has a hidden heading above the cards, and the observe study phase has a hidden `<h1>`.
+
+## v0.14: home counts and small fixes
+
+Found with a phone-width sweep of every page in five languages (see [QA](QA_REPORT.md)):
+
+- **Home counts.** The "Start here" section said "four signature tests" but showed three, because the fourth is the large lead feature above it. The subtitle no longer states a number. The next section was titled "All tests · 15 tests" but listed only the 11 tests not shown above. It is now "More tests" and counts the cards it shows.
+- **Catalog numbers.** The lead feature always showed 01, so the page had two 01s and no 05. It now shows the test's own catalog number, as the cards and intro page do.
+- **Language switch.** The skip link and the tab bar's accessible name stayed in the language of the first page load. They now follow the selected language.
+- **Tap targets.** Footer links and breadcrumbs were 21 px tall and the icon-only "more tests" arrow was 14 px wide. They now have a 33–44 px hit area without moving the layout.
+

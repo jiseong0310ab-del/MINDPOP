@@ -1085,3 +1085,7 @@ body[data-tone="dark"] #tabbar a, body[data-tone="dark"] #site-foot .foot-in { c
 body[data-tone="dark"] #tabbar a[aria-current], body[data-tone="dark"] .dex-pill b { color:#b39dff; }
 .chat-head small { color:#087a54; }
 .rcard-score, .event-tag { background:var(--cdeep); }
+/* Tap targets: small text links get a taller hit area without moving the layout. */
+.foot-links a { display:inline-block; padding-block:10px; margin-block:-10px; }
+.crumbs a { display:inline-block; padding-block:6px; margin-block:-6px; } /* stays clear of the title below */
+.section-link { min-width:44px; justify-content:flex-end; }

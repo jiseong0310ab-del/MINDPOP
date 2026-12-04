@@ -9,11 +9,11 @@ export default {
   },
   nav: { home: '首頁', tests: '測驗', collection: '自我圖鑑', language: '語言', main: '主選單', skip: '跳到主要內容', breadcrumb: '目前位置' },
   cat: {
-    brain: { name: 'BRAIN', tag: '用謎題和腦力遊戲看看你的思考方式。這不是智商測驗。' },
-    shadow: { name: 'SHADOW', tag: '那些不會發在 IG 上的真實反應。坦白、有點暗黑，但不刻薄。' },
-    love: { name: 'LOVE', tag: '從第一則訊息到「我們談談吧」，戀愛中的你。' },
-    ambition: { name: 'AMBITION', tag: '錢、成功、重新開始——真正驅動你的是什麼。' },
-    identity: { name: 'IDENTITY', tag: '別人眼中的你，和你腦海裡的你，之間的距離。' },
+    brain: { name: '頭腦', tag: '用謎題和腦力遊戲看看你的思考方式。這不是智商測驗。' },
+    shadow: { name: '暗面', tag: '那些不會發在 IG 上的真實反應。坦白、有點暗黑，但不刻薄。' },
+    love: { name: '戀愛', tag: '從第一則訊息到「我們談談吧」，戀愛中的你。' },
+    ambition: { name: '野心', tag: '錢、成功、重新開始——真正驅動你的是什麼。' },
+    identity: { name: '自我', tag: '別人眼中的你，和你腦海裡的你，之間的距離。' },
   },
   home: {
     heroTitle: '遇見那個\n*還沒見過的自己*',

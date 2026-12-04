@@ -29,7 +29,7 @@ The runtime has question-level resume, language-independent answer IDs, local re
 
 ## Branch reconciliation
 
-PRs #1–6 and #8 were merged at audit time. PR #7 branched from the same pre-polish revision as #8. Its CSS overlaps the merged design, while its two commits for rendering image dimensions and prioritizing the lead artwork were absent from main. The audit branch carries those two changes into v0.8 and keeps the merged CSS. PR #7 remains for its owner to review.
+PRs #1–6 and #8 were merged at audit time. PR #7 branched from the same pre-polish revision as #8. Its CSS overlaps the merged design, while its two commits for rendering image dimensions and prioritizing the lead artwork were absent from main. The audit branch carries those two changes into v0.8 and keeps the merged CSS. PR #7 was closed in v0.13 because main already contains its code changes.
 
 The audit also fixed an extra start event when opening a retake introduction and gave the reasoning diagrams and their answer choices localized accessible descriptions. The expanded browser suite discovers tests from the catalog. See [QA](QA_REPORT.md) and the [remaining release work](ROADMAP.md).
 
@@ -81,3 +81,19 @@ Fixes found while checking the new tests:
 CI: the browser job failed twice because installing WebKit's system packages from the Ubuntu mirror sometimes slowed to about 60 kB/s. It now runs in the official `mcr.microsoft.com/playwright:v1.56.1-noble` image, which already contains both browsers, and finishes in about 3 minutes. Installing Noto CJK for the OG previews is best effort with a 3-minute limit. Keep the image tag equal to the pinned `playwright` version.
 
 Artwork for the ten newer tests is still the vector fallback.
+
+## v0.13: cleanup, localized categories and accessibility
+
+Repository cleanup:
+
+- Merged PR #17, which fails the build when the same image is in both `art-bundle.json` and `static/art`.
+- Closed PR #7 (its code changes are already in main), PR #13 (incremental bundles, no longer needed after PR #15) and PR #14 (charm images already in the bundle). Each has a comment explaining why. Their commits remain on GitHub.
+- No pull requests are open. Branch deletion is not permitted from the Claude cloud environment, so the obsolete branches must be deleted on GitHub.
+
+Category names are now localized in ja (頭脳, 影, 恋愛, 野心, 素顔), zh-hans (头脑, 暗面, 恋爱, 野心, 自我) and zh-hant (頭腦, 暗面, 戀愛, 野心, 自我), matching the Korean change in PR #16. At 360 px the category filters now fit in two rows in every language. Japanese previously needed three.
+
+Accessibility fixes found with axe-core 4.10 (78 pages scanned, now 0 violations):
+
+- **Contrast.** The `deep` accent of ambition, identity and love was used for small text below 4.5:1. They are now `#07734f`, `#a65305` and `#c02f5d`. The score pill and sim event tag use the deep accent behind white text. The chat "online" label is darker.
+- **Dark pages.** The tab bar, footer and header count on dark pages kept the light theme's grey and purple (2.3–3.4:1). They now have dark-theme colours.
+- **Structure.** The home progress bar and the icon-only "all tests" link have accessible names. The category filters no longer claim `role="list"` without list items. The tests page has a hidden heading above the cards, and the observe study phase has a hidden `<h1>`.

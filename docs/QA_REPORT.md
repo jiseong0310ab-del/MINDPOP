@@ -35,6 +35,12 @@ Main `927cb48` and the release-audit branch were built locally. The content vali
 - Rendered the profile PNG with 10 (ja) and 15 (ko, en) completions and the level-3 collection profile at 360 px with all five categories.
 - GitHub Actions on PR #12 passed the full browser suite in both Chromium and WebKit for all 15 tests. WebKit was not run in this container, and real iPhone Safari was not tested.
 
+## v0.13 checks
+
+- axe-core 4.10 in Chromium, full rule set: 78 pages in five languages, including the intro, play and result pages of all 15 tests in Korean, the collection and privacy pages. Before the fixes: six kinds of violation. After: 0.
+- Category filters measured at 360 px in all five languages: two rows each.
+- Page weight at 390 px over the local server: the home and tests pages download about 1.5 MB, of which about 970 KB is 15 cover images. A test intro or play page downloads about 560 KB.
+
 ## Remaining verification
 
 Native iPhone Safari, Photos/Files integration, native share sheet, VoiceOver, switch control, screen-reader reading order and editorial/visual acceptance of every translated card remain open. Page width checks cannot detect text clipped inside a card. Conduct a native-language pass at increased font sizes. Ad-network failure behavior with live units and payment/consent eligibility require a separate operator review. Verify final canonicals and OG previews once an origin is chosen.

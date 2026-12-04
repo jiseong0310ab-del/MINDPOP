@@ -17,3 +17,15 @@ test('art bundle accepts local WebP for known catalog paths only',()=>{
   save({'brain/cover.webp':'AAAA'});assert.throws(()=>readArtBundle(root,catalog),/Invalid WebP/);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
+
+test('incremental artwork retains existing bundle and rejects duplicate paths',()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'mindpop-art-'));
+ try{
+  const save=(name,files)=>fs.writeFileSync(path.join(root,name),JSON.stringify({version:1,files}));
+  save('art-bundle.json',{'brain/cover.webp':b64});
+  save('art-bundle-brain.json',{'brain/master.webp':b64});
+  assert.equal(readArtBundle(root,catalog).size,2);
+  save('art-bundle-brain.json',{'brain/cover.webp':b64});
+  assert.throws(()=>readArtBundle(root,catalog),/Duplicate art bundle path/);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});

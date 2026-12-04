@@ -21,3 +21,17 @@ export function readArtBundle(root, tests) {
   }
   return output;
 }
+
+/** Bundle entries that also exist under static/art in any raster format. The build copies
+ * static files first and the bundle over them, so a static copy would be silently ignored. */
+export function duplicateArtSources(root, artFiles) {
+  const dupes=[];
+  for(const name of artFiles.keys()){
+    const base=name.replace(/\.webp$/,'');
+    for(const ext of ['webp','png','jpg','jpeg']){
+      const rel=path.join('static','art',base+'.'+ext);
+      if(fs.existsSync(path.join(root,rel)))dupes.push(rel.split(path.sep).join('/'));
+    }
+  }
+  return dupes;
+}

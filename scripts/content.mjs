@@ -2,13 +2,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { readArtBundle } from './art-bundle.mjs';
+import { readArtBundle, duplicateArtSources } from './art-bundle.mjs';
 
 export async function loadContent(root) {
   const imp = p => import(pathToFileURL(path.join(root, p)).href);
   const { TESTS: source } = await imp('content/tests/index.js');
   const TESTS = structuredClone(source);
   const ART_FILES = readArtBundle(root, TESTS);
+  const dupes = duplicateArtSources(root, ART_FILES);
+  if (dupes.length) throw Error('Artwork exists in both art-bundle.json and static/art. The bundle would silently win. Keep one source: ' + dupes.join(', '));
   // Automatic local art discovery. Vector definitions remain the fallback for locked
   // silhouettes and failed raster loads. Explicit overrides must exist on disk.
   const staticRoot = path.join(root, 'static');

@@ -78,8 +78,9 @@ export function intro(ctx, shared) {
   if (shared && shared.ok) {
     const R = rt(ctx, t.id, shared.resultId);
     sharedHTML = `<section class="shared-card" aria-labelledby="h-shared">
-  <div class="shared-art">${resultArt(t, shared.resultId)}</div>
-  <div class="shared-copy"><p class="eyebrow">${esc(ctx.t('intro.sharedEyebrow'))}</p><h2 id="h-shared">${esc(R.name)}</h2>${shared.score != null ? `<p class="score-pill">${esc(ctx.t('result.score', { n: shared.score, total: t.questions.length }))}</p>` : ''}<p class="shared-line">“${esc(R.line)}”</p><p class="fine">${esc(ctx.t('intro.sharedNote'))}</p></div>
+  <p class="eyebrow">${esc(ctx.t('intro.sharedEyebrow'))}</p>
+  <div class="shared-art">${resultArt(t, shared.resultId, { priority: true })}</div>
+  <div class="shared-copy"><h2 id="h-shared">${esc(R.name)}</h2>${shared.score != null ? `<p class="score-pill">${esc(ctx.t('result.score', { n: shared.score, total: t.questions.length }))}</p>` : ''}<p class="shared-line">“${esc(R.line)}”</p></div>
 </section>`;
   } else if (shared && shared.invalid) {
     sharedHTML = `<p class="notice" role="status">${icon('info')}${esc(ctx.t('intro.sharedInvalid'))}</p>`;
@@ -92,9 +93,14 @@ export function intro(ctx, shared) {
     const got = res && res.r === r.id || (res && (res.prev || []).some(p => p.r === r.id));
     return `<li class="poss ${got ? 'is-got' : ''}" title="${got ? esc(rt(ctx, t.id, r.id).name) : '?'}">${resultArt(t, r.id, { silhouette: !got, pedestal: false, crop: true })}${got ? `<span>${esc(rt(ctx, t.id, r.id).name)}</span>` : '<span>???</span>'}</li>`;
   }).join('');
-  return `<div class="page page-intro ${CATS[t.cat].dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
+  // On a phone the first screen holds the start button: the friend's result (from a shared
+  // link) or the cover, the title, and the button. The details follow below.
+  const fromFriend = shared && shared.ok;
+  return `<div class="page page-intro ${CATS[t.cat].dark ? 'is-dark' : ''} ${fromFriend ? 'is-shared' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
+<div class="intro-first">
+${sharedHTML}
 <section class="intro-hero">
-  <div class="intro-art" aria-hidden="true"><span class="intro-glow"></span><span class="cover-edition">${esc(t.cat.toUpperCase())} / ${String(ctx.tests.indexOf(t)+1).padStart(2,'0')}</span>${coverArt(t,{pedestal:false,priority:true})}</div>
+  ${fromFriend ? '' : `<div class="intro-art" aria-hidden="true"><span class="intro-glow"></span>${coverArt(t, { pedestal: false, priority: true })}</div>`}
   <div class="intro-copy">
     <nav class="crumbs" aria-label="${esc(ctx.t('nav.breadcrumb'))}"><a href="${href(ctx.lang, '/tests/')}" data-link>${esc(ctx.t('nav.tests'))}</a>${icon('chevron-right')}<a href="${href(ctx.lang, '/tests/?cat=' + t.cat)}" data-link>${esc(ctx.t('cat.' + t.cat + '.name'))}</a></nav>
     <h1>${esc(T.title)}</h1>
@@ -106,9 +112,10 @@ export function intro(ctx, shared) {
     </ul>
   </div>
 </section>
-${sharedHTML}
+<div class="intro-actions">${primary}${mine}</div>
+</div>
 <div class="intro-body">
-  <div class="intro-actions">${primary}${mine}</div>
+  ${fromFriend ? `<p class="fine shared-note">${icon('lock')}${esc(ctx.t('intro.sharedNote'))}</p>` : ''}
   <p class="intro-desc">${rich(T.intro)}</p>
   <section class="possible" aria-labelledby="h-poss"><h2 id="h-poss">${esc(ctx.t(t.kind === 'quiz' ? 'intro.possibleQuiz' : 'intro.possible', { n: t.results.length }))}</h2><ul class="poss-list">${silhouettes}</ul></section>
   ${adSlot('intro-banner', ctx.t('ads.label'))}

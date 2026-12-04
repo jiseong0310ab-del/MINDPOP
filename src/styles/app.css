@@ -1135,4 +1135,166 @@ body[data-tone="dark"] #tabbar a[aria-current], body[data-tone="dark"] .dex-pill
 .page-result .result-body > .result-share-panel { margin-bottom:1rem; }
 @media(min-width:640px){ .topic-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(min-width:1024px){ .topic-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media(max-width:899px){ .page-result .rcard-art { width:104px; margin:0 auto; } .page-result .rcard-edition { display:none; } .page-result .rcard-name { font-size:1.6rem; } }
+
+/* v0.16 — one task per screen on a phone. Characters share one size and baseline in every
+   frame: the build gives each raster image its visible area (content/art-fit.json) and
+   characterSVG turns it into these variables (artFit in character.js). */
+.char-img { transform: translate(calc(var(--ax, 0) * 100%), calc(var(--ay, 0) * 100%)) scale(var(--as, 1)); }
+/* The shift is a fraction of the image's own box, so that box stays square: every frame is at
+   least as wide as it is tall, and the width follows the height. */
+.lead-visual > .char-img, .tcard:not(.tcard-compact) .tcard-art > .char-img, .intro-art > .char-img,
+.rcard-art > .char-img, .slot-art > .char-img { width:auto; max-width:100%; }
+
+/* Home: the next test is the first screen's one action; the rest waits below. */
+.discovery-head { display:block; }
+.lead-copy .lead-label { font-size:12px; font-weight:700; letter-spacing:.02em; line-height:1.4; color:#d8c8ff; }
+.lead-copy .lead-hook { color:#e1d7ee; }
+.lead-feature .mini-bar { margin-top:14px; background:#ffffff26; }
+.lead-cta {
+  display:flex; width:100%; max-width:420px; justify-content:center; gap:8px; min-height:56px;
+  margin-top:16px; padding:0 20px; border-radius:16px; background:#fff; color:#21182f;
+  font-size:17px; font-weight:800; box-shadow:0 8px 20px #0d0a1940;
+}
+.lead-cta .i { width:20px; height:20px; }
+@media (max-width:599px) {
+  /* The title and the lead card fill the screen between the top bar and the tab bar; the
+     artwork takes whatever height the text leaves, so the button never hides under the tab
+     bar whatever the language or the phone. */
+  .home-first { display:flex; flex-direction:column; min-height:min(calc(100svh - var(--topbar-h) - var(--tabbar-h) - 40px), 700px); }
+  .home-first .lead-feature { flex:1 0 auto; display:flex; flex-direction:column; }
+  .home-first .lead-visual { flex:1 1 0; height:auto; min-height:128px; }
+  .discovery-head { margin:4px 0 14px; }
+  .lead-copy { padding:14px 18px 18px; }
+  .lead-copy h2 { margin:6px 0 4px; font-size:clamp(22px,6.2vw,30px); }
+  .lead-copy .lead-hook { font-size:15px; line-height:1.55; }
+}
+/* iPhone SE-sized Safari: the hook goes before the button would slip under the tab bar. */
+@media (max-width:599px) and (max-height:620px) {
+  .lead-copy .lead-hook { display:none; }
+}
+
+/* Test intro: the start button sits on the first screen. A friend arriving from a shared link
+   sees their friend's character first (in place of the cover), then the title and the button. */
+.intro-first > .intro-actions { margin-top:16px; }
+.page-intro.is-shared .intro-hero { grid-template-columns:1fr; }
+.shared-card {
+  display:flex; flex-direction:column; align-items:center; gap:4px; margin:0 0 12px;
+  padding:16px 18px 18px; text-align:center;
+}
+.shared-card > .eyebrow { margin:0; }
+.page-intro.is-dark .shared-card > .eyebrow { color:#cbbcff; }
+.shared-art { position:relative; width:100%; height:220px; }
+.shared-art > .char-img, .shared-art > svg {
+  position:absolute; inset:0; margin:auto; height:100%; width:auto; max-width:100%; object-fit:contain;
+}
+.shared-copy { max-width:34em; }
+.shared-copy h2 { font-size:24px; line-height:1.3; }
+.shared-note { display:flex; align-items:center; gap:6px; margin:0 0 14px; }
+.shared-note .i { width:14px; height:14px; flex:none; }
+@media (min-width:600px) {
+  .intro-first > .intro-actions { max-width:680px; margin:24px auto 0; }
+}
+@media (max-width:599px) {
+  .intro-first { display:flex; flex-direction:column; min-height:min(calc(100svh - var(--topbar-h) - var(--tabbar-h) - 40px), 720px); }
+  .intro-first > .intro-hero, .intro-first > .shared-card { flex:1 0 auto; display:flex; flex-direction:column; }
+  .intro-first .intro-art { flex:1 1 0; width:100%; min-height:120px; aspect-ratio:auto; }
+  .intro-first .shared-art { flex:1 1 0; height:auto; min-height:110px; }
+  .page-intro.is-shared .intro-hero { flex:0 0 auto; padding:16px 18px; }
+  .page-intro.is-shared .intro-hook { display:none; } /* the friend's result line is the hook */
+  /* The tab bar already leads back to the tests; the facts read as one line, not three pills. */
+  .intro-first .crumbs { display:none; }
+  .intro-first .intro-copy h1 { margin-top:0; }
+  .intro-first .intro-meta { gap:4px 14px; margin-top:12px; }
+  .intro-first .intro-meta li, .page-intro.is-dark .intro-first .intro-meta li { height:auto; padding:0; background:none; box-shadow:none; }
+  .intro-body { margin-top:28px; }
+}
+@media (max-width:599px) and (max-height:620px) {
+  .intro-hook, .page-intro.is-shared .intro-meta { display:none; }
+  /* iPhone SE-sized Safari: the friend's card turns into a row (character left, words right). */
+  .intro-first > .shared-card {
+    display:grid; grid-template-columns:112px minmax(0,1fr); grid-template-rows:auto 1fr; column-gap:14px; row-gap:2px;
+    align-items:start; flex:0 0 auto; text-align:left; padding:14px 16px;
+  }
+  .intro-first > .shared-card > .eyebrow { grid-column:2; grid-row:1; }
+  .intro-first .shared-art { grid-column:1; grid-row:1 / span 2; align-self:center; height:112px; min-height:0; }
+  .intro-first .shared-copy { grid-column:2; grid-row:2; }
+}
+
+/* Play: the scene, the question and all four answers on one phone screen. Answers and scene
+   text share one reading size (16px); the scene number goes (the progress bar counts). */
+/* During a test a phone shows no site header: the play bar keeps exit, progress and language. */
+.play-bar .lang-pill { flex:none; }
+@media (max-width:599px) {
+  body[data-route="play"] #topbar { display:none; }
+  body[data-route="play"] .play-bar { top:env(safe-area-inset-top); }
+  .play-bar { gap:10px; padding:8px 0; }
+  .scene-no { display:none; }
+  .scene-card { padding:14px 16px 16px; }
+  .scene-ctx { margin-top:0; font-size:16px; line-height:1.6; }
+  .q-prompt { margin-top:12px; }
+  .choices { gap:8px; margin-top:14px; }
+  .choice, .choices-list .choice { min-height:54px; padding:11px 14px; gap:10px; font-size:16px; line-height:1.45; }
+  /* The A–D badges are decoration on a phone: the text gets their width (fewer lines), and a
+     picked answer still shows by its outline and tint. */
+  .choices-list .ckey { display:none; }
+  body[data-route="play"] main { padding-top:4px; }
+  .play-foot { margin-top:14px; }
+}
+
+/* Result: the character, its one line and "send to a friend" share a phone's first screen.
+   Saving the image and copying the link follow. The card drops its print-style extras
+   (orbits, edition line); on a phone the site header already carries the logo. */
+.share-main { margin-top:12px; }
+.share-row { grid-template-columns:1fr 1fr; }
+.share-row .btn { flex-direction:row; gap:6px; min-height:48px; padding:6px 10px; font-size:14px; }
+.reveal-front .reveal-first { margin-top:10px; font-size:13px; font-weight:600; line-height:1.5; color:var(--ink-2); text-wrap:balance; }
+@media (max-width:599px) {
+  .result-first { display:flex; flex-direction:column; min-height:min(calc(100svh - var(--topbar-h) - var(--tabbar-h) - 40px), 760px); }
+  .result-first > .rcard { flex:1 0 auto; display:flex; flex-direction:column; }
+  .result-first .rcard-top { display:none; }
+  .result-first .rcard-test { margin-top:0; }
+  .result-first .rcard-art { flex:1 1 0; width:100%; min-height:120px; aspect-ratio:auto; margin:6px auto 4px; }
+}
+
+/* Type: two roles, one family per language (the phone's own: Apple SD Gothic Neo for Korean,
+   Hiragino for Japanese, PingFang for Chinese, SF for English). Titles are heavy (800, or the
+   heaviest the face has) with tight, per-language leading; reading text (scenes, answers,
+   results) stays regular at 16px with open leading. Languages match weight and leading, not
+   letter shapes. Wide tracking is only for Latin capitals. */
+:root { --title-lh:1.3; --title-ls:-.03em; --text-lh:1.6; }
+:lang(en) { --title-lh:1.2; --title-ls:-.025em; --text-lh:1.55; }
+:lang(ja), :lang(zh-Hans), :lang(zh-Hant) { --title-lh:1.35; --title-ls:0; --text-lh:1.7; }
+h1, .discovery-head h1, .intro-copy h1, .lead-copy h2, .q-prompt, .rcard-name, .reveal-front h2, .shared-copy h2 {
+  font-weight:800; line-height:var(--title-lh); letter-spacing:var(--title-ls);
+}
+.scene-ctx, .intro-desc, .rsec p, .rcard-line { line-height:var(--text-lh); }
+:is(.eyebrow, .q-kicker, .event-tag, .chapter, .profile-level, .poster-category, .lead-label, .mock-src, .ad-label):is(:lang(ko), :lang(ja), :lang(zh-Hans), :lang(zh-Hant)) {
+  letter-spacing:.02em;
+}
+
+/* Chat questions on a phone: a slimmer contact bar and log so the replies stay on screen. */
+@media (max-width:599px) {
+  .chat-head { gap:8px; padding:7px 12px; }
+  .chat-ava { width:28px; height:28px; }
+  .chat-ava .i { width:16px; height:16px; }
+  .chat-head > span { display:flex; align-items:baseline; gap:6px; }
+  .chat-head b { display:inline; }
+  .chat-log, .mode-chat .chat-log { gap:6px; min-height:0; padding:10px 12px 12px; }
+  .bubble { padding:8px 12px; }
+  .bubble.is-past { display:none; } /* the answer just picked, repeated */
+}
+
+/* Story chapters on a phone: the same serif and size, with less paper around it. */
+@media (max-width:599px) {
+  .paper { padding:16px 18px 18px; }
+  .story-text { margin-top:8px; line-height:1.72; }
+}
+
+/* Memory questions on a phone: the "now" board and picture answers share one screen. */
+@media (max-width:599px) {
+  .mem-board.is-after { max-width:280px; margin-inline:auto; gap:6px; padding:10px; }
+  .choices-visual .choice { flex-direction:row; justify-content:flex-start; min-height:56px; padding:10px 12px; gap:10px; text-align:left; }
+  .choices-visual .cicon { width:36px; height:36px; border-radius:11px; flex:none; }
+  .choices-visual .cicon .i { width:22px; height:22px; }
+  .choices-visual .cswatch { width:30px; height:30px; flex:none; }
+}

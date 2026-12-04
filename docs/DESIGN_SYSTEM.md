@@ -2,12 +2,53 @@
 Design intent: clean editorial mobile shell, dimensional collectible content, original art rather than generic decorative icons. The v0.8 layouts use 29 local 512×512 WebPs (5 covers and 24 result characters). The vector renderer supplies locked silhouettes and fallback art.
 
 - Warm near-white neutral surfaces; dark aubergine ink; purple brand accent; independent category hues.
-- Mobile discovery opens with a full-width shadow test poster. Secondary cards follow beneath it. Large screens use the responsive grid.
-- Result: framed collectible card with a stable edition index, headline and quote; export adapts art height to text budget.
+- Mobile home opens with the next test to take (the shadow test on a first visit) and one start button. Signature tests and the other tests follow in separate grids. Large screens use the responsive grid.
+- Result: one card with the character, its name and one line, then "send to a friend". The exported PNG adapts the art height to the text.
 - Art direction: 3D soft vinyl figure, soft studio key light, distinct poses, recognizable props, restrained gloss, transparent background. Do not use third-party IP. Use actual original artwork rather than treating the vector renderer as final art.
 - Asset placement: static/art/<test-id>/cover.webp and static/art/<test-id>/<result-id>.webp (recommended 768–1024px transparent WebP or PNG; keep optimized). Set cover.image or result.art.image to /art/...; keep vector spec for silhouettes and export fallback. Build copies static assets. The same art path is passed to canvas exports.
 - Do not add real advertisements or analytics before approval.
 - QA: screenshot checks at 375/390/430px and desktop, all five locales, feed/story exports on actual iPhone Safari. Node-based render checks are not visual QA.
+
+## v0.16: one task per screen (phone)
+
+Each phone screen opens on one job, and its main button sits above the tab bar without scrolling. The checks use Safari's visible area with its toolbars: 375×553 (iPhone SE), 390×664 (iPhone 12–16) and 430×740 (Plus and Pro Max).
+
+| Screen | The first screen holds |
+| --- | --- |
+| Home | The title, then the next test (art, questions and minutes, title, hook) and **Start now**, which opens the first question. |
+| Test intro | The cover, title, one line of facts and the start button. |
+| Shared link | The friend's character, name and line, then the test title and **Find out yours**. The cover is not repeated. |
+| Question | The scene, the question and all four answers. |
+| Result | The character, its name and line, and **Send to a friend**. Save image and copy link follow below. |
+
+**How it is built.** The first-screen block is a flex column sized to the small viewport (`100svh` minus the top bar and the tab bar). The artwork is the flexible part, with a minimum of 110–128px, so longer text in another language makes the picture smaller and never pushes the button down. During a test, a phone shows no site header: the play bar keeps exit, progress and the language switch.
+
+**When space runs out, remove before shrinking.** In this order:
+
+1. Decoration: orbit lines, catalog numbers, edition lines, stamps, the scene number (the progress bar already counts), and the A–D answer badges on phones.
+2. Repeated copy: the home subtitle, whose facts now sit on the lead card, and breadcrumbs on phones, since the tab bar leads back to the tests.
+3. Secondary copy at SE height (620px or less): the test hook on home and on the intro. On the shared page, the friend's card turns into a row.
+
+Reading text stays at 16px and titles keep their size.
+
+**Reward after the action.** First-time visitors don't get a collection explainer. The header counter and the collection strip on home appear after the first result. The first reveal says "Your first character!" and adds one line on how the collection grows.
+
+**Art: group the styles, share the frame.** There are two art families. The five signature tests (brain, gullible, love, shadow, startup) use glossy character covers. The other ten use resin-figure dioramas, mostly objects. Home shows each family in its own grid, so they never share a row. Where both families do meet (catalog, collection, recommendations, share cards), the frame matches:
+
+- the same card, with the background color taken from the category, not the art family;
+- the same character size and baseline. `scripts/art-fit.mjs` measures each image's visible area into `content/art-fit.json`, and every view, and the PNG cards, scale it to fit 92% × 90% of the frame with its bottom at 95%.
+
+Re-run the script after adding or replacing art. `tests/art-fit.test.js` fails until you do.
+
+**Type: two roles, one family per language.** The family is the phone's own face: Apple SD Gothic Neo (Korean), Hiragino (Japanese), PingFang (Chinese), SF (English). There is no web font, so nothing loads and there are no third-party requests.
+
+| Role | Weight | Line height | Tracking |
+| --- | --- | --- | --- |
+| Titles: home, intro, question, result name, reveal | 800, or the heaviest the face has (PingFang stops at Semibold) | ko 1.3 · en 1.2 · ja/zh 1.35 | ko −0.03em, en −0.025em, ja/zh 0 |
+| Reading: scene, answers, descriptions, result lines | Regular or medium, 16px | ko 1.6 · en 1.55 · ja/zh 1.7 | 0 |
+
+Small labels use wide tracking only in Latin. The tokens are `--title-lh`, `--title-ls` and `--text-lh` in `src/styles/app.css`. Story mode keeps its serif.
+
 
 ## v0.4 asset handoff
 Drop an original WebP or PNG at the documented path. The build now discovers it automatically, without editing test definitions; explicit references must point to a real local file. The same asset feeds the catalog, result cards, collection and share export. Keep existing vector fallback. Asset production and visual acceptance remain separate tasks.

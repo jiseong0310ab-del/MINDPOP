@@ -4,6 +4,7 @@ export default {
   "kind": "quiz",
   "play": "detect",
   "minutes": 4,
+  "featured": 5,
   "related": [
     "brain",
     "genius",

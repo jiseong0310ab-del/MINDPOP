@@ -62,12 +62,30 @@ Main `927cb48` and the release-audit branch were built locally. The content vali
 - WebKit runs in GitHub Actions. The local host lacks WebKit's system libraries.
 - The live site was checked before the fix: no `og:image` in the HTML, and `/og/ko/shadow.png` returned 404.
 
+## v0.16 checks (one task per screen)
+
+Chromium, with Safari's visible area at 375×553 (iPhone SE) and 390×664 (iPhone 12–16), toolbars shown. Fit is the button's bottom edge against the tab bar's top edge, or for questions, the last answer against the bottom of the screen.
+
+| Screen | 375×553 | 390×664 |
+| --- | --- | --- |
+| Home: lead card and **Start now** | fits, 5 languages | fits, 5 languages |
+| Test intro: start button | fits, 5 languages | fits, 5 languages |
+| Shared link: friend's result and **Find out yours** | fits, 5 languages | fits, 5 languages |
+| Shadow test: scene, question and four answers | all 12 questions, 5 languages | all 12 questions, 5 languages |
+| Result: character, line and **Send to a friend** | fits | fits |
+| All 15 tests: last answer without scrolling | Korean fits in 7 tests (genius, shadow, moral, fear, charm, motive, impression), English in 5. The rest need a 20–120px scroll on some questions: simulation (startup, restart), chat (love, loop), story (novel), memory (observe q5, q6, q11), brain q4 and q11, gullible. | Korean, English, Japanese and Simplified Chinese fit every question except English loop q3 (3px over) and Japanese novel q1 and q10 (4px over). |
+
+- The browser suite now checks home, intro, shared link, the first question and the result at both sizes, in all five languages.
+- `tests/art-fit.test.js` checks that every image has a measured box matching its bytes, and that the fit keeps characters inside the frame with their bottoms on one line.
+- Unit tests cover the home order (next test first, collection only after a result, one grid per art style), the intro and shared-link order, the result order (card, then send, then save), and the first-character reveal.
+
 ## iPhone check (about 2 minutes)
 
 These were not tested on a real iPhone. Run them in Safari on the branch preview or production:
 
-1. Open a test, play to the result, then tap **Save image**. Check that the photo is offered to Photos (or Files) and that both card sizes look right.
-2. Tap **Share** on the result. Check that the share sheet opens and that the copied link includes `?r=`.
+0. On a first visit, check that home shows one test with **바로 시작** (Start now) above the tab bar. Tap it and check that the first question opens with all four answers in view.
+1. Play to the result, then tap **이미지 저장** (Save image). Check that the photo is offered to Photos (or Files) and that both card sizes look right.
+2. Tap **친구에게 보내기** (Send to a friend) on the result. Check that the share sheet opens and that the link includes `?r=`.
 3. Paste that link into KakaoTalk and into LINE. Check that the preview shows the test's picture and title. A cached preview from before this release may need a minute or a different test.
 4. Open the pasted link from the chat. Check that the shared result is shown and that **Start** begins the same test.
 5. Close Safari mid-test, reopen the test page and check that it resumes at the same question.

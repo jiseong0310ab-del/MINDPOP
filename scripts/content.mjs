@@ -26,9 +26,15 @@ export async function loadContent(root) {
       if (ART_FILES.has(rel.slice(5)) || fs.existsSync(path.join(staticRoot, rel))) { art.image = rel; return; }
     }
   }
+  // Where each raster character sits inside its frame (scripts/art-fit.mjs), so every view can
+  // show characters at one size and on one baseline. Unknown or changed files keep their box
+  // out; tests/art-fit.test.js reports them.
+  const fitFile = path.join(root, 'content/art-fit.json');
+  const FIT = fs.existsSync(fitFile) ? JSON.parse(fs.readFileSync(fitFile, 'utf8')).files : {};
+  const fit = art => { const f = art?.image && FIT[art.image.slice(5)]; if (f) art.box = f.box; };
   for (const t of TESTS) {
-    attach(t.cover, t.id, 'cover');
-    for (const r of t.results) attach(r.art, t.id, r.id);
+    attach(t.cover, t.id, 'cover'); fit(t.cover);
+    for (const r of t.results) { attach(r.art, t.id, r.id); fit(r.art); }
   }
   const { LANGS } = await imp('src/app/config.js');
   const LOCALES = {};
@@ -58,6 +64,6 @@ export async function loadContent(root) {
   }
   const love = TESTS.find(t => t.id === "love");
   addRelationshipEdition(love, LOCALES);
-  for (const result of love.relationship.results) attach(result.art, love.id, result.id);
+  for (const result of love.relationship.results) { attach(result.art, love.id, result.id); fit(result.art); }
   return { TESTS, LOCALES, ART_FILES };
 }

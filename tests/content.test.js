@@ -17,7 +17,9 @@ test('catalog has 15 tests in five categories', () => {
   assert.equal(TESTS.length, 15, `expected 15 tests, found ${TESTS.length}: ${TESTS.map(t => t.id).join(', ')}`);
   const cats = new Set(TESTS.map(t => t.cat));
   assert.deepEqual([...cats].sort(), ['ambition', 'brain', 'identity', 'love', 'shadow']);
-  assert.equal(TESTS.filter(t => t.featured).length, 4);
+  // Home shows the signature tests (character covers) and the rest (object covers) in
+  // separate sections, so each art style keeps to its own grid.
+  assert.deepEqual(TESTS.filter(t => t.featured).map(t => t.id).sort(), ['brain', 'gullible', 'love', 'shadow', 'startup']);
 });
 
 test('validator passes with no errors', () => {

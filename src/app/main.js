@@ -382,7 +382,7 @@ async function onSaveImage(format) {
     const { drawResultCard, canvasToBlob } = await import('./card.js');
     const def = outcomes(t).find(r => r.id === entry.r);
     const cv = await drawResultCard({
-      lang: ctx.lang, cat: t.cat, format, svg: characterSVG(def.art, { uid: 'png', forceVector: true }), imagePath: def.art.image,
+      lang: ctx.lang, cat: t.cat, format, svg: characterSVG(def.art, { uid: 'png', forceVector: true }), imagePath: def.art.image, box: def.art.box,
       testTitle: tt(ctx, t.id).title, catName: ctx.t('cat.' + t.cat + '.name'), name: R.name, line: R.line,
       score: t.kind === 'quiz' ? ctx.t('result.score', { n: entry.s, total: t.questions.length }) : '',
       tagline: ctx.t('brand.tagline'), host: host(), cta: ctx.t('result.cardCta'),
@@ -401,7 +401,7 @@ async function onSaveProfile() {
     const { drawProfileCard, canvasToBlob } = await import('./card.js');
     const svgs = p.done.map(d => characterSVG(outcomes(d.test).find(r => r.id === d.resultId).art, { uid: 'pp' + d.test.id, forceVector: true }));
     const title = p.level === 1 ? ctx.t('profile.coreIs', { noun: ctx.t('traits.' + p.top + '.noun') }) : profileTitle(ctx, p);
-    const cv = await drawProfileCard({ lang: ctx.lang, title, level: ctx.t('profile.level' + p.level), sub: ctx.t('traits.' + p.top + '.desc'), kws: [p.top, p.second, p.third].map(k => ctx.t('traits.' + k + '.adj')), svgs, imagePaths: p.done.map(d => outcomes(d.test).find(r => r.id === d.resultId).art.image), host: host(), tagline: ctx.t('brand.tagline'), n: p.n, total: p.total });
+    const cv = await drawProfileCard({ lang: ctx.lang, title, level: ctx.t('profile.level' + p.level), sub: ctx.t('traits.' + p.top + '.desc'), kws: [p.top, p.second, p.third].map(k => ctx.t('traits.' + k + '.adj')), svgs, imagePaths: p.done.map(d => outcomes(d.test).find(r => r.id === d.resultId).art.image), boxes: p.done.map(d => outcomes(d.test).find(r => r.id === d.resultId).art.box), host: host(), tagline: ctx.t('brand.tagline'), n: p.n, total: p.total });
     openImageModal(await canvasToBlob(cv), 'mindpop-profile.png');
   } catch (e) { console.warn(e); status(ctx.t('result.imageFail')); }
 }

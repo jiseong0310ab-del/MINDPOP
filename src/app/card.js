@@ -2,6 +2,7 @@
 // Layout mirrors the on-screen .rcard. Text is measured and wrapped per language so it
 // never overflows; long text shrinks, then truncates with an ellipsis as a last resort.
 import { CATS } from './config.js';
+import { artFit } from './character.js';
 
 const FONTS = {
   ko: '"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif',
@@ -73,16 +74,20 @@ async function loadArt(svg, imagePath, w, h) {
       if (url.origin !== location.origin) throw new Error('Only local artwork is allowed');
       return await new Promise((resolve, reject) => {
         const img = new Image();
-        img.onload = () => resolve(img); img.onerror = reject; img.src = url.href;
+        img.onload = () => { img.raster = true; resolve(img); }; img.onerror = reject; img.src = url.href;
       });
     } catch { /* Keep the original vector as a fallback. */ }
   }
   return loadSVG(svg, w, h);
 }
-function containArt(ctx, img, x, y, w, h) {
+/** Draws art centred in the box. Raster characters get the same size and baseline as on
+ * screen (artFit); the vector fallback is drawn as is. */
+function containArt(ctx, img, x, y, w, h, box) {
   const ratio = Math.min(w / img.naturalWidth, h / img.naturalHeight);
-  const iw = img.naturalWidth * ratio, ih = img.naturalHeight * ratio;
-  ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+  let iw = img.naturalWidth * ratio, ih = img.naturalHeight * ratio, ix = x + (w - iw) / 2, iy = y + (h - ih) / 2;
+  const f = img.raster ? artFit(box) : null;
+  if (f) { const cx = ix + iw / 2 + f.x * iw, cy = iy + ih / 2 + f.y * ih; iw *= f.s; ih *= f.s; ix = cx - iw / 2; iy = cy - ih / 2; }
+  ctx.drawImage(img, ix, iy, iw, ih);
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -155,7 +160,7 @@ export async function drawResultCard(d) {
   }
   try {
     const img = await loadArt(d.svg, d.imagePath, artW * 2, artH * 2);
-    containArt(ctx, img, (W - artW) / 2, cy, artW, artH);
+    containArt(ctx, img, (W - artW) / 2, cy, artW, artH, d.box);
   } catch { /* card remains usable without art */ }
   y = cy + artH + 26;
   if (d.score) {
@@ -216,7 +221,7 @@ export async function drawProfileCard(d) {
   const gy = ky + 60, room = H - 190 - gy;
   const cell = Math.min(170, room / (1.05 * (rows - 1) + 1.1)), gx = (W - cols * cell) / 2;
   const imgs = await Promise.all(shown.map((s,i) => loadArt(s, d.imagePaths?.[i], 340, 374).catch(() => null)));
-  imgs.forEach((img, i) => { if (img) containArt(ctx, img, gx + (i % cols) * cell, gy + Math.floor(i / cols) * (cell * 1.05), cell, cell * 1.1); });
+  imgs.forEach((img, i) => { if (img) containArt(ctx, img, gx + (i % cols) * cell, gy + Math.floor(i / cols) * (cell * 1.05), cell, cell * 1.1, d.boxes?.[i]); });
   ctx.fillStyle = '#4a4560'; ctx.font = `700 30px ${fam}`; ctx.textAlign = 'center';
   ctx.fillText(`${d.n} / ${d.total}`, W / 2, H - 150);
   ctx.font = `600 28px ${fam}`; ctx.textAlign = 'left'; ctx.fillText(d.tagline, pad, H - 80);

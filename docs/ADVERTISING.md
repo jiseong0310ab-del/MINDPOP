@@ -11,6 +11,6 @@ The preview runs with ads off, provider set to none and external analytics disab
 
 ## Measurement
 
-The in-memory event layer in `src/app/analytics.js` supports test start/completion, result view, share click, shared-link open/start, recommended next-test start and collection view. Its allowlist covers catalog ID, locale, method and source. Keep raw answers, outcome names, personal identifiers and shared query strings out of external events.
+Funnel events, the privacy allowlist, QA exclusion and the optional same-origin collector are described in [analytics](ANALYTICS.md). Collection is off: nothing is sent until the operator approves it, adds the storage binding, sets `MINDPOP_ANALYTICS_ENDPOINT` and updates the privacy page.
 
-Before interpreting conversion rates, define the denominator for each surface. Starts per impression need impression counts, and average completions and revenue per session require a session definition and revenue data. The preview has no external dashboard, persistent audience counts or actual revenue data. A share click measures intent.
+Before interpreting conversion rates, define the denominator for each surface. Starts per impression need impression counts, and revenue per session needs revenue data. A share click measures intent; a friend arriving is a separate `shared_link_open` event.

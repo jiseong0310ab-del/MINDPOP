@@ -49,9 +49,32 @@ Main `927cb48` and the release-audit branch were built locally. The content vali
 - Kept as designed: card hooks are cut to two lines with an ellipsis (taking only the first sentence was tested and read worse), and the English tagline "Meet your other self." appears in every language.
 - Every number stated in test copy (questions, scenes, minutes) matches the test data.
 
+## v0.15 checks
+
+- `npm run validate`: 15 tests, 178 questions, 5 locales, 0 errors and 0 warnings.
+- `npm test`: 48 Node tests passed, 0 failed. They include the rewritten questions keeping their answers and mappings, the analytics allowlist and the collector. The build then ran `check-dist`: 98 pages carry a share preview, with 80 distinct 1200×630 JPEGs.
+- Chromium browser suite (`QA_BROWSERS=chromium node qa/e2e.mjs`): passed in 39 seconds. It covers mobile layouts in five languages, all 15 tests to the result, resume after reload, a language switch mid-test, both PNG card ratios (1080×1350 and 1080×1920), shared links and the collection. New in this version:
+  - the first HTML of a shared link carries its test's preview, and the image returns 200;
+  - a friend in a fresh browser sees the shared result and starts the same test;
+  - the funnel events arrive in order, and no request leaves the site;
+  - the sharer reopening their own link counts as returning;
+  - a build with an endpoint sends only allowlisted fields, and a `?qa=1` browser sends nothing.
+- WebKit runs in GitHub Actions. The local host lacks WebKit's system libraries.
+- The live site was checked before the fix: no `og:image` in the HTML, and `/og/ko/shadow.png` returned 404.
+
+## iPhone check (about 2 minutes)
+
+These were not tested on a real iPhone. Run them in Safari on the branch preview or production:
+
+1. Open a test, play to the result, then tap **Save image**. Check that the photo is offered to Photos (or Files) and that both card sizes look right.
+2. Tap **Share** on the result. Check that the share sheet opens and that the copied link includes `?r=`.
+3. Paste that link into KakaoTalk and into LINE. Check that the preview shows the test's picture and title. A cached preview from before this release may need a minute or a different test.
+4. Open the pasted link from the chat. Check that the shared result is shown and that **Start** begins the same test.
+5. Close Safari mid-test, reopen the test page and check that it resumes at the same question.
+
 ## Remaining verification
 
-Native iPhone Safari, Photos/Files integration, native share sheet, VoiceOver, switch control, screen-reader reading order and editorial/visual acceptance of every translated card remain open. Conduct a native-language pass at increased font sizes. Ad-network failure behavior with live units and payment/consent eligibility require a separate operator review. Verify final canonicals and OG previews once an origin is chosen.
+Native iPhone Safari, Photos/Files integration, native share sheet, VoiceOver, switch control, screen-reader reading order and editorial/visual acceptance of every translated card remain open. Conduct a native-language pass at increased font sizes. Ad-network failure behavior with live units and payment/consent eligibility require a separate operator review. Inspect share previews in KakaoTalk, LINE and X on a real phone.
 
 ## Reproduce
 
@@ -60,10 +83,10 @@ npm run validate
 npm test
 npm install --no-save --package-lock=false playwright@1.56.1
 npx playwright install --with-deps chromium webkit
-npm run og
 npm run build
+npm run check:dist
 npm run test:e2e
 node scripts/serve.mjs 3000
 ```
 
-Install Noto CJK fonts when generating OG images. Browser captures are written to `qa/screenshots/`. Generated social images live in `static/og/` and are copied into `dist/`. The production host value in `src/app/config.js` is provisional.
+Browser captures are written to `qa/screenshots/`. Share preview images are committed in `static/og/` and copied into `dist/`. After changing a test's title, hook or cover, run `npm run og -- --stale` with Noto CJK fonts installed and commit the new images; the build warns about stale images and fails on missing ones.

@@ -108,3 +108,26 @@ Found with a phone-width sweep of every page in five languages (see [QA](QA_REPO
 - **Card row alignment.** From 600 px up, the third "Start here" card used a different artwork ratio, so its picture was about 5% shorter than its neighbours. The browser suite now checks that cards in a row have the same artwork height.
 - **Tap targets.** Footer links and breadcrumbs were 21 px tall and the icon-only "more tests" arrow was 14 px wide. They now have a 33–44 px hit area without moving the layout.
 
+## v0.15: questions, share previews and analytics
+
+**Questions.** Four questions were rewritten so they read as scenes rather than textbook items, in all five languages. Ids, choices, correct answers, type mappings and results are unchanged, so saved progress, results and shared links keep working. A unit test locks those values.
+
+- brain q1: the number sequence is now an elevator that stops by a rule (answer still 42).
+- brain q7: drawing two capsules from a machine with 3 limited and 2 regular keyrings, with a friend claiming "over half" (answer still 3/10).
+- brain q10: a relay running order with the same clues and the same unique answer.
+- genius q12: used to name the result types in its wording. It is now a corrupted presentation file an hour before the talk.
+- Puzzle questions can show a short scene above the question and in the answer review.
+- A read-through of all Korean questions also clarified the taxi puzzle (brain q11) and the motive q7 prompt.
+
+None of the copy claims to measure IQ.
+
+**Share previews.** Production pages had no `og:image`, so shared links showed no picture. Every page now has `og:image`, its size and alt text, and `twitter:image` in the first HTML, so crawlers that do not run JavaScript see it.
+
+- Each test intro has its own image per language, and each language home has a home image.
+- The 80 JPEGs (1200×630, 55–85 KB each, 5.5 MB in total) are committed in `static/og/` with a fingerprint manifest, because the Cloudflare build has no browser to render them.
+- `npm run og -- --stale` regenerates only images whose title, hook, art or template changed.
+- `scripts/check-dist.mjs` fails the build check if any page lacks a preview, points to a missing or wrongly sized image, or loads an external script.
+- Previews are per test, not per result.
+
+**Analytics.** The funnel is visit → test start → completion, with shared-link arrivals by new visitors and their test starts counted separately from share clicks. It is off. See [analytics](ANALYTICS.md) for the fields, the QA exclusion and the operator switches.
+

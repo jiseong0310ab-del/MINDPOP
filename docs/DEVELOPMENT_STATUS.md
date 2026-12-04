@@ -23,7 +23,7 @@ Audited main at `927cb48`, the merge of PR #8. The earlier four-test prototype a
 
 Each of the five locale directories contains UI copy and all fifteen tests, including questions, results and introductory SEO text. The validator passes for each locale. Native editorial review, particularly the distinction between the two Chinese markets, remains open.
 
-The build decodes 29 bundled 512×512 WebPs. The original five tests have a raster cover and result characters. The other ten tests (genius, observe, moral, fear, charm, loop, motive, restart, impression and novel) use the vector fallback until artwork is supplied. The 59 missing files are listed in the [design system](DESIGN_SYSTEM.md#artwork-still-needed). SVGs provide silhouettes and vector export fallbacks. The files alone do not establish commercial rights or authorship.
+The bundle contains 88 transparent WebPs covering all 15 test covers and all 73 outcomes. The 59 expansion illustrations and three revised characters are AI-generated artwork. Vector definitions continue to support silhouettes and export fallbacks.
 
 The runtime has question-level resume, language-independent answer IDs, local result history, related-test recommendations, a category collection and two share-card aspect ratios. Profiles unlock at 5, 10 and 15 different completions. All three levels are now reachable, and the browser suite exports the 15-completion profile.
 

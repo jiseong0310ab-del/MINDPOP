@@ -250,12 +250,29 @@ function handPos(sx, sy, ang, len) {
 
 let seq = 0;
 /**
+ * Normalizes a raster character inside its square frame from its visible area
+ * (box = [left, top, right, bottom] in 512px units, see scripts/art-fit.mjs): the visible
+ * part fits within 92% of the width and 90% of the height, centred, with its bottom (feet,
+ * base or pedestal) 95% of the way down. Returns the scale and the shift as a fraction of
+ * the frame, or null without a box.
+ */
+export function artFit(box) {
+  if (!Array.isArray(box) || box.length !== 4) return null;
+  const [x0, y0, x1, y1] = box.map(Number), N = 512;
+  if (!(x1 > x0 && y1 > y0)) return null;
+  const s = Math.min(1.25, 0.92 * N / (x1 - x0), 0.90 * N / (y1 - y0));
+  return { s, x: -s * ((x0 + x1) / 2 - N / 2) / N, y: (0.95 * N - N / 2 - s * (y1 - N / 2)) / N };
+}
+
+/**
  * Render a character as an SVG string.
  * spec: { body, color, accent, ears, eyes, mouth, brows, blush, arms, prop, head, face, neck, back, pattern, belly, tilt }
  */
 export function characterSVG(spec = {}, opt = {}) {
   if (typeof spec.image === 'string' && /^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.(?:webp|png|jpe?g)$/i.test(spec.image) && !opt.forceVector && !opt.silhouette) {
-    return `<img class="char-img" src="${spec.image}" alt="${opt.title ? String(opt.title).replace(/"/g, '&quot;') : ''}" width="512" height="512" loading="${opt.priority ? 'eager' : 'lazy'}" ${opt.priority ? 'fetchpriority="high"' : ''} decoding="async">`;
+    const f = artFit(spec.box);
+    const style = f ? ` style="--as:${f.s.toFixed(3)};--ax:${f.x.toFixed(4)};--ay:${f.y.toFixed(4)}"` : '';
+    return `<img class="char-img" src="${spec.image}" alt="${opt.title ? String(opt.title).replace(/"/g, '&quot;') : ''}" width="512" height="512" loading="${opt.priority ? 'eager' : 'lazy'}" ${opt.priority ? 'fetchpriority="high"' : ''} decoding="async"${style}>`;
   }
   const u = 'm' + (opt.uid || (++seq).toString(36));
   const b = BODIES[spec.body] || BODIES.bean;

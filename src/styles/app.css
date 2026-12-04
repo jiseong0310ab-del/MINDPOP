@@ -1093,3 +1093,12 @@ body[data-tone="dark"] #tabbar a[aria-current], body[data-tone="dark"] .dex-pill
 .puzzle-ctx { margin-top: 12px; font-size: 16px; line-height: 1.65; color: var(--ink-2); }
 .puzzle-ctx em { font-style: normal; font-weight: 750; color: var(--ink); }
 .puzzle-ctx + .q-prompt { margin-top: 10px; }
+
+/* v0.16 — one task per screen on a phone. Characters share one size and baseline in every
+   frame: the build gives each raster image its visible area (content/art-fit.json) and
+   characterSVG turns it into these variables (artFit in character.js). */
+.char-img { transform: translate(calc(var(--ax, 0) * 100%), calc(var(--ay, 0) * 100%)) scale(var(--as, 1)); }
+/* The shift is a fraction of the image's own box, so that box stays square: every frame is at
+   least as wide as it is tall, and the width follows the height. */
+.lead-visual > .char-img, .tcard:not(.tcard-compact) .tcard-art > .char-img, .intro-art > .char-img,
+.rcard-art > .char-img, .slot-art > .char-img { width:auto; max-width:100%; }

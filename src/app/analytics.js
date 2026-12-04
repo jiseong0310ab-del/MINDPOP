@@ -1,30 +1,39 @@
-// Privacy-first event layer. No network requests are made unless an operator enables a
-// provider in analytics.config below AND wires an adapter. Answers, result types of
-// sensitive categories, names or emails are never part of an event.
-export const ANALYTICS = {
-  enabled: false,          // keep false until the operator approves a provider
-  provider: 'none',        // e.g. 'cloudflare-web-analytics' (page views only) or a self-hosted endpoint
-  endpoint: '',
-};
+// Privacy-first event layer. Events are always available in the page (the mindpop:event DOM
+// event, recentEvents(), ?debug=events in the console) but are sent nowhere unless the build
+// was configured with an endpoint (see analytics-config.js). Even then nothing is sent from a
+// QA browser: one opened once with ?qa=1 (undo with ?qa=0) or driven by automation.
+import CONFIG from './analytics-config.js';
+import { EVENTS, sanitize } from './analytics-schema.js';
 
-export const EVENTS = ['test_start', 'test_complete', 'result_view', 'share_click', 'shared_link_open', 'shared_link_test_start', 'next_test_start', 'collection_view'];
-// Only these properties may leave the page. Values are coarse (ids, language, source).
-const ALLOWED = { test: /^[a-z0-9-]{1,32}$/, lang: /^[a-z-]{2,8}$/, method: /^(link|native|image-feed|image-story|profile)$/, source: /^(home|tests|result|collection|shared|direct)$/ };
+export { EVENTS, sanitize };
+export const ANALYTICS = Object.freeze({ endpoint: typeof CONFIG?.endpoint === 'string' ? CONFIG.endpoint : '' });
+const QA_KEY = 'mindpop:qa';
+
+// ?qa=1 marks this browser as the operator's own; ?qa=0 clears it.
+try { const m = /[?&]qa=([01])(?:&|$)/.exec(location.search); if (m) m[1] === '1' ? localStorage.setItem(QA_KEY, '1') : localStorage.removeItem(QA_KEY); } catch { /* not a browser or storage blocked */ }
+
+export function isQA() {
+  try { if (navigator.webdriver) return true; } catch { /* not a browser */ }
+  try { return localStorage.getItem(QA_KEY) === '1'; } catch { return false; }
+}
 
 const queue = [];
-export function sanitize(props = {}) {
-  const out = {};
-  for (const [k, re] of Object.entries(ALLOWED)) if (typeof props[k] === 'string' && re.test(props[k])) out[k] = props[k];
-  return out;
+function send(body) {
+  try {
+    const blob = new Blob([body], { type: 'application/json' });
+    if (navigator.sendBeacon && navigator.sendBeacon(ANALYTICS.endpoint, blob)) return;
+    fetch(ANALYTICS.endpoint, { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, keepalive: true, credentials: 'omit' }).catch(() => {});
+  } catch { /* never break the app */ }
 }
 
 export function track(name, props) {
   if (!EVENTS.includes(name)) return;
-  const evt = { name, ...sanitize(props), ts: Date.now() };
+  const data = sanitize(props), qa = isQA();
+  const evt = { name, ...data, ts: Date.now(), ...(qa ? { qa: true } : {}) };
   queue.push(evt); if (queue.length > 200) queue.shift();
   try { window.dispatchEvent(new CustomEvent('mindpop:event', { detail: evt })); } catch { /* non-browser */ }
   if (typeof location !== 'undefined' && /[?&]debug=events/.test(location.search)) console.info('[mindpop:event]', evt);
-  if (!ANALYTICS.enabled || !ANALYTICS.endpoint) return;
-  try { navigator.sendBeacon && navigator.sendBeacon(ANALYTICS.endpoint, JSON.stringify(evt)); } catch { /* never break the app */ }
+  if (!ANALYTICS.endpoint || qa) return;
+  send(JSON.stringify({ v: 1, name, ...data })); // no timestamp or identifiers; the collector adds its own time
 }
 export const recentEvents = () => queue.slice();

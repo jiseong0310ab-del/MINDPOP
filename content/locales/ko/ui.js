@@ -9,11 +9,11 @@ export default {
   },
   nav: { home: '홈', tests: '테스트', collection: '자아 도감', language: '언어', main: '주 메뉴', skip: '본문으로 건너뛰기', breadcrumb: '현재 위치' },
   cat: {
-    brain: { name: 'BRAIN', tag: '퍼즐과 두뇌 게임으로 보는 나의 사고방식. IQ 점수가 아니에요.' },
-    shadow: { name: 'SHADOW', tag: '인스타에는 안 올리는 진짜 반응들. 솔직하고 살짝 어둡지만, 잔인하진 않아요.' },
-    love: { name: 'LOVE', tag: '첫 연락부터 “우리 얘기 좀 해”까지, 사랑할 때의 나.' },
-    ambition: { name: 'AMBITION', tag: '돈, 성공, 다시 시작하기. 나를 움직이는 진짜 동력.' },
-    identity: { name: 'IDENTITY', tag: '사람들이 보는 나와 내 머릿속의 나, 그 사이.' },
+    brain: { name: '두뇌', tag: '퍼즐과 두뇌 게임으로 보는 나의 사고방식. IQ 점수가 아니에요.' },
+    shadow: { name: '그림자', tag: '인스타에는 안 올리는 진짜 반응들. 솔직하고 살짝 어둡지만, 잔인하진 않아요.' },
+    love: { name: '연애', tag: '첫 연락부터 “우리 얘기 좀 해”까지, 사랑할 때의 나.' },
+    ambition: { name: '야망', tag: '돈, 성공, 다시 시작하기. 나를 움직이는 진짜 동력.' },
+    identity: { name: '자아', tag: '사람들이 보는 나와 내 머릿속의 나, 그 사이.' },
   },
   home: {
     heroTitle: '나도 몰랐던\n*또 다른 나*를 만나는 시간',

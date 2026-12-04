@@ -11,11 +11,10 @@ export function resultCard(ctx, t, rid, scoreVal, cls = '') {
   return `<div class="rcard ${cls} ${CATS[t.cat].dark ? 'is-dark' : ''}" style="${catVars(t.cat)}">
   <div class="rcard-top"><span class="rcard-brand">mind<b>pop.</b></span>${catChip(ctx, t.cat, 'chip-sm chip-on')}</div>
   <p class="rcard-test">${esc(T.title)}</p>
-  <div class="rcard-art"><span class="result-orbit"></span><span class="result-orbit result-orbit-inner"></span>${resultArt(t, rid, { title: R.name })}</div>
+  <div class="rcard-art">${resultArt(t, rid, { title: R.name, priority: true })}</div>
   ${scoreVal != null ? `<p class="rcard-score">${esc(ctx.t('result.score', { n: scoreVal, total: t.questions.length }))}</p>` : ''}
   <h1 class="rcard-name">${esc(R.name)}</h1>
   <p class="rcard-line">${esc(R.line)}</p>
-  <div class="rcard-edition"><span>MEET YOUR OTHER SELF</span><span>${esc(t.id.toUpperCase())} / ${String(t.results.findIndex(x => x.id === rid)+1).padStart(2, '0')}</span></div>
 </div>`;
 }
 
@@ -60,11 +59,13 @@ export function result(ctx, t, entry, res) {
   return `<div class="page page-result ${CATS[t.cat].dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
 <div class="result-grid">
   <div class="result-hero">
+    <div class="result-first">
     ${resultCard(ctx, t, entry.r, t.kind === 'quiz' ? entry.s : null)}
-    <div class="result-share-panel"><div class="share-row" role="group" aria-label="${esc(ctx.t('result.shareGroup'))}">
-      <button class="btn btn-primary" type="button" data-action="save-image" data-format="feed">${icon('download')}${esc(ctx.t('result.save'))}</button>
+    <button class="btn btn-primary btn-lg btn-block share-main" type="button" data-action="native-share">${icon('share')}${esc(ctx.t('result.sendFriend'))}</button>
+    </div>
+    <div class="result-share-panel" role="group" aria-label="${esc(ctx.t('result.shareGroup'))}"><div class="share-row">
+      <button class="btn btn-tonal" type="button" data-action="save-image" data-format="feed">${icon('download')}${esc(ctx.t('result.save'))}</button>
       <button class="btn btn-tonal" type="button" data-action="copy-link">${icon('link')}${esc(ctx.t('result.copy'))}</button>
-      <button class="btn btn-tonal" type="button" data-action="native-share">${icon('share')}${esc(ctx.t('result.share'))}</button>
     </div>
     <button class="linkish" type="button" data-action="save-image" data-format="story">${icon('smartphone')}${esc(ctx.t('result.saveStory'))}</button>
     <p class="status" role="status" aria-live="polite" data-status></p></div>

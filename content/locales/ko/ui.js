@@ -44,7 +44,7 @@ export default {
     case: '케이스 {n}', online: '온라인', status: '현재 상태', chapter: '{n}장', scene: 'SCENE {n}', choose: '답을 고르세요', saved: '자동 저장됨',
   },
   result: {
-    score: '{total}문제 중 {n}개 정답', shareGroup: '결과 공유하기', save: '이미지 저장', saveStory: '스토리용(9:16)으로 저장', copy: '링크 복사', share: '공유하기',
+    score: '{total}문제 중 {n}개 정답', shareGroup: '결과 공유하기', save: '이미지 저장', saveStory: '스토리용(9:16)으로 저장', copy: '링크 복사', share: '공유하기', sendFriend: '친구에게 보내기',
     why: '이 결과가 나온 이유', noEvidence: '다시 해 보면 어떤 선택이 결과를 만들었는지 볼 수 있어요.', summary: '한마디로 말하면', strengths: '이럴 때 빛나요', snags: '이럴 때 꼬여요',
     tip: '이렇게 해 보세요', experiment: '자본금 0원 실험', areas: '영역별 점수', notIQ: "이번 문제에 대한 점수예요. IQ, 백분위, 순위가 아닙니다.", answers: '정답과 해설', yourAnswer: '내 답', correct: '정답',
     next: '다음으로 발견할 나', dex: '자아 도감 {n}/{total}', dexNext: '{n}개 더 모으면 {m}개 달성 프로필 공개', dexDone: "현재 공개된 테스트를 모두 완료했어요.", retake: '다시 하기', prev: '이전 결과:',

@@ -44,7 +44,7 @@ export default {
     case: '案例 {n}', online: '線上', status: '目前狀態', chapter: '第{n}章', scene: 'SCENE {n}', choose: '請選擇答案', saved: '已自動儲存',
   },
   result: {
-    score: '{total}題答對{n}題', shareGroup: '分享結果', save: '儲存圖片', saveStory: '存成限動尺寸（9:16）', copy: '複製連結', share: '分享',
+    score: '{total}題答對{n}題', shareGroup: '分享結果', save: '儲存圖片', saveStory: '存成限動尺寸（9:16）', copy: '複製連結', share: '分享', sendFriend: '傳給朋友',
     why: '為什麼是這個結果', noEvidence: '再測一次，就能看到是哪些選擇決定了結果。', summary: '一句話總結', strengths: '你發光的時刻', snags: '容易卡關的時候',
     tip: '試試這樣做', experiment: '零成本小實驗', areas: '分項得分', notIQ: "本次題目的得分，不是智商、百分等級或排名。", answers: '答案與解析', yourAnswer: '你的答案', correct: '正確答案',
     next: '接下來發現的你', dex: '自我圖鑑 {n}/{total}', dexNext: '再收集{n}個，解鎖{m}個角色檔案', dexDone: "已完成目前開放的全部測驗。", retake: '再測一次', prev: '之前的結果：',

@@ -44,7 +44,7 @@ export default {
     case: '案例 {n}', online: '在线', status: '当前状态', chapter: '第{n}章', scene: 'SCENE {n}', choose: '请选择答案', saved: '已自动保存',
   },
   result: {
-    score: '{total}题答对{n}题', shareGroup: '分享结果', save: '保存图片', saveStory: '保存为竖版（9:16）', copy: '复制链接', share: '分享',
+    score: '{total}题答对{n}题', shareGroup: '分享结果', save: '保存图片', saveStory: '保存为竖版（9:16）', copy: '复制链接', share: '分享', sendFriend: '发给朋友',
     why: '为什么是这个结果', noEvidence: '再测一次，就能看到是哪些选择决定了结果。', summary: '一句话总结', strengths: '你的高光时刻', snags: '容易翻车的时候',
     tip: '试试这样做', experiment: '零成本小实验', areas: '分项得分', notIQ: "本次题目的得分，不是智商、百分位或排名。", answers: '答案与解析', yourAnswer: '你的答案', correct: '正确答案',
     next: '接下来发现的你', dex: '自我图鉴 {n}/{total}', dexNext: '再收集{n}个，解锁{m}个角色档案', dexDone: "已完成目前开放的全部测试。", retake: '再测一次', prev: '之前的结果：',

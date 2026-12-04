@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
 import { home, testsPage, intro } from '../src/app/views/pages.js';
 import { collection } from '../src/app/views/collection.js';
-import { resultCard } from '../src/app/views/result.js';
+import { resultCard, result } from '../src/app/views/result.js';
 import { makeT, header } from '../src/app/views/common.js';
 import { empty } from '../src/app/store.js';
 import { characterSVG } from '../src/app/character.js';
@@ -26,7 +26,7 @@ for (const [lang, L] of Object.entries(LOCALES)) {
   }
   for(const t of TESTS) for(const r of t.results) {
    const html=resultCard(ctx,t,r.id,t.kind==='quiz'?r.min:null);
-   assert.ok(html.includes('rcard-edition')); assert.ok(html.includes('MINDPOP')||html.includes('MEET YOUR OTHER SELF'));
+   assert.ok(html.includes('class="rcard-name"') && html.includes('class="rcard-line"') && !html.includes('result-orbit'));
   }
  });
 }
@@ -68,6 +68,16 @@ test('intro: the start button comes before the details; a shared link leads with
   assert.equal((shared.match(/data-action="start"/g) || []).length, 1, lang);
   assert.ok(shared.indexOf('shared-card') < shared.indexOf('<h1>') && shared.indexOf('<h1>') < shared.indexOf('data-action="start"'), lang);
   assert.ok(shared.includes(L.ui.intro.sharedCta) && !shared.includes('class="intro-art"'), lang);
+ }
+});
+test('result: "send to a friend" follows the card, before saving the image',()=>{
+ for (const [lang, L] of Object.entries(LOCALES)) {
+  const t = TESTS.find(x => x.id === 'shadow'), r = t.results[0].id;
+  const ctx = {lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{shadow:{r,a:{},t:1}}},route:{name:'result',testId:'shadow',query:{}}};
+  const h = result(ctx, t, ctx.state.results.shadow, null);
+  const card = h.indexOf('class="rcard'), send = h.indexOf('data-action="native-share"'), save = h.indexOf('data-action="save-image"');
+  assert.ok(card > 0 && card < send && send < save, lang);
+  assert.ok(h.includes(L.ui.result.sendFriend), lang);
  }
 });
 test('raster source is local; undiscovered characters remain silhouettes',()=>{

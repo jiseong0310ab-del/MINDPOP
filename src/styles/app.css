@@ -1199,3 +1199,16 @@ body[data-tone="dark"] #tabbar a[aria-current], body[data-tone="dark"] .dex-pill
   .play-foot { margin-top:14px; }
 }
 
+/* Result: the character, its one line and "send to a friend" share a phone's first screen.
+   Saving the image and copying the link follow. The card drops its print-style extras
+   (orbits, edition line); on a phone the site header already carries the logo. */
+.share-main { margin-top:12px; }
+.share-row { grid-template-columns:1fr 1fr; }
+.share-row .btn { flex-direction:row; gap:6px; min-height:48px; padding:6px 10px; font-size:14px; }
+@media (max-width:599px) {
+  .result-first { display:flex; flex-direction:column; min-height:min(calc(100svh - var(--topbar-h) - var(--tabbar-h) - 40px), 760px); }
+  .result-first > .rcard { flex:1 0 auto; display:flex; flex-direction:column; }
+  .result-first .rcard-top { display:none; }
+  .result-first .rcard-test { margin-top:0; }
+  .result-first .rcard-art { flex:1 1 0; width:100%; min-height:120px; aspect-ratio:auto; margin:6px auto 4px; }
+}

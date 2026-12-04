@@ -44,7 +44,7 @@ export default {
     case: 'Case {n}', online: 'online', status: 'Status', chapter: 'Chapter {n}', scene: 'Scene {n}', choose: 'Choose an answer', saved: 'Progress saved',
   },
   result: {
-    score: '{n} / {total} correct', shareGroup: 'Share your result', save: 'Save image', saveStory: 'Save as story (9:16)', copy: 'Copy link', share: 'Share',
+    score: '{n} / {total} correct', shareGroup: 'Share your result', save: 'Save image', saveStory: 'Save as story (9:16)', copy: 'Copy link', share: 'Share', sendFriend: 'Send to a friend',
     why: 'Why you got this', noEvidence: 'Retake the test to see which answers shaped this result.', summary: 'The short version', strengths: 'Where you shine', snags: 'Where it gets tangled',
     tip: 'Try this', experiment: 'A zero-budget experiment', areas: 'Score by area', notIQ: "Your score on this set of questions, not an IQ, percentile or ranking.", answers: 'Answers and explanations', yourAnswer: 'You', correct: 'Answer',
     next: 'Discover next', dex: 'Collection {n}/{total}', dexNext: '{n} more to unlock your {m}-character profile', dexDone: "You’ve completed every currently available test.", retake: 'Retake', prev: 'Before:',

@@ -44,7 +44,7 @@ export default {
     case: 'ケース{n}', online: 'オンライン', status: 'ステータス', chapter: '第{n}章', scene: 'SCENE {n}', choose: '答えを選んでください', saved: '自動保存済み',
   },
   result: {
-    score: '{total}問中{n}問正解', shareGroup: '結果をシェア', save: '画像を保存', saveStory: 'ストーリー用（9:16）で保存', copy: 'リンクをコピー', share: 'シェア',
+    score: '{total}問中{n}問正解', shareGroup: '結果をシェア', save: '画像を保存', saveStory: 'ストーリー用（9:16）で保存', copy: 'リンクをコピー', share: 'シェア', sendFriend: '友だちに送る',
     why: 'この結果になった理由', noEvidence: 'もう一度受けると、どの回答が結果を決めたか表示されます。', summary: 'ひとことで言うと', strengths: '輝くところ', snags: 'こじれやすいところ',
     tip: 'やってみて', experiment: 'ゼロ円でできる実験', areas: '分野別スコア', notIQ: "今回の問題の得点です。IQ・偏差値・順位ではありません。", answers: '正解と解説', yourAnswer: 'あなた', correct: '正解',
     next: '次に出会う自分', dex: '自分図鑑 {n}/{total}', dexNext: 'あと{n}体で{m}体達成プロフィール解放', dexDone: "公開中のテストをすべてクリアしました。", retake: 'もう一度', prev: '前回：',

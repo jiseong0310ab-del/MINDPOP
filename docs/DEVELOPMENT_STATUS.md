@@ -15,13 +15,17 @@ Audited main at `927cb48`, the merge of PR #8. The earlier four-test prototype a
 | fear | Situation cards: which outcome you would dread most | 12 | 5 |
 | charm | Reactions in group and first-meeting moments | 12 | 5 |
 | loop | A 14-month chat with one partner | 12 | 5 |
-| **Total** | **4 categories, 11 tests** | **130** | **53** |
+| motive | Trade-offs between four rewards at once | 12 | 5 |
+| restart | A one-year restart simulation with cash, energy and allies | 12 | 5 |
+| impression | Alternating first-meeting and later scenes | 12 | 5 |
+| novel | A 12-chapter story with a callback to chapter 1 | 12 | 5 |
+| **Total** | **5 categories, 15 tests** | **178** | **73** |
 
-Each of the five locale directories contains UI copy and all eleven tests, including questions, results and introductory SEO text. The validator passes for each locale. Native editorial review, particularly the distinction between the two Chinese markets, remains open.
+Each of the five locale directories contains UI copy and all fifteen tests, including questions, results and introductory SEO text. The validator passes for each locale. Native editorial review, particularly the distinction between the two Chinese markets, remains open.
 
-The build decodes 29 bundled 512×512 WebPs. The original five tests have a raster cover and result characters. genius, observe, moral, fear, charm and loop use the vector fallback until artwork is supplied, so by the roadmap rule they do not yet count toward the release target of 15. SVGs provide silhouettes and vector export fallbacks. The files alone do not establish commercial rights or authorship.
+The build decodes 29 bundled 512×512 WebPs. The original five tests have a raster cover and result characters. The other ten tests (genius, observe, moral, fear, charm, loop, motive, restart, impression and novel) use the vector fallback until artwork is supplied. The 59 missing files are listed in the [design system](DESIGN_SYSTEM.md#artwork-still-needed). SVGs provide silhouettes and vector export fallbacks. The files alone do not establish commercial rights or authorship.
 
-The runtime has question-level resume, language-independent answer IDs, local result history, related-test recommendations, a category collection and two share-card aspect ratios. Five different completions unlock the mini profile today. The code for 10 and 15 completions will become reachable as the catalog grows.
+The runtime has question-level resume, language-independent answer IDs, local result history, related-test recommendations, a category collection and two share-card aspect ratios. Profiles unlock at 5, 10 and 15 different completions. All three levels are now reachable, and the browser suite exports the 15-completion profile.
 
 ## Branch reconciliation
 
@@ -33,7 +37,7 @@ The audit also fixed an extra start event when opening a retake introduction and
 
 Added genius, observe, moral, fear, charm and loop in all five locales. Every type result is reachable, and no result exceeds 45% of 20,000 seeded random plays (`tests/content.test.js`). Chromium browser QA completed all 11 tests at 375, 390, 430 and 1280 px. WebKit was not available in the authoring container. Also fixed unreadable copy on the purple profile card and the collection progress ring number. Set `QA_BROWSERS=chromium` to run browser QA with one engine.
 
-Still to write: motive, restart (resource simulation), impression and novel (story mode, IDENTITY). Artwork is needed for the six new tests.
+The four remaining tests were written in v0.12.
 
 ## v0.11: stability, layout and copy fixes
 
@@ -52,3 +56,28 @@ No new tests or artwork. Fixes found by reading the controller and by checking e
 - **Copy.** The tests page said "five sides of you" while tests exist in four categories. The home description said "3-minute" while tests take 3–5 minutes. Both are corrected in all five languages.
 
 The browser suite also checks scroll restoration on Back.
+
+## v0.12: the last four tests
+
+Added motive, restart, impression and novel in all five locales. The catalog now has 15 tests in five categories, and the IDENTITY category is no longer empty.
+
+- **motive (AMBITION).** Each question offers four rewards at once. Types: freedom, recognition, influence, creation and security.
+- **restart (AMBITION, sim).** A year after losing everything, from DAY 1 to MONTH 12. The HUD shows months of cash, energy and allies. As in startup, the HUD is feedback only and does not affect the result.
+- **impression (IDENTITY).** Odd questions are first meetings and even questions are later scenes. The result names the gap between the two.
+- **novel (IDENTITY, story).** Twelve chapters. The brass key from chapter 1 opens the door in chapter 10.
+
+Content checks:
+
+- Each test has 12 questions with four choices. Choice positions are balanced across the five types.
+- Every result is reachable. Over 20,000 seeded random plays, every result falls between 14% and 24%.
+- The Chinese locales differ in wording as well as script. zh-hant uses Taiwanese terms such as 捷運, 雅房, 特休 and 筆電.
+- The catalog test no longer carries its "content in progress" TODO.
+
+Fixes found while checking the new tests:
+
+- **Profile card.** With 15 characters, a two-line title and a three-line summary pushed the third row of characters onto the "15 / 15" line. The cells now shrink to fit the remaining height. A unit test covers this case and fails on the old layout.
+- **Sim HUD labels.** The ko and en cash labels wrapped at 320–360 px. They are now 생활비(개월) and "Months left".
+
+CI: the browser job failed twice because installing WebKit's system packages from the Ubuntu mirror sometimes slowed to about 60 kB/s. It now runs in the official `mcr.microsoft.com/playwright:v1.56.1-noble` image, which already contains both browsers, and finishes in about 3 minutes. Installing Noto CJK for the OG previews is best effort with a 3-minute limit. Keep the image tag equal to the pinned `playwright` version.
+
+Artwork for the ten newer tests is still the vector fallback.

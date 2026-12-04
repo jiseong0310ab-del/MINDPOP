@@ -21,19 +21,25 @@ jobs:
       - run: npm test
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15 # a full run takes about 4 minutes; fail fast if a download hangs
+    timeout-minutes: 15 # a full run takes a few minutes; fail fast if something hangs
+    # The official image already contains Chromium, WebKit and their system libraries for
+    # this Playwright version. Installing them on the runner took 140 MB from the Ubuntu
+    # mirror, which sometimes trickled at ~60 kB/s and timed the job out.
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # Must match the image tag so the preinstalled browsers are used.
       - run: npm install --no-save --package-lock=false playwright@1.56.1
-      # The ~140 MB of WebKit system packages sometimes stall on the Ubuntu mirror.
-      # Make apt abandon a stalled connection after 30 s and retry, instead of hanging.
-      - run: printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/99network-timeouts
-      - run: npx playwright install --with-deps chromium webkit
-        timeout-minutes: 8
-      - run: sudo apt-get install -y fonts-noto-cjk
+      # Noto CJK only improves the OG preview images. The image's own CJK fonts are the
+      # fallback, so a slow mirror must not fail the job.
+      - run: apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk
+        timeout-minutes: 3
+        continue-on-error: true
       - run: npm run og
       - run: npm run build
       - run: npm run test:e2e

@@ -13,7 +13,7 @@ const { TESTS, LOCALES } = await loadContent(root);
 
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
 
-test('catalog has 15 tests in five categories', { todo: TESTS.length < 15 ? `content in progress: ${TESTS.length}/15` : false }, () => {
+test('catalog has 15 tests in five categories', () => {
   assert.equal(TESTS.length, 15, `expected 15 tests, found ${TESTS.length}: ${TESTS.map(t => t.id).join(', ')}`);
   const cats = new Set(TESTS.map(t => t.cat));
   assert.deepEqual([...cats].sort(), ['ambition', 'brain', 'identity', 'love', 'shadow']);

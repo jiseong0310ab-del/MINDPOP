@@ -1,14 +1,14 @@
 # Release roadmap
 
-## Next content increments
+## Content status
 
-1. **Visual observation (BRAIN).** The renderer already supports a study board, a sequence strip and a changed board. Publish a complete observation game that uses all three. Check the board against each keyed answer and restore the correct interaction after back, language switch and refresh. Verify that users who need more time can inspect the scene.
-2. **The character in your novel (IDENTITY).** Open the missing fifth category with a branching-feeling narrative. Let a detail from an earlier choice appear again before the end. Explicitly test five distinct, reachable roles and the final lines on a story card.
-3. **Thinking style, moral limits, hidden fears.** Use a strategy workshop, a set of competing obligations and a fear scenario respectively. Separate inference performance from thinking preferences in all copy.
-4. **Hidden attraction, repeating relationship mistakes, first impression.** Use a group encounter, a replay of previous decisions and paired first-meeting/later behavior. Author independent question sets.
-5. **Success motives and life restart.** Use trade-offs between rewards for the first and a limited-resource simulation for the second.
+All 15 tests are written in five locales and pass the validator, the reachability checks and a Chromium completion run. The written-content increments in earlier versions of this roadmap are complete.
 
-Ship each test with all five locale files, scores, explanations, artwork, both PNG layouts and a browser completion before counting it toward 15. When the catalog reaches 10 and 15, exercise those profile exports with real play histories and restore them after reload.
+## Next increments
+
+1. **Artwork.** Supply a cover and result characters for the ten tests that still use the vector fallback. The 59 files are listed in the [design system](DESIGN_SYSTEM.md#artwork-still-needed). After each delivery, check the result card, both PNG layouts, the collection grid and the 15-character profile card.
+2. **Native editorial review.** Have native readers check ja, zh-hans and zh-hant, especially the four newest tests, the story chapters and the sim labels.
+3. **Profile histories.** Exercise the 10- and 15-completion profiles with real play histories across several days and after reload. The browser suite currently covers one 15-completion run.
 
 ## Before a public release
 

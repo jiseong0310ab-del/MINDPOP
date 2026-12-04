@@ -11,5 +11,9 @@ import love from './love.js';
 import charm from './charm.js';
 import loop from './loop.js';
 import startup from './startup.js';
+import motive from './motive.js';
+import restart from './restart.js';
+import impression from './impression.js';
+import novel from './novel.js';
 
-export const TESTS = [brain, genius, gullible, observe, shadow, moral, fear, love, charm, loop, startup];
+export const TESTS = [brain, genius, gullible, observe, shadow, moral, fear, love, charm, loop, startup, motive, restart, impression, novel];

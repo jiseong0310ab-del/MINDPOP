@@ -1,12 +1,14 @@
 // Optional real-browser smoke tests. Run after npm run build and installing Playwright.
 import { chromium, webkit } from 'playwright';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { mkdir } from 'node:fs/promises';
 import { TESTS } from '../content/tests/index.js';
 import { LANG_CODES } from '../src/app/config.js';
 import jaUI from '../content/locales/ja/ui.js';
+import { SITE } from '../src/app/config.js';
+import { ALLOWED } from '../src/app/analytics-schema.js';
 const port=8765, origin='http://127.0.0.1:'+port;
 const server=spawn(process.execPath,['scripts/serve.mjs',String(port)],{stdio:'ignore'});
 const ids = TESTS.map(test => test.id);
@@ -78,6 +80,37 @@ try {
         const friend=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
         try{const other=await friend.newPage();await other.goto(origin+'/en/tests/'+id+'/'+query);await other.locator('.shared-card').waitFor();assert.equal(await other.locator('.choice').count(),0);}finally{await friend.close();}
       }
+      // A friend opens a shared link in a fresh browser: the first HTML carries the test's
+      // preview, the result is shown, the same test starts in one tap, and the funnel events
+      // record a new visitor arriving by link. Nothing is sent anywhere (no endpoint).
+      const charm=TESTS.find(t=>t.id==='charm'), rid=charm.results[0].id, sharedPath='/ko/tests/charm/?r='+rid;
+      const firstHTML=await (await fetch(origin+sharedPath)).text();
+      assert.ok(firstHTML.includes('<meta property="og:image" content="'+SITE.url+'/og/ko/charm.jpg">'),'shared link HTML carries the test preview');
+      assert.equal((await fetch(origin+'/og/ko/charm.jpg')).status,200);
+      const collectEvents=async p=>{await p.addInitScript(()=>{window.__events=[];addEventListener('mindpop:event',e=>window.__events.push(e.detail));});};
+      const funnel=p=>p.evaluate(()=>window.__events.map(e=>[e.name,e.source||'',e.visitor||'',e.test||'']));
+      {
+        const friend=await browser.newContext({viewport:{width:390,height:844},isMobile:name==='chromium',hasTouch:true,reducedMotion:'reduce'});
+        try{
+          const other=await friend.newPage();
+          const offsite=[];other.on('request',r=>{if(!r.url().startsWith(origin)||r.url().includes('/api/'))offsite.push(r.url());});
+          await collectEvents(other);
+          await other.goto(origin+sharedPath);await other.locator('.shared-card').waitFor();
+          assert.equal(await other.locator('.choice').count(),0);
+          await other.locator('[data-action="start"]').click();
+          await other.locator('.play-main[data-q="q1"]').waitFor();
+          assert.deepEqual((await funnel(other)).slice(0,4),[['visit','shared','new',''],['shared_link_open','shared','new','charm'],['test_start','shared','','charm'],['shared_link_test_start','shared','new','charm']]);
+          assert.deepEqual(offsite,[],'no request leaves the site');
+        }finally{await friend.close();}
+      }
+      // The sharer reopening their own link is a returning visitor, not a new friend.
+      {
+        const own=await context.newPage();
+        try{await collectEvents(own);await own.goto(origin+sharedPath);await own.locator('.shared-card').waitFor();
+          assert.deepEqual((await funnel(own)).slice(0,2),[['visit','shared','returning',''],['shared_link_open','shared','returning','charm']]);}
+        finally{await own.close();}
+      }
+
       await visit('/ko/collection/');assert.equal(await page.locator('.slot.is-got').count(),ids.length);await noOverflow();
       await page.screenshot({path:'qa/screenshots/'+name+'-collection.png',fullPage:true});
       await page.locator('[data-action="save-profile"]').click();
@@ -114,6 +147,32 @@ try {
       await page.goBack();
       await page.locator('#main a.tcard').first().waitFor();
       assert.ok(Math.abs(await page.evaluate(() => scrollY) - listY) <= 2, 'scroll position restored on Back');
+
+      // Operator switch on (a build with MINDPOP_ANALYTICS_ENDPOINT): events are sent with
+      // coarse allowlisted fields only, and a browser marked with ?qa=1 sends nothing.
+      {
+        const out='qa/out/dist-analytics', port2=port+1, origin2='http://127.0.0.1:'+port2;
+        execFileSync(process.execPath,['scripts/build.mjs','--out',out],{env:{...process.env,MINDPOP_ANALYTICS_ENDPOINT:'/api/event'},stdio:'ignore'});
+        const server2=spawn(process.execPath,['scripts/serve.mjs',String(port2)],{stdio:'ignore',env:{...process.env,DIST_DIR:out}});
+        const live=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+        try{
+          for(let i=0;i<100;i++){try{if((await fetch(origin2+'/ko/')).ok)break;}catch{}await sleep(100);}
+          // Automation counts as QA; pretend to be a person and capture what would be sent.
+          await live.addInitScript(()=>{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});window.__sent=[];Navigator.prototype.sendBeacon=function(url,blob){window.__sent.push(blob.text().then(t=>[url,t]));return true;};});
+          const lp=await live.newPage();
+          const sent=()=>lp.evaluate(()=>Promise.all(window.__sent));
+          await lp.goto(origin2+sharedPath);await lp.locator('.shared-card').waitFor();
+          await lp.locator('[data-action="start"]').click();await lp.locator('.play-main[data-q="q1"]').waitFor();
+          const bodies=(await sent()).map(([url,t])=>{assert.equal(url,'/api/event');return JSON.parse(t);});
+          assert.deepEqual(bodies.map(b=>b.name),['visit','shared_link_open','test_start','shared_link_test_start']);
+          for(const b of bodies)for(const k of Object.keys(b))assert.ok(k==='v'||k==='name'||k in ALLOWED,'unexpected field '+k);
+          assert.doesNotMatch(JSON.stringify(bodies),new RegExp(rid+'|\\?r=|http'),'no result id or URL in events');
+          await lp.goto(origin2+'/ko/?qa=1');await lp.locator('#main .page').waitFor();
+          await lp.goto(origin2+'/ko/tests/brain/');await lp.locator('[data-action="start"]').click();await lp.locator('.play-main[data-q="q1"]').waitFor();
+          assert.equal((await sent()).length,0,'a QA browser sends nothing');
+          assert.ok((await lp.evaluate(()=>JSON.parse(localStorage.getItem('mindpop:qa')))===1));
+        }finally{await live.close();server2.kill();}
+      }
 
       await visit('/ko/privacy/');
       page.once('dialog', dialog => dialog.accept());

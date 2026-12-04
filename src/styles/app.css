@@ -1089,3 +1089,7 @@ body[data-tone="dark"] #tabbar a[aria-current], body[data-tone="dark"] .dex-pill
 .foot-links a { display:inline-block; padding-block:10px; margin-block:-10px; }
 .crumbs a { display:inline-block; padding-block:6px; margin-block:-6px; } /* stays clear of the title below */
 .section-link { min-width:44px; justify-content:flex-end; }
+/* Short scene that sets up a puzzle question (brain). */
+.puzzle-ctx { margin-top: 12px; font-size: 16px; line-height: 1.65; color: var(--ink-2); }
+.puzzle-ctx em { font-style: normal; font-weight: 750; color: var(--ink); }
+.puzzle-ctx + .q-prompt { margin-top: 10px; }

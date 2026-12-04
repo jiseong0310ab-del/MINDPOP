@@ -15,6 +15,8 @@ import { characterSVG } from './character.js';
 const BASE = new URL('./', import.meta.url).href;
 const $ = s => document.querySelector(s);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Whether this browser had MindPop data before this page load (visitor=new vs returning).
+let savedBefore = false; try { savedBefore = localStorage.getItem(store.KEY) != null; } catch { /* storage blocked */ }
 const state = store.load(TESTS);
 const locales = {};
 const ctx = { lang: 'en', L: null, t: null, tests: TESTS, state, route: { name: 'home', query: {} } };
@@ -29,6 +31,17 @@ let lastRenderedLang = null;
 
 const persist = () => store.save(state);
 const session = { get: k => { try { return sessionStorage.getItem('mp:' + k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem('mp:' + k, v); } catch { /* ignore */ } }, del: k => { try { sessionStorage.removeItem('mp:' + k); } catch { /* ignore */ } } };
+
+// ---------- funnel bookkeeping (no identifiers; see analytics-schema.js) ----------
+// A visit is one browser-tab session. It is 'shared' when it began on a valid shared link.
+const visitor = () => { let v = session.get('visitor'); if (!v) { v = savedBefore ? 'returning' : 'new'; session.set('visitor', v); } return v; };
+const PAGES = ['home', 'tests', 'intro', 'play', 'result', 'collection', 'privacy'];
+function arrive(source, routeName) {
+  if (session.get('visit')) return;
+  session.set('visit', source);
+  track('visit', { lang: ctx.lang, page: PAGES.includes(routeName) ? routeName : 'other', source, visitor: visitor() });
+}
+const visitSource = () => session.get('visit') === 'shared' ? 'shared' : 'direct';
 
 async function loadLocale(lang) {
   if (!locales[lang]) {
@@ -109,6 +122,7 @@ async function route(opts = {}) {
   if ((lang !== ctx.lang || !ctx.L) && !await setLang(lang)) return; // a newer route is loading
   ctx.route = r;
   render({ scrollY: opts.scrollY });
+  arrive('direct', r.name); // no-op after the first page of this visit
 }
 
 // ---------- rendering ----------
@@ -148,7 +162,7 @@ function render(opts = {}) {
       if (r.query.r !== undefined) {
         const v = validShared(t, r.query.r, r.query.s);
         shared = v ? { ok: true, ...v } : { invalid: true };
-        if (v && !opts.keepShare) { session.set('fromShare', t.id); track('shared_link_open', { test: t.id, lang: ctx.lang, source: 'shared' }); }
+        if (v && !opts.keepShare) { arrive('shared', 'intro'); session.set('fromShare', t.id); track('shared_link_open', { test: t.id, lang: ctx.lang, source: 'shared', visitor: visitor() }); }
       }
       html = intro(ctx, shared); title = fmtTitle(tt(ctx, t.id).title); desc = tt(ctx, t.id).seo; break;
     }
@@ -196,8 +210,8 @@ function startPlay(t, fresh) {
     play = { test: t, answers, i, phase: 'ask' };
   } else {
     play = { test: t, answers: {}, i: 0, phase: 'ask' };
-    track('test_start', { test: t.id, lang: ctx.lang });
-    if (session.get('fromShare') === t.id) { track('shared_link_test_start', { test: t.id, lang: ctx.lang, source: 'shared' }); session.del('fromShare'); }
+    track('test_start', { test: t.id, lang: ctx.lang, source: visitSource() });
+    if (session.get('fromShare') === t.id) { track('shared_link_test_start', { test: t.id, lang: ctx.lang, source: 'shared', visitor: visitor() }); session.del('fromShare'); }
     if (session.get('fromNext') === t.id) { track('next_test_start', { test: t.id, lang: ctx.lang, source: 'result' }); session.del('fromNext'); }
   }
   setPhase();
@@ -270,7 +284,7 @@ function finish() {
   const info = store.recordResult(state, t, res, play.answers);
   persist();
   completions++;
-  track('test_complete', { test: t.id, lang: ctx.lang });
+  track('test_complete', { test: t.id, lang: ctx.lang, source: visitSource() });
   pendingReveal = { test: t.id, isNew: info.isNew };
   play = null;
   maybeInterstitial(completions);

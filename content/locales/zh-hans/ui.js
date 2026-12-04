@@ -9,11 +9,11 @@ export default {
   },
   nav: { home: '首页', tests: '测试', collection: '自我图鉴', language: '语言', main: '主菜单', skip: '跳到正文', breadcrumb: '当前位置' },
   cat: {
-    brain: { name: 'BRAIN', tag: '用谜题和脑力游戏看看你的思考方式。这不是智商测试。' },
-    shadow: { name: 'SHADOW', tag: '那些不会发朋友圈的真实反应。坦白、有点暗黑，但不刻薄。' },
-    love: { name: 'LOVE', tag: '从第一条消息到“我们聊聊吧”，恋爱中的你。' },
-    ambition: { name: 'AMBITION', tag: '钱、成功、从头再来——真正驱动你的是什么。' },
-    identity: { name: 'IDENTITY', tag: '别人眼中的你，和你脑海里的你，之间的距离。' },
+    brain: { name: '头脑', tag: '用谜题和脑力游戏看看你的思考方式。这不是智商测试。' },
+    shadow: { name: '暗面', tag: '那些不会发朋友圈的真实反应。坦白、有点暗黑，但不刻薄。' },
+    love: { name: '恋爱', tag: '从第一条消息到“我们聊聊吧”，恋爱中的你。' },
+    ambition: { name: '野心', tag: '钱、成功、从头再来——真正驱动你的是什么。' },
+    identity: { name: '自我', tag: '别人眼中的你，和你脑海里的你，之间的距离。' },
   },
   home: {
     heroTitle: '遇见那个\n*还没见过的自己*',

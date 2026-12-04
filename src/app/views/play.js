@@ -108,7 +108,7 @@ export function play(ctx, s) {
     case 'memory': {
       if (s.phase === 'study' && q.mem) {
         const secs = q.mem.sec || 5;
-        stage = `${kicker(ctx.t('play.memorize'), 'eye')}<p class="mem-hint">${esc(Q.study || ctx.t('play.memorizeHint'))}</p>${q.mem.seq ? seqStrip(ctx, q.mem.seq) : board(ctx, q.mem)}<div class="mem-timer" aria-hidden="true"><i style="animation-duration:${secs}s"></i></div><button class="btn btn-primary btn-block" type="button" data-action="mem-ready">${esc(ctx.t('play.ready'))}</button>`;
+        stage = `<h1 class="sr-only">${esc(T.title)}</h1>${kicker(ctx.t('play.memorize'), 'eye')}<p class="mem-hint">${esc(Q.study || ctx.t('play.memorizeHint'))}</p>${q.mem.seq ? seqStrip(ctx, q.mem.seq) : board(ctx, q.mem)}<div class="mem-timer" aria-hidden="true"><i style="animation-duration:${secs}s"></i></div><button class="btn btn-primary btn-block" type="button" data-action="mem-ready">${esc(ctx.t('play.ready'))}</button>`;
         choices = '';
       } else {
         stage = `${kicker(ctx.t('play.qn', { n: s.i + 1 }), 'scan-eye')}${q.cmp ? `<p class="mem-hint">${esc(ctx.t('play.now'))}</p>${board(ctx, q.cmp, 'is-after')}` : ''}${prompt}`;

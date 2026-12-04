@@ -1078,3 +1078,10 @@ body[data-tone="dark"] .share-row .btn-tonal{background:#21192f;color:#f3edff;bo
   .discovery-head { margin: 4px 0 10px; }
   .lead-visual { height: clamp(96px, calc(50svh - 230px), 170px); }
 }
+
+/* Contrast fixes found with axe-core (WCAG AA 4.5:1 for small text). Dark-tone pages
+   inherited the light theme's muted and brand colours in the tab bar, footer and count. */
+body[data-tone="dark"] #tabbar a, body[data-tone="dark"] #site-foot .foot-in { color:#9d96aa; }
+body[data-tone="dark"] #tabbar a[aria-current], body[data-tone="dark"] .dex-pill b { color:#b39dff; }
+.chat-head small { color:#087a54; }
+.rcard-score, .event-tag { background:var(--cdeep); }

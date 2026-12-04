@@ -5,7 +5,7 @@ import { buildProfile } from '../profile.js';
 
 function catFilter(ctx, active) {
   const chip = (id, label, ic) => `<a class="fchip ${active === id ? 'is-on' : ''}" ${id === 'all' ? '' : `style="${catVars(id)}"`} href="${href(ctx.lang, '/tests/' + (id === 'all' ? '' : '?cat=' + id))}" data-filter="${id}" ${active === id ? 'aria-current="true"' : ''}>${ic ? icon(ic) : ''}${esc(label)}</a>`;
-  return `<div class="filters" role="list">${chip('all', ctx.t('home.allCats'), 'sparkles')}${CAT_ORDER.filter(c => ctx.tests.some(t => t.cat === c)).map(c => chip(c, ctx.t('cat.' + c + '.name'), CATS[c].icon)).join('')}</div>`;
+  return `<div class="filters">${chip('all', ctx.t('home.allCats'), 'sparkles')}${CAT_ORDER.filter(c => ctx.tests.some(t => t.cat === c)).map(c => chip(c, ctx.t('cat.' + c + '.name'), CATS[c].icon)).join('')}</div>`;
 }
 
 function testGrid(ctx, cat, withAd) {
@@ -40,8 +40,8 @@ ${resume ? `<section class="resume-band"><a class="cont-item" href="${href(ctx.l
  <div class="lead-copy"><span class="lead-label">${esc(ctx.t('cat.'+lead.cat+'.name'))} / ${esc(ctx.t('mode.'+lead.play))}</span><h2 id="lead-title">${esc(T.title)}</h2><p>${esc(T.hook)}</p><a class="lead-cta" href="${href(ctx.lang,'/tests/'+lead.id+'/')}" data-link>${esc(ctx.t('intro.start'))}${icon('arrow-right')}</a><span class="lead-time">${icon('clock')}${esc(ctx.t('card.min',{n:lead.minutes}))}</span></div>
 </section>
 <section class="section discover-featured" aria-labelledby="h-feat"><div class="sec-head"><div><h2 id="h-feat">${esc(ctx.t('home.featured'))}</h2><p>${esc(ctx.t('home.featuredSub'))}</p></div><a class="section-link" href="${href(ctx.lang,'/tests/')}" data-link>${esc(ctx.t('nav.tests'))}${icon('arrow-right')}</a></div><div class="discovery-grid">${rest.map(t=>testCard(ctx,t,'tcard-feature')).join('')}</div></section>
-${more.length ? `<section class="section" id="all-tests" aria-labelledby="h-all"><div class="sec-head"><div><h2 id="h-all">${esc(ctx.t('home.all'))}</h2><p>${esc(ctx.t('home.allSub',{n:ctx.tests.length}))}</p></div><a class="section-link" href="${href(ctx.lang,'/tests/')}" data-link>${icon('arrow-right')}</a></div><div class="discovery-grid more-grid">${more.map(t=>testCard(ctx,t,'tcard-feature')).join('')}</div></section>` : ''}
-<section class="section dex-strip" aria-labelledby="h-dex"><a class="dex-card" href="${href(ctx.lang,'/collection/')}" data-link><div class="dex-copy"><p class="eyebrow">${esc(ctx.t('home.dexEyebrow'))}</p><h2 id="h-dex">${esc(ctx.t('home.dexTitle'))}</h2><p class="dex-sub">${esc(ctx.t('home.dexProgress',{n,total:ctx.tests.length}))}${next?' · '+esc(ctx.t('home.dexNext',{n:next-n})):''}</p><div class="dex-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${ctx.tests.length}" aria-valuenow="${n}"><i style="width:${n/ctx.tests.length*100}%"></i></div></div><div class="dex-faces" aria-hidden="true">${ctx.tests.map(t=>{const r=ctx.state.results[t.id];return `<span class="dex-face ${r?'is-got':''}" style="${catVars(t.cat)}">${r?resultArt(t,r.r,{pedestal:false,crop:true}):coverArt(t,{silhouette:true,pedestal:false,crop:true})}</span>`}).join('')}</div><span class="dex-go">${icon('arrow-right')}</span></a></section>
+${more.length ? `<section class="section" id="all-tests" aria-labelledby="h-all"><div class="sec-head"><div><h2 id="h-all">${esc(ctx.t('home.all'))}</h2><p>${esc(ctx.t('home.allSub',{n:ctx.tests.length}))}</p></div><a class="section-link" href="${href(ctx.lang,'/tests/')}" data-link aria-label="${esc(ctx.t('nav.tests'))}">${icon('arrow-right')}</a></div><div class="discovery-grid more-grid">${more.map(t=>testCard(ctx,t,'tcard-feature')).join('')}</div></section>` : ''}
+<section class="section dex-strip" aria-labelledby="h-dex"><a class="dex-card" href="${href(ctx.lang,'/collection/')}" data-link><div class="dex-copy"><p class="eyebrow">${esc(ctx.t('home.dexEyebrow'))}</p><h2 id="h-dex">${esc(ctx.t('home.dexTitle'))}</h2><p class="dex-sub">${esc(ctx.t('home.dexProgress',{n,total:ctx.tests.length}))}${next?' · '+esc(ctx.t('home.dexNext',{n:next-n})):''}</p><div class="dex-bar" role="progressbar" aria-label="${esc(ctx.t('home.dexTitle'))}" aria-valuemin="0" aria-valuemax="${ctx.tests.length}" aria-valuenow="${n}"><i style="width:${n/ctx.tests.length*100}%"></i></div></div><div class="dex-faces" aria-hidden="true">${ctx.tests.map(t=>{const r=ctx.state.results[t.id];return `<span class="dex-face ${r?'is-got':''}" style="${catVars(t.cat)}">${r?resultArt(t,r.r,{pedestal:false,crop:true}):coverArt(t,{silhouette:true,pedestal:false,crop:true})}</span>`}).join('')}</div><span class="dex-go">${icon('arrow-right')}</span></a></section>
 ${adSlot('home-native',ctx.t('ads.label'))}<p class="fine center">${icon('lock')}${esc(ctx.t('home.privacyNote'))}</p></div>`;
 }
 
@@ -51,6 +51,7 @@ export function testsPage(ctx) {
 <header class="page-head"><p class="eyebrow">${esc(ctx.t('tests.eyebrow'))}</p><h1>${esc(ctx.t('tests.title'))}</h1><p class="lead">${esc(ctx.t('tests.sub', { n: ctx.tests.length }))}</p></header>
 ${catFilter(ctx, cat)}
 <div data-cat-intro>${catIntro(ctx, cat)}</div>
+<h2 class="sr-only">${esc(ctx.t('home.all'))}</h2>
 ${testGrid(ctx, cat, true)}
 </div>`;
 }

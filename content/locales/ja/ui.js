@@ -9,11 +9,11 @@ export default {
   },
   nav: { home: 'ホーム', tests: 'テスト', collection: '自分図鑑', language: '言語', main: 'メインメニュー', skip: '本文へスキップ', breadcrumb: '現在地' },
   cat: {
-    brain: { name: 'BRAIN', tag: 'パズルと頭脳ゲームでわかる考え方のクセ。IQテストではありません。' },
-    shadow: { name: 'SHADOW', tag: 'SNSには載せない本音の反応。正直でちょっとダーク、でも意地悪じゃない。' },
-    love: { name: 'LOVE', tag: '最初のLINEから「ちょっと話がある」まで。恋するときのあなた。' },
-    ambition: { name: 'AMBITION', tag: 'お金、成功、ゼロからの再出発。あなたを動かす本当のエンジン。' },
-    identity: { name: 'IDENTITY', tag: '人から見えるあなたと、頭の中のあなた。そのあいだ。' },
+    brain: { name: '頭脳', tag: 'パズルと頭脳ゲームでわかる考え方のクセ。IQテストではありません。' },
+    shadow: { name: '影', tag: 'SNSには載せない本音の反応。正直でちょっとダーク、でも意地悪じゃない。' },
+    love: { name: '恋愛', tag: '最初のLINEから「ちょっと話がある」まで。恋するときのあなた。' },
+    ambition: { name: '野心', tag: 'お金、成功、ゼロからの再出発。あなたを動かす本当のエンジン。' },
+    identity: { name: '素顔', tag: '人から見えるあなたと、頭の中のあなた。そのあいだ。' },
   },
   home: {
     heroTitle: 'まだ会ったことのない\n*もうひとりの自分*へ',

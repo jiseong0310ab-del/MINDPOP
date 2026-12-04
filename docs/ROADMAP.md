@@ -6,7 +6,7 @@ All 15 tests are written in five locales and pass the validator, the reachabilit
 
 ## Next increments
 
-1. **Artwork.** Supply a cover and result characters for the ten tests that still use the vector fallback. The 59 files are listed in the [design system](DESIGN_SYSTEM.md#artwork-still-needed). After each delivery, check the result card, both PNG layouts, the collection grid and the 15-character profile card.
+1. **Artwork review.** Test whether first-time players recognize the revised figures at collection size and understand their signature props on shared cards.
 2. **Native editorial review.** Have native readers check ja, zh-hans and zh-hant, especially the four newest tests, the story chapters and the sim labels.
 3. **Profile histories.** Exercise the 10- and 15-completion profiles with real play histories across several days and after reload. The browser suite currently covers one 15-completion run.
 

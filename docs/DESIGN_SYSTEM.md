@@ -17,9 +17,9 @@ Original four-test handoff: brain (cover, gut, clue, pattern, architect, master)
 ### Phone-only artwork import
 Upload `art-bundle.json` at the repository root. It contains version 1 and a `files` object mapping `<test-id>/<cover-or-result-id>.webp` to base64 WebP bytes. `npm run build` validates the known catalog IDs, copies the artwork into `dist/art`, and uses it in every locale. Missing artwork retains its existing vector fallback; no external hosting needed. A bundle may be expanded with result artwork later. Do not commit generated images as fake placeholders or claim an image is live until the bundle is present.
 
-## Artwork still needed
+## Expanded collection artwork
 
-These 59 files use the vector fallback today. Add each one to `art-bundle.json` as `<test-id>/<id>.webp`, or place it at `static/art/<test-id>/<id>.webp`. The build rejects a bundle name that does not match a test and result in the catalog. The current 29 files decode to about 1.6 MB, well under the 24 MB bundle limit, and each file may be up to 2 MB.
+These 59 cover and outcome illustrations ship in the bundle. Covers introduce the scenario. Outcome figures communicate a choice through a distinct pose and signature prop. The ledger keeper, heart-shield guardian and detail collector also have revised art.
 
 | Test | Category | Files |
 | --- | --- | --- |

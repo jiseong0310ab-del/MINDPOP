@@ -1275,3 +1275,16 @@ body[data-tone="dark"] .brand-word b { color:#bba6ff; }
   .topbar-actions .lang-pill > .i:first-child { display:none; }
   .topbar-actions .dex-pill { padding-inline:7px; }
 }
+
+/* Mascot identity: the selected cat-and-orbit mark, with a rounded, breathable logotype. */
+.brand { gap:9px; }
+.brand-word, .rcard-brand, .reveal-logo {
+  font-family:ui-rounded,"SF Pro Rounded","Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-weight:800; letter-spacing:.012em;
+}
+.brand-word b, .rcard-brand b, .reveal-logo b { font-weight:800; color:#7437d5; }
+.brand-mark { border-radius:9px; }
+.rcard-brand { display:inline-flex; align-items:center; gap:7px; }
+.rcard-brand::before { content:""; display:inline-block; width:25px; height:25px; flex:none; background:url('/favicon.svg') center/contain no-repeat; }
+body[data-tone="dark"] .brand-word b, .rcard.is-dark .rcard-brand b { color:#c1a6ff; }
+@media (max-width:374px) { .topbar-in .brand { gap:6px; } }

@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#a66af7"/><stop offset=".48" stop-color="#7952ec"/><stop offset="1" stop-color="#5133cf"/>
-    </linearGradient>
-    <linearGradient id="orb" x1="0" y1="0" x2=".7" y2="1">
-      <stop stop-color="#fff"/><stop offset="1" stop-color="#c7b7ff"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="19" fill="url(#bg)"/>
-  <circle cx="21" cy="22" r="8.5" fill="url(#orb)"/>
-  <circle cx="38.5" cy="38" r="15" fill="url(#orb)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="tile"><rect width="64" height="64" rx="17"/></clipPath></defs><g clip-path="url(#tile)"><path fill="#241540" d="M0 0 L64 0 L64 64 L0 64 Z"/><path fill="#8144e9" d="M5 44 C4 38 15 34 27 34 C40 34 51 29 58 35 C65 43 50 55 34 57 C19 59 7 53 5 44 Z"/><path fill="#faf7ff" d="M10 42 C10 34 13 25 18 17 C22 11 26 14 32 22 C36 22 39 22 42 23 C47 16 50 13 53 19 C56 25 56 32 56 38 C56 49 44 52 32 52 C20 52 10 49 10 42 Z"/><path fill="#241540" d="M24 32 C21 32 21 34 21 37 L21 39 C21 43 26 43 26 39 L26 36 C26 33 26 32 24 32 Z"/><path fill="#241540" d="M40 31 C37 31 37 34 37 37 L37 39 C37 43 42 43 42 39 L42 35 C42 32 42 31 40 31 Z"/><path fill="#6d2fd4" d="M7 46 C14 52 26 51 40 44 C50 39 57 32 60 36 C64 43 51 55 36 57 C22 59 10 54 7 46 Z"/><path fill="#9b60f6" d="M7 45 C14 50 26 49 39 43 C51 37 56 33 60 35 C62 40 51 48 39 52 C24 57 13 54 7 45 Z"/><path fill="#faf7ff" d="M51 5 C52 11 55 13 61 14 C55 15 53 18 51 23 C50 17 47 15 42 14 C47 13 50 10 51 5 Z"/></g></svg>

@@ -103,11 +103,22 @@ function background(ctx, W, H, cat) {
   roundRect(ctx, 26, 26, W - 52, H - 52, 42); ctx.stroke();
 }
 
-function brand(ctx, x, y, size, ink, accent, family) {
-  ctx.textAlign = 'left'; ctx.font = `800 ${size}px ${FONTS.en}`;
+async function brand(ctx, x, y, size, ink, accent, family) {
+  // Same mascot asset as the site header. A failed image load must not block export.
+  if (typeof location !== 'undefined') {
+    try {
+      const mark = await loadArt('', '/favicon.svg', 64, 64);
+      const side = size * 1.08;
+      ctx.drawImage(mark, x, y - side * .82, side, side);
+      x += side + size * .18;
+    } catch { /* The wordmark is still readable without the icon. */ }
+  }
+  ctx.textAlign = 'left';
+  ctx.font = `800 ${size}px ui-rounded,"SF Pro Rounded","Avenir Next",${FONTS.en}`;
   ctx.fillStyle = ink; ctx.fillText('mind', x, y);
   const w = ctx.measureText('mind').width;
-  ctx.fillStyle = accent; ctx.fillText('pop.', x + w, y);
+  ctx.fillStyle = ink === '#f4efff' ? '#c1a6ff' : '#7437d5';
+  ctx.fillText('pop.', x + w + size * .025, y);
   return w + ctx.measureText('pop.').width;
 }
 
@@ -133,7 +144,7 @@ export async function drawResultCard(d) {
   background(ctx, W, H, d.cat);
   const pad = 80;
   const top = story ? 150 : 110;
-  brand(ctx, pad, top, story ? 58 : 50, ink, c.dark ? c.c2 : c.c1, fam);
+  await brand(ctx, pad, top, story ? 58 : 50, ink, c.dark ? c.c2 : c.c1, fam);
   pill(ctx, d.catName.toUpperCase(), W - pad, top - 8, story ? 30 : 26, c.dark ? '#ffffff1f' : '#ffffffcc', c.dark ? c.c2 : c.deep, fam);
 
   ctx.fillStyle = sub;
@@ -202,7 +213,7 @@ export async function drawProfileCard(d) {
   const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#f4f0ff'); g.addColorStop(0.5, '#ece6ff'); g.addColorStop(1, '#ffe7f0');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const pad = 80;
-  brand(ctx, pad, 110, 50, '#1d1830', '#6d4aff', fam);
+  await brand(ctx, pad, 110, 50, '#1d1830', '#6d4aff', fam);
   pill(ctx, d.level, W - pad, 102, 26, '#ffffffcc', '#4b2fd6', fam);
   ctx.fillStyle = '#1d1830';
   const tf = fit(ctx, d.title, { maxW: W - pad * 2, maxLines: 2, size: 84, min: 54, weight: 900, family: fam });

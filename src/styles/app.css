@@ -1213,3 +1213,19 @@ body[data-tone="dark"] #tabbar a[aria-current], body[data-tone="dark"] .dex-pill
   .result-first .rcard-test { margin-top:0; }
   .result-first .rcard-art { flex:1 1 0; width:100%; min-height:120px; aspect-ratio:auto; margin:6px auto 4px; }
 }
+
+/* Type: two roles, one family per language (the phone's own: Apple SD Gothic Neo for Korean,
+   Hiragino for Japanese, PingFang for Chinese, SF for English). Titles are heavy (800, or the
+   heaviest the face has) with tight, per-language leading; reading text (scenes, answers,
+   results) stays regular at 16px with open leading. Languages match weight and leading, not
+   letter shapes. Wide tracking is only for Latin capitals. */
+:root { --title-lh:1.3; --title-ls:-.03em; --text-lh:1.6; }
+:lang(en) { --title-lh:1.2; --title-ls:-.025em; --text-lh:1.55; }
+:lang(ja), :lang(zh-Hans), :lang(zh-Hant) { --title-lh:1.35; --title-ls:0; --text-lh:1.7; }
+h1, .discovery-head h1, .intro-copy h1, .lead-copy h2, .q-prompt, .rcard-name, .reveal-front h2, .shared-copy h2 {
+  font-weight:800; line-height:var(--title-lh); letter-spacing:var(--title-ls);
+}
+.scene-ctx, .intro-desc, .rsec p, .rcard-line { line-height:var(--text-lh); }
+:is(.eyebrow, .q-kicker, .event-tag, .chapter, .profile-level, .poster-category, .lead-label, .mock-src, .ad-label):is(:lang(ko), :lang(ja), :lang(zh-Hans), :lang(zh-Hant)) {
+  letter-spacing:.02em;
+}

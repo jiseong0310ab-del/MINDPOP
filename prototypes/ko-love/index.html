@@ -6,7 +6,43 @@ function heading(title){screen.replaceChildren();const h=document.createElement(
 function paragraph(t){const p=document.createElement('p');p.textContent=t;screen.append(p)}
 function button(t,action,primary=false){const b=document.createElement('button');b.textContent=t;if(primary)b.className='primary';b.onclick=action;screen.append(b)}
 function home(){heading('나는 어떻게 사랑할까?');paragraph('여덟 가지 연애 성향을 펼쳐 보세요. 내 경험과 닮은 부분이 있나요?');button('12가지 장면으로 내 성향 알아보기',()=>{answers=[];play()},true);names.forEach((n,i)=>{const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');s.textContent=n;p.textContent=summaries[i];d.append(s,p);screen.append(d)})}
-function play(){const i=answers.length;if(i===questions.length)return result();const [axis,q,a,b]=questions[i];heading(q);paragraph((i+1)+' / '+questions.length);const choices=[a,b];for(const k of (i%2?[1,0]:[0,1]))button(choices[k],()=>{answers.push(k);play()});if(i)button('이전 문항',()=>{answers.pop();play()})}
-function result(){const totals=axes.map(()=>[0,0]);answers.forEach((k,i)=>totals[questions[i][0]][k]++);const matches=names.map((_,i)=>i).filter(i=>totals.every((pair,j)=>pair[(i>>(2-j))&1]===Math.max(...pair)));heading(matches.length===1?names[matches[0]]:'여러 성향을 함께 쓰는 편이에요');matches.forEach(i=>paragraph((matches.length>1?names[i]+' · ':'')+summaries[i]));totals.forEach((pair,j)=>{const side=Number(pair[1]>pair[0]);paragraph(axes[j].map((label,k)=>label+' '+pair[k]+'회').join(' / '));const i=questions.findIndex(([axis],i)=>axis===j&&answers[i]===side);paragraph('내가 고른 장면 · '+questions[i][2+answers[i]])});button('성향 다시 둘러보기',home,true)}
+const followUps = [[0,"내일 중요한 일을 앞두고 긴장된다. 어떤 응원이 더 오래 마음에 남을까?","내가 준비해 온 과정을 짚어 주며 응원하는 목소리.","내가 편히 준비하도록 아침 식사를 챙겨 둔 손길."],[1,"다음 달부터 다른 동네에서 지내게 됐다. 요즘 가까워진 사람과 헤어지며 나는?","가기 전에 내 마음을 말하고 서로 어떻게 지내고 싶은지 묻는다.","이사한 뒤에도 자연스럽게 만나 보면서 어떤 사이가 편한지 알아간다."],[2,"함께 찍은 사진을 어디까지 공유할지 의견이 다르다. 일단 사진은 둘만 보기로 했다. 이제 나는?","서로 편한 선이 어디인지 지금 이야기해 보고 싶다.","내가 어떤 상황에서 불편한지 생각해 보고 나중에 이야기하고 싶다."]];
+function countVotes(items, responses) {
+  const votes = axes.map(() => [0, 0]);
+  items.forEach(([axis], index) => votes[axis][responses[index]]++);
+  return votes;
+}
+function route(responses) {
+  if (responses.length < questions.length) return questions;
+  const baseVotes = countVotes(questions, responses);
+  return questions.concat(followUps.filter(([axis]) => baseVotes[axis][0] === baseVotes[axis][1]));
+}
+function play() {
+  const items = route(answers);
+  const index = answers.length;
+  if (index === items.length) return result(items);
+  const [, prompt, ...choices] = items[index];
+  heading(prompt);
+  paragraph(index < questions.length ? (index + 1) + ' / ' + questions.length :
+    '두 방식 모두 고른 성향을 조금 더 알아볼게요. 추가 장면 ' +
+    (index - questions.length + 1) + ' / ' + (items.length - questions.length));
+  for (const side of (index % 2 ? [1, 0] : [0, 1])) {
+    button(choices[side], () => { answers.push(side); play(); });
+  }
+  if (index) button('이전 문항', () => { answers.pop(); play(); });
+}
+function result(items) {
+  const totals = countVotes(items, answers);
+  const sides = totals.map(([left, right]) => Number(right > left));
+  const profile = sides[0] * 4 + sides[1] * 2 + sides[2];
+  heading(names[profile]);
+  paragraph(summaries[profile]);
+  totals.forEach((pair, axis) => {
+    paragraph(axes[axis].map((label, side) => label + ' ' + pair[side] + '회').join(' / '));
+    const index = items.findLastIndex(([id], i) => id === axis && answers[i] === sides[axis]);
+    paragraph('내가 고른 장면 · ' + items[index][2 + answers[index]]);
+  });
+  button('성향 다시 둘러보기', home, true);
+}
 home();
 </script></html>

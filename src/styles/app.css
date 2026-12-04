@@ -655,6 +655,7 @@ body[data-tone="dark"] .lang-pill select option { color: #1b1630; }
   .play-aside { display: grid; gap: 14px; position: sticky; top: calc(var(--topbar-h) + 80px); padding: 20px; border-radius: var(--r-xl); background: linear-gradient(170deg, var(--cbg), var(--c2) 170%); text-align: center; font-weight: 700; font-size: 14px; color: var(--cink); }
   .page-play.is-dark .play-aside { background: linear-gradient(170deg, #2a2147, #161127); color: #e6defe; }
   .play-aside-art { width: 80%; margin: 0 auto; }
+  .play-aside-art > .char-img { display: block; width: 100%; height: auto; }
   .pdots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
   .pdots li { width: 9px; height: 9px; border-radius: 50%; background: rgba(27, 22, 48, .14); }
   .page-play.is-dark .pdots li { background: rgba(255, 255, 255, .16); }
@@ -1068,3 +1069,12 @@ body[data-tone="dark"] .share-row .btn-tonal{background:#21192f;color:#f3edff;bo
 }
 /* Short display lines: avoid a lone word or "式。" on the last line (progressive enhancement). */
 .rcard-name,.rcard-line,.q-prompt,.reveal-front h2,.reveal-front p,.tcard-title,.discovery-head h1{text-wrap:balance}
+
+@media (max-width: 599px) {
+  .filters { flex-wrap: wrap; overflow: visible; margin: 0; padding: 2px 0 10px; }
+  .fchip { padding-inline: 12px; }
+}
+@media (max-width: 599px) and (max-height: 820px) {
+  .discovery-head { margin: 4px 0 10px; }
+  .lead-visual { height: clamp(96px, calc(50svh - 230px), 170px); }
+}

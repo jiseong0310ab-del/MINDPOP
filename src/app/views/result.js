@@ -1,4 +1,4 @@
-import { esc, rich, icon, href, tt, rt, catVars, resultArt, testCard, catChip } from './common.js';
+import { esc, rich, icon, href, tt, rt, catVars, resultArt, testCard, topicChip } from './common.js';
 import { CATS } from '../config.js';
 import { adSlot } from '../ads.js';
 import { recommend } from '../profile.js';
@@ -9,7 +9,7 @@ import { board, seqStrip, cellSVG } from './play.js';
 export function resultCard(ctx, t, rid, scoreVal, cls = '') {
   const T = tt(ctx, t.id), R = rt(ctx, t.id, rid);
   return `<div class="rcard ${cls} ${CATS[t.cat].dark ? 'is-dark' : ''}" style="${catVars(t.cat)}">
-  <div class="rcard-top"><span class="rcard-brand">mind<b>pop.</b></span>${catChip(ctx, t.cat, 'chip-sm chip-on')}</div>
+  <div class="rcard-top"><span class="rcard-brand">mind<b>pop.</b></span>${topicChip(ctx, t.id, 'chip-sm chip-on')}</div>
   <p class="rcard-test">${esc(T.title)}</p>
   <div class="rcard-art">${resultArt(t, rid, { title: R.name, priority: true })}</div>
   ${scoreVal != null ? `<p class="rcard-score">${esc(ctx.t('result.score', { n: scoreVal, total: t.questions.length }))}</p>` : ''}
@@ -124,10 +124,11 @@ export function result(ctx, t, entry, res) {
   <div class="result-hero">
     <div class="result-first">
     ${resultCard(ctx, t, entry.r, t.kind === 'quiz' ? entry.s : null)}
+    <button class="btn btn-primary btn-block hero-send" type="button" data-action="native-share">${icon('send')}${esc(ctx.t('result.sendFriend'))}</button>
     </div>
   </div>
   <div class="result-body">
-    <section class="rsec rsec-summary"><h2>${icon('sparkles')}${esc(ctx.t('result.summary'))}</h2><p>${t.kind === 'quiz' && res ? esc(ctx.t('result.score',{n: res.count,total: res.total})) : rich(R.summary)}</p></section>
+    <section class="rsec rsec-summary"><h2>${icon('sparkles')}${esc(ctx.t('result.summary'))}</h2>${t.kind === 'quiz' && res ? `<p class="rsec-score">${esc(ctx.t('result.score',{n: res.count,total: res.total}))}</p>` : ''}<p>${rich(R.summary)}</p></section>
     ${answerPattern}
     ${evidence || (t.kind === 'quiz' ? '' : example)}
     ${t.kind === 'quiz' || !R.strengths?.length ? '' : `<div class="rsec-pair">

@@ -203,64 +203,45 @@ export async function drawResultCard(d) {
   return cv;
 }
 
-/** Collection profile card (4:5). d = { lang, title, level, sub, kws:[], svgs:[], host, tagline, n, total } */
-export async function drawProfileCard(d) {
-  const W = 1080, H = 1350;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d');
-  const fam = FONTS[d.lang] || FONTS.en;
-  try { await document.fonts.ready; } catch { /* ignore */ }
-  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#f4f0ff'); g.addColorStop(0.5, '#ece6ff'); g.addColorStop(1, '#ffe7f0');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  const pad = 80;
-  await brand(ctx, pad, 110, 50, '#1d1830', '#6d4aff', fam);
-  pill(ctx, d.level, W - pad, 102, 26, '#ffffffcc', '#4b2fd6', fam);
-  ctx.fillStyle = '#1d1830';
-  const tf = fit(ctx, d.title, { maxW: W - pad * 2, maxLines: 2, size: 84, min: 54, weight: 900, family: fam });
-  let y = drawLines(ctx, tf, W / 2, 250, 1.18);
-  ctx.fillStyle = '#4a4560';
-  const sf = fit(ctx, d.sub, { maxW: W - pad * 2, maxLines: 3, size: 36, min: 26, weight: 500, family: fam });
-  y = drawLines(ctx, sf, W / 2, y + 30, 1.45);
-  // keywords
-  ctx.font = `700 32px ${fam}`;
-  const kw = d.kws.map(k => '#' + k); let total = kw.reduce((a, k) => a + ctx.measureText(k).width + 56, -16);
-  let x = (W - total) / 2; const ky = y + 50;
-  for (const k of kw) { const w = ctx.measureText(k).width + 40; roundRect(ctx, x, ky - 42, w, 60, 30); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.fillStyle = '#4b2fd6'; ctx.textAlign = 'center'; ctx.fillText(k, x + w / 2, ky); x += w + 16; }
-  // character grid (up to 15). A two-line title with a three-line summary leaves less room,
-  // so cells shrink to keep the third row clear of the count line below.
-  const shown = d.svgs.slice(0, 15), cols = 5, rows = Math.max(1, Math.ceil(shown.length / cols));
-  const gy = ky + 60, room = H - 190 - gy;
-  const cell = Math.min(170, room / (1.05 * (rows - 1) + 1.1)), gx = (W - cols * cell) / 2;
-  const imgs = await Promise.all(shown.map((s,i) => loadArt(s, d.imagePaths?.[i], 340, 374).catch(() => null)));
-  imgs.forEach((img, i) => { if (img) containArt(ctx, img, gx + (i % cols) * cell, gy + Math.floor(i / cols) * (cell * 1.05), cell, cell * 1.1, d.boxes?.[i]); });
-  ctx.fillStyle = '#4a4560'; ctx.font = `700 30px ${fam}`; ctx.textAlign = 'center';
-  ctx.fillText(`${d.n} / ${d.total}`, W / 2, H - 150);
-  ctx.font = `600 28px ${fam}`; ctx.textAlign = 'left'; ctx.fillText(d.tagline, pad, H - 80);
-  ctx.textAlign = 'right'; ctx.font = `700 28px ${FONTS.en}`; ctx.fillText(d.host, W - pad, H - 80);
-  return cv;
-}
-
 export const canvasToBlob = cv => new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('toBlob failed'))), 'image/png'));
 
-/** A personal record of completed tests, not a composite personality diagnosis. */
+/**
+ * "나 사용설명서" export: one row per completed test with its art, name and one-liner.
+ * A personal record of results actually received, not a composite personality label.
+ * d = { lang, eyebrow, title, sub, note, rows:[{ test, result, line, score, svg, imagePath, box }], host }
+ */
 export async function drawHistoryCard(d) {
-  const W=1080,H=Math.max(900,270+d.rows.length*112);
-  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
-  const ctx=cv.getContext('2d'),fam=FONTS[d.lang]||FONTS.en;
-  try { await document.fonts.ready; } catch {}
-  ctx.fillStyle='#f8f7fb';ctx.fillRect(0,0,W,H);
-  await brand(ctx,72,90,42,'#211d2b','#7437d5',fam);
-  ctx.fillStyle='#211d2b';ctx.textAlign='left';ctx.font=`750 54px ${fam}`;ctx.fillText(d.title,72,170);
-  d.rows.forEach((r,i)=>{
-    const y=214+i*112;
-    ctx.fillStyle='#ffffff';ctx.fillRect(64,y,952,102);
-    ctx.fillStyle='#6f687b';
-    const t=fit(ctx,r.test,{maxW:900,maxLines:1,size:26,min:18,weight:500,family:fam});
-    drawLines(ctx,t,W/2,y+34,1.1);
-    ctx.fillStyle='#211d2b';
-    const v=fit(ctx,r.result+(r.score?' · '+r.score:''),{maxW:900,maxLines:1,size:37,min:19,weight:700,family:fam});
-    drawLines(ctx,v,W/2,y+79,1.1);
+  const W = 1080, pad = 64, rowH = 168, gap = 16, top = 330;
+  const H = Math.max(1080, top + d.rows.length * (rowH + gap) + 150);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), fam = FONTS[d.lang] || FONTS.en;
+  try { await document.fonts.ready; } catch { /* ignore */ }
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#f4f0ff'); g.addColorStop(0.55, '#f7f2ff'); g.addColorStop(1, '#ffe9f1');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  await brand(ctx, pad, 100, 44, '#1d1830', '#6d4aff', fam);
+  if (d.eyebrow) pill(ctx, d.eyebrow, W - pad, 92, 26, '#1d1830', '#ffffff', fam);
+  ctx.fillStyle = '#1d1830';
+  const tf = fit(ctx, d.title, { maxW: W - pad * 2, maxLines: 1, size: 84, min: 52, weight: 900, family: fam });
+  drawLines(ctx, tf, pad, 210, 1.1, { align: 'left' });
+  ctx.fillStyle = '#5b5470';
+  const sf = fit(ctx, d.sub || '', { maxW: W - pad * 2, maxLines: 2, size: 34, min: 24, weight: 600, family: fam });
+  drawLines(ctx, sf, pad, 268, 1.35, { align: 'left' });
+  const imgs = await Promise.all(d.rows.map(r => (r.svg || r.imagePath ? loadArt(r.svg, r.imagePath, 280, 300).catch(() => null) : null)));
+  d.rows.forEach((r, i) => {
+    const y = top + i * (rowH + gap), artW = 132, tx = pad + 28 + artW + 24, maxW = W - pad - 28 - tx;
+    roundRect(ctx, pad, y, W - pad * 2, rowH, 28); ctx.fillStyle = '#ffffff'; ctx.fill();
+    if (imgs[i]) containArt(ctx, imgs[i], pad + 22, y + 12, artW, rowH - 24, r.box);
+    ctx.fillStyle = '#7a7290';
+    drawLines(ctx, fit(ctx, r.test + (r.score ? ' · ' + r.score : ''), { maxW, maxLines: 1, size: 26, min: 18, weight: 600, family: fam }), tx, y + 46, 1.1, { align: 'left' });
+    ctx.fillStyle = '#1d1830';
+    drawLines(ctx, fit(ctx, r.result, { maxW, maxLines: 1, size: 42, min: 24, weight: 800, family: fam }), tx, y + 96, 1.1, { align: 'left' });
+    if (r.line) {
+      ctx.fillStyle = '#5b5470';
+      drawLines(ctx, fit(ctx, r.line, { maxW, maxLines: 1, size: 27, min: 18, weight: 500, family: fam }), tx, y + 140, 1.1, { align: 'left' });
+    }
   });
-  ctx.fillStyle='#6f687b';ctx.textAlign='center';ctx.font=`500 22px ${fam}`;ctx.fillText(d.host,W/2,H-30);
+  ctx.fillStyle = '#7a7290'; ctx.font = `500 24px ${fam}`; ctx.textAlign = 'left';
+  if (d.note) ctx.fillText(d.note, pad, H - 70);
+  ctx.textAlign = 'right'; ctx.font = `700 26px ${FONTS.en}`; ctx.fillText(d.host, W - pad, H - 70);
   return cv;
 }

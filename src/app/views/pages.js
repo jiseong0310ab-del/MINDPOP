@@ -1,30 +1,32 @@
-import { esc, rich, icon, href, tt, rt, catVars, catChip, testCard, coverArt, resultArt, testStatus, getTest } from './common.js';
-import { CATS, CAT_ORDER } from '../config.js';
+import { esc, rich, icon, href, tt, rt, catVars, testCard, coverArt, resultArt, testStatus, getTest } from './common.js';
+import { CATS, TOPICS, TOPIC_ORDER, TOPIC_CAT, TOPIC_ICON, CAT_TO_TOPIC, topicOf } from '../config.js';
 import { adSlot } from '../ads.js';
 
-function catFilter(ctx, active) {
-  const chip = (id, label, ic) => `<a class="fchip ${active === id ? 'is-on' : ''}" ${id === 'all' ? '' : `style="${catVars(id)}"`} href="${href(ctx.lang, '/tests/' + (id === 'all' ? '' : '?cat=' + id))}" data-filter="${id}" ${active === id ? 'aria-current="true"' : ''}>${ic ? icon(ic) : ''}${esc(label)}</a>`;
-  return `<div class="filters">${chip('all', ctx.t('home.allCats'), 'sparkles')}${CAT_ORDER.filter(c => ctx.tests.some(t => t.cat === c)).map(c => chip(c, ctx.t('cat.' + c + '.name'), CATS[c].icon)).join('')}</div>`;
+function topicFilter(ctx, active) {
+  const chip = (id, label, ic) => `<a class="fchip ${active === id ? 'is-on' : ''}" ${id === 'all' ? '' : `style="${catVars(TOPIC_CAT[id])}"`} href="${href(ctx.lang, '/tests/' + (id === 'all' ? '' : '?topic=' + id))}" data-filter="${id}" ${active === id ? 'aria-current="true"' : ''}>${ic ? icon(ic) : ''}${esc(label)}</a>`;
+  return `<div class="filters">${chip('all', ctx.t('home.allCats'), 'sparkles')}${TOPIC_ORDER.map(k => chip(k, ctx.t('topics.' + k), TOPIC_ICON[k])).join('')}</div>`;
 }
 
-function testGrid(ctx, cat, withAd) {
-  const list = ctx.tests.filter(t => cat === 'all' || t.cat === cat);
+/** Topic from ?topic=, or from an old ?cat= link. */
+export function activeTopic(query = {}) {
+  if (TOPIC_ORDER.includes(query.topic)) return query.topic;
+  return CAT_TO_TOPIC[query.cat] || 'all';
+}
+
+function testGrid(ctx, topic, withAd) {
+  const ids = topic === 'all' ? TOPIC_ORDER.flatMap(k => TOPICS[k]) : TOPICS[topic] || [];
+  const list = ids.map(id => getTest(ctx, id)).filter(Boolean);
   const ad = withAd ? adSlot('home-native', ctx.t('ads.label')) : '';
   return `<div class="tgrid" data-grid>${list.map((t, i) => testCard(ctx, t) + (ad && i === 3 ? ad : '')).join('')}</div>`;
 }
 
-function catIntro(ctx, cat) {
-  if (cat === 'all') return '';
-  return `<p class="cat-intro" style="${catVars(cat)}">${icon(CATS[cat].icon)}${esc(ctx.t('cat.' + cat + '.tag'))}</p>`;
+function topicIntro(ctx, topic) {
+  if (topic === 'all') return '';
+  return `<p class="cat-intro" style="${catVars(TOPIC_CAT[topic])}">${icon(TOPIC_ICON[topic])}${esc(ctx.t('topicTag.' + topic))}</p>`;
 }
 
-const topics = {
-  love: ['love', 'loop'],
-  relations: ['impression', 'charm'],
-  personality: ['shadow', 'fear'],
-  values: ['motive', 'moral'],
-  thinking: ['genius']
-};
+// The type library lists only tests that have browsable result types.
+const topics = Object.fromEntries(TOPIC_ORDER.map(k => [k, TOPICS[k].filter(id => !['brain', 'observe', 'gullible', 'novel', 'startup', 'restart'].includes(id))]).filter(([, ids]) => ids.length));
 
 export function topicLinks(ctx, active) {
   const keys = active === undefined ? Object.keys(topics) : ['all', ...Object.keys(topics)];
@@ -40,13 +42,7 @@ function exploreTabs(ctx, profilesActive) {
 }
 
 // Topic order is editorial, not a popularity claim. Existing test IDs and links stay intact.
-const homeTopics = {
-  personality: ['shadow','fear','novel'],
-  love: ['love','loop'],
-  relations: ['impression','charm'],
-  values: ['motive','moral','startup','restart'],
-  thinking: ['genius','brain','observe','gullible']
-};
+const homeTopics = TOPICS;
 export function nextUp(ctx) {
   const order = ['shadow','love','impression','motive','genius', ...Object.values(homeTopics).flat()];
   const tests = [...new Set(order)].map(id => getTest(ctx,id)).filter(Boolean);
@@ -113,7 +109,7 @@ export function profileDetail(ctx, t, rid) {
     }
   }
   const compare = other ? `<section class="rsec"><h2>${esc(ctx.t('discovery.compare'))}</h2><p>${rich(scene[0])}</p><dl><dt>${esc(R.name)}</dt><dd>${esc(scene[1])}</dd><dt><a data-link href="${href(ctx.lang,'/profiles/'+t.id+'/'+other.id+'/')}">${esc(T.r[other.id].name)}</a></dt><dd>${esc(scene[2])}</dd></dl></section>` : '';
-  const topic = Object.keys(topics).find(key => topics[key].includes(t.id));
+  const topic = topicOf(t.id);
   const draft = testStatus(ctx,t).kind === 'draft';
   return `<article class="page page-doc" style="${catVars(t.cat)}"><header class="page-head"><a data-link href="${href(ctx.lang,'/profiles/?topic='+topic)}">${esc(ctx.t('discovery.browse'))}</a><p>${esc(T.short)}</p><h1 class="profile-title">${profileIcon(t, rid)}<span>${esc(R.name)}</span></h1><p class="lead">${esc(R.line)}</p>
     <a class="btn btn-primary" data-link href="${href(ctx.lang,'/tests/'+t.id+'/play')}">${esc(ctx.t(draft ? 'home.continue' : 'discovery.start'))}</a></header>
@@ -130,24 +126,24 @@ export function profiles(ctx) {
     const t = getTest(ctx,id);
     return `<section class="section"><h2>${esc(tt(ctx,id).short)}</h2><ul class="topic-grid">${(t.relationship?.results || t.results).map(r => {
       const R = rt(ctx,id,r.id);
-      return `<li><a class="topic-card" data-link href="${href(ctx.lang,'/profiles/'+id+'/'+r.id+'/')}">${profileIcon(t,r.id)}<span><strong>${esc(R.name)}</strong><small>${rich(t.relationship ? R.summary.split(/(?<=[.!?。！？])\s*/u)[0] : R.line)}</small></span></a></li>`;
+      return `<li><a class="topic-card" data-link href="${href(ctx.lang,'/profiles/'+id+'/'+r.id+'/')}">${profileIcon(t,r.id)}<span><strong>${esc(R.name)}</strong><small>${rich(R.line)}</small></span></a></li>`;
     }).join('')}</ul></section>`;
   }).join('')}</div>`;
 }
 
 export function testsPage(ctx) {
-  const cat = CAT_ORDER.includes(ctx.route.query.cat) ? ctx.route.query.cat : 'all';
+  const topic = activeTopic(ctx.route.query);
   return `<div class="page page-tests">
 <header class="page-head"><p class="eyebrow">${esc(ctx.t('tests.eyebrow'))}</p><h1>${esc(ctx.t('tests.title'))}</h1><p class="lead">${esc(ctx.t('tests.sub', { n: ctx.tests.length }))}</p></header>
 ${exploreTabs(ctx,false)}
-${catFilter(ctx, cat)}
-<div data-cat-intro>${catIntro(ctx, cat)}</div>
+${topicFilter(ctx, topic)}
+<div data-cat-intro>${topicIntro(ctx, topic)}</div>
 <h2 class="sr-only">${esc(ctx.t('home.all'))}</h2>
-${testGrid(ctx, cat, true)}
+${testGrid(ctx, topic, true)}
 </div>`;
 }
 
-export { catIntro, testGrid };
+export { topicIntro, testGrid };
 
 export function intro(ctx, shared) {
   const t = getTest(ctx, ctx.route.testId); const T = tt(ctx, t.id);

@@ -12,6 +12,7 @@ import { loadContent } from './content.mjs';
 import { validate } from './validate.mjs';
 import { ogPath, ogStatus } from './og-jobs.mjs';
 import { outcomes } from '../src/app/love-edition.js';
+import { topicOf } from '../src/app/config.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(ROOT, process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'dist');
@@ -175,7 +176,7 @@ for (const { code: lang } of LANGS) {
     }
     const T = L.tests[test.id];
     ctx = mkctx(lang, { name: 'intro', testId: test.id, query: {} });
-    put(`/tests/${test.id}/`, page({ lang, rel: `/tests/${test.id}/`, title: fmt(T.title), desc: T.seo, routeName: 'intro', tone: CATS[test.cat].dark ? 'dark' : 'light', body: P.intro(ctx, null), boot: true,
+    put(`/tests/${test.id}/`, page({ lang, rel: `/tests/${test.id}/`, title: t('meta.testTitleFmt', { title: T.title, kw: t('seo.' + topicOf(test.id)) }), desc: T.seo, routeName: 'intro', tone: CATS[test.cat].dark ? 'dark' : 'light', body: P.intro(ctx, null), boot: true,
       og: { title: T.title, image: ogImage(lang, test.id) },
       jsonld: { '@context': 'https://schema.org', '@type': 'WebPage', name: T.title, description: T.seo, inLanguage: LANGS.find(l => l.code === lang).hreflang, isPartOf: { '@type': 'WebSite', name: 'MindPop', url: abs('/' + lang + '/') },
         breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'MindPop', item: abs('/' + lang + '/') }, { '@type': 'ListItem', position: 2, name: t('nav.tests'), item: abs('/' + lang + '/tests/') }, { '@type': 'ListItem', position: 3, name: T.title }] } } }));

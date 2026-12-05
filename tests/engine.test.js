@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { score, sanitizeAnswers, isComplete, firstUnanswered, tierFor, validShared, sharePath, hudState } from '../src/app/engine.js';
 import { normalize, migrateV1, recordResult, empty } from '../src/app/store.js';
-import { buildProfile, recommend, traitScores } from '../src/app/profile.js';
+import { recommend } from '../src/app/profile.js';
 
 const typeTest = {
   id: 'demo', kind: 'type',
@@ -135,7 +135,7 @@ test('recordResult keeps history and flags new/changed', () => {
   assert.equal(r3.isNew, true);
 });
 
-test('profile traits are rule based and recommendations prefer unfinished related tests', () => {
+test('recommendations prefer unfinished related tests', () => {
   const tests = [
     { id: 't1', cat: 'shadow', related: ['t3', 't2'], featured: 1, results: [{ id: 'x', traits: ['bold', 'heart'] }] },
     { id: 't2', cat: 'shadow', related: [], results: [{ id: 'y', traits: ['observer', 'bold'] }] },
@@ -143,14 +143,6 @@ test('profile traits are rule based and recommendations prefer unfinished relate
     { id: 't4', cat: 'brain', related: [], results: [{ id: 'w', traits: ['guardian', 'maverick'] }] },
   ];
   const results = { t1: { r: 'x' }, t2: { r: 'y' } };
-  const sc = traitScores(tests, results);
-  assert.equal(sc.bold, 3);
-  assert.equal(sc.heart, 1);
-  assert.equal(sc.observer, 2);
-  const p = buildProfile(tests, results);
-  assert.equal(p.n, 2);
-  assert.equal(p.top, 'bold');
-  assert.equal(p.level, 0);
   const rec = recommend(tests, 't1', results, 3).map(t => t.id);
   assert.equal(rec[0], 't3');
   assert.ok(!rec.includes('t1'));

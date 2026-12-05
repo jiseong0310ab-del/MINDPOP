@@ -114,16 +114,16 @@ try {
           await page.locator('[data-action="close-modal"]').click();
         }
         const result=await page.evaluate(id=>JSON.parse(localStorage.getItem('mindpop:v2')).results[id],id);
-        const query='?r='+encodeURIComponent(result.r)+(result.s==null?'':'&s='+result.s);
+        const query=result.s==null?'':'?s='+result.s;
         const friend=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
-        try{const other=await friend.newPage();await other.goto(origin+'/en/tests/'+id+'/'+query);await other.locator('.shared-card').waitFor();assert.equal(await other.locator('.choice').count(),0);}finally{await friend.close();}
+        try{const other=await friend.newPage();await other.goto(origin+'/en/share/'+id+'/'+result.r+'/'+query);await other.locator('.shared-card').waitFor();assert.equal(await other.locator('.choice').count(),0);}finally{await friend.close();}
       }
       // A friend opens a shared link in a fresh browser: the first HTML carries the test's
       // preview, the result is shown, the same test starts in one tap, and the funnel events
       // record a new visitor arriving by link. Nothing is sent anywhere (no endpoint).
       const charm=TESTS.find(t=>t.id==='charm'), rid=charm.results[0].id, sharedPath='/ko/share/charm/'+rid+'/';
       const firstHTML=await (await fetch(origin+sharedPath)).text();
-      assert.ok(firstHTML.includes('<meta property="og:image" content="'+SITE.url+'/og/ko/charm/'+rid+'.jpg">'),'shared link HTML carries the test preview');
+      assert.ok(firstHTML.includes('<meta property="og:image" content="'+SITE.url+'/og/ko/charm/'+rid+'.jpg">'),'shared link HTML carries the result preview');
       assert.equal((await fetch(origin+'/og/ko/charm/'+rid+'.jpg')).status,200);
       const collectEvents=async p=>{await p.addInitScript(()=>{window.__events=[];addEventListener('mindpop:event',e=>window.__events.push(e.detail));});};
       const funnel=p=>p.evaluate(()=>window.__events.map(e=>[e.name,e.source||'',e.visitor||'',e.test||'']));

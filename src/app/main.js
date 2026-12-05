@@ -5,7 +5,7 @@ import { LANG_CODES, LANGS, SITE, matchLang, topicOf, MANUAL_ORDER } from './con
 import { score, sanitizeAnswers, firstUnanswered, validShared, sharePath, isComplete } from './engine.js';
 import * as store from './store.js';
 import { track } from './analytics.js';
-import { mountAds, maybeInterstitial } from './ads.js';
+import { mountAds, maybeInterstitial, syncPlayAd } from './ads.js';
 import { makeT, header, tabbar, footer, esc, icon, tt, rt, getTest, resultArt } from './views/common.js';
 import { home, profiles, profileDetail, hasProfiles, testsPage, intro, privacy, notFound, topicIntro, testGrid } from './views/pages.js';
 import { play as playView } from './views/play.js';
@@ -166,6 +166,7 @@ function render(opts = {}) {
   const t = r.testId ? getTest(ctx, r.testId) : null;
   if (r.name === 'play' && t) return renderPlay(true);
   play = null;
+  syncPlayAd(null);
   switch (r.name) {
     case 'home': html = home(ctx); break;
     case 'profile': html = profileDetail(ctx, t, r.profile); title = fmtTitle(rt(ctx,t.id,r.profile).name); desc = rt(ctx,t.id,r.profile).summary; break;
@@ -249,6 +250,7 @@ function renderPlay(full) {
   renderChrome();
   const main = $('#main');
   main.innerHTML = playView(ctx, play);
+  syncPlayAd(t.id, ctx.t('ads.label'));
   setTone();
   document.documentElement.classList.remove('booting');
   const T = tt(ctx, t.id);

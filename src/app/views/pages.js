@@ -62,7 +62,7 @@ export function home(ctx) {
 <header class="discovery-head"><h1 id="h-hero">${rich(ctx.t('home.heroTitle'))}</h1><p class="lead">${esc(ctx.t('home.heroSub'))}</p></header>
 ${d ? `<a class="resume-band home-resume" data-link href="${href(ctx.lang,'/tests/'+d.id+'/play')}"><span><small>${esc(ctx.t('home.continue'))}</small><strong>${esc(tt(ctx,d.id).short)}</strong></span><span>${esc(ctx.t('intro.resume',{n:ds.n,total:ds.total}))} ${icon('arrow-right')}</span></a>` : ''}
 <section class="lead-feature" style="${catVars(lead.cat)}" data-cat="${lead.cat}" data-test="${lead.id}" aria-labelledby="lead-title">
- <div class="lead-copy"><p class="lead-label"><span>${esc(ctx.t('home.featured'))}</span><span class="lead-time">${esc(ctx.t('card.min',{n:lead.minutes}))}</span></p><h2 id="lead-title">${esc(T.title)}</h2><p class="lead-hook">${esc(T.hook)}</p><a class="lead-cta" href="${href(ctx.lang,'/tests/'+lead.id+'/play')}" data-link>${esc(ctx.t(kind==='done'?'intro.retake':'home.startNow'))}${icon('arrow-right')}</a></div>
+ <div class="lead-copy"><p class="lead-label"><span>${esc(ctx.t('home.featured'))}</span><span class="lead-time">${esc(ctx.t('card.min',{n:lead.minutes}))}</span></p><h2 id="lead-title">${esc(T.title)}</h2><p class="lead-hook">${esc(T.siteHook || T.hook)}</p><a class="lead-cta" href="${href(ctx.lang,'/tests/'+lead.id+'/play')}" data-link>${esc(ctx.t(kind==='done'?'intro.retake':'home.startNow'))}${icon('arrow-right')}</a></div>
  <div class="lead-visual" aria-hidden="true">${coverArt(lead,{pedestal:false,priority:true})}</div>
 </section>
 ${adSlot('home-native',ctx.t('ads.label'))}
@@ -187,7 +187,7 @@ ${sharedHTML}
   <div class="intro-copy">
     <nav class="crumbs" aria-label="${esc(ctx.t('nav.breadcrumb'))}"><a href="${href(ctx.lang, '/tests/')}" data-link>${esc(ctx.t('nav.tests'))}</a>${icon('chevron-right')}<a href="${href(ctx.lang, '/tests/?topic=' + relatedTopic)}" data-link>${esc(ctx.t('topics.' + relatedTopic))}</a></nav>
     <h1>${esc(T.title)}</h1>
-    <p class="intro-hook">${esc(T.hook)}</p>
+    <p class="intro-hook">${esc(T.siteHook || T.hook)}</p>
     <ul class="intro-meta">
       <li>${icon('list-checks')}${esc(t.relationship && !ctx.state.drafts[t.id]?.a?.q1 ? ctx.t('topics.range') : ctx.t('card.q', { n: t.questions.length }))}</li>
       <li>${icon('clock')}${esc(ctx.t('card.min', { n: t.minutes }))}</li>

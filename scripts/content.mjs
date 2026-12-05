@@ -1,4 +1,5 @@
 import { addRelationshipEdition } from '../content/relationship/index.js';
+import { applyEditorial } from '../content/editorial/index.js';
 // Loads test structures and per-language locale files.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -40,16 +41,17 @@ export async function loadContent(root) {
   const LOCALES = {};
   for (const { code } of LANGS) {
     const dir = path.join(root, 'content/locales', code);
-    const ui = fs.existsSync(path.join(dir, 'ui.js')) ? (await imp(`content/locales/${code}/ui.js`)).default : null;
+    const ui = fs.existsSync(path.join(dir, 'ui.js')) ? structuredClone((await imp(`content/locales/${code}/ui.js`)).default) : null;
     const tests = {};
     for (const t of TESTS) {
       const f = path.join(dir, t.id + '.js');
-      if (fs.existsSync(f)) tests[t.id] = (await imp(`content/locales/${code}/${t.id}.js`)).default;
+      if (fs.existsSync(f)) tests[t.id] = structuredClone((await imp(`content/locales/${code}/${t.id}.js`)).default);
     }
     LOCALES[code] = { ui, tests };
   }
   const love = TESTS.find(t => t.id === "love");
   addRelationshipEdition(love, LOCALES);
+  applyEditorial(LOCALES);
   for (const result of love.relationship.results) { attach(result.art, love.id, result.id); fit(result.art); }
   return { TESTS, LOCALES, ART_FILES };
 }

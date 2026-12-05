@@ -41,12 +41,37 @@ function quizDetail(ctx, t, entry, res) {
     const correct = q.opts?.[q.correct];
     const highlight = item => item.i === correct?.i || !!correct?.color && item.c === correct.hex;
     const review = t.play === 'memory' && memoryScene
-      ? `<p>${esc(ctx.t('discovery.original'))}</p>${memoryScene.seq ? seqStrip(ctx, memoryScene.seq, highlight) : board(ctx, memoryScene, '', highlight)}${q.cmp ? board(ctx,q.cmp,'',highlight) : ''}` : '';
+      ? q.cmp && !memoryScene.seq && T.editorialReview
+        ? `<div class="editorial-memory"><div><b>${esc(ctx.t('editorial.before'))}</b>${board(ctx,memoryScene,'',highlight)}</div><div><b>${esc(ctx.t('editorial.after'))}</b>${board(ctx,q.cmp,'',highlight)}</div></div>`
+        : `<p>${esc(ctx.t('discovery.original'))}</p>${memoryScene.seq ? seqStrip(ctx, memoryScene.seq, highlight) : board(ctx, memoryScene, '', highlight)}${q.cmp ? board(ctx,q.cmp,'',highlight) : ''}`
+      : '';
     return `<details ${q.id === reviewId ? 'open' : ''} class="explain ${ok ? 'is-ok' : 'is-bad'}"><summary><span class="ex-mark">${icon(ok ? 'circle-check' : 'circle-x')}</span><span class="ex-q">${i + 1}. ${esc((Q.prompt || '').replace(/\*/g, ''))}</span>${icon('chevron-down', 'ex-caret')}</summary>
 <div class="ex-body">${review}${Q.card && typeof Q.card.body === 'string' ? `<p class="ex-context"><strong>${esc(Q.card.title || Q.card.user || '')}</strong> — ${esc(Q.card.body)}</p>` : Q.ctx ? `<p class="ex-context">${esc(Q.ctx.replace(/\*/g, ''))}</p>` : ''}<p><span class="ex-k">${esc(ctx.t('result.yourAnswer'))}</span>${mine ? cellOrText(mine) : '—'}</p>${ok ? '' : `<p><span class="ex-k">${esc(ctx.t('result.correct'))}</span>${cellOrText(q.correct)}</p>`}<p class="ex-why">${rich(Q.exp || '')}</p></div></details>`;
   }).join('');
   return `<section class="rsec"><h2>${icon('chart-column')}${esc(ctx.t('result.areas'))}</h2><ul class="areas">${areas}</ul><p class="fine">${esc(ctx.t('result.notIQ'))}</p></section>
 <section class="rsec"><h2>${icon('book-open')}${esc(ctx.t('result.answers'))}</h2><div class="explains">${rows}</div></section>`;
+}
+
+/** Show only an answer that was actually selected. A cue never affects scoring. */
+export function editorialEvidence(t, entry, res) {
+  if (!res || !entry?.a) return [];
+  const answered = t.questions.filter(q => Object.hasOwn(entry.a,q.id));
+  if (t.kind === 'quiz') return [];
+  if (['impression','restart','novel'].includes(t.id)) {
+    const later = t.id === 'impression' ? 1 : t.questions.length-1;
+    return [t.questions[0],t.questions[later]].filter(q=>q && answered.includes(q));
+  }
+  if (res.votes) {
+    // The largest margin is a representative axis, not a diagnosis.
+    const axes = res.votes.map(([l,r],axis)=>({axis, side:Number(r>l),margin:Math.abs(r-l)})).sort((a,b)=>b.margin-a.margin);
+    for (const {axis,side} of axes) {
+      const q = answered.find(q=>q.axis===axis && q.sides?.[entry.a[q.id]]===side && !['profile4','profile10','profile13'].includes(q.id));
+      if (q) return [q];
+    }
+    return [];
+  }
+  const q=answered.find(q=>q.c?.[entry.a[q.id]]===entry.r);
+  return q ? [q] : [];
 }
 
 export function result(ctx, t, entry, res) {
@@ -66,6 +91,14 @@ export function result(ctx, t, entry, res) {
     return `<li><span class="ev-scene">${esc(label)} · ${esc(Q.s || Q.ctx || Q.prompt || '')}</span><span class="ev-choice">${esc(choice)}</span>${changes ? `<small>${changes}</small>` : ''}</li>`;
   };
   const section = (key, html) => html ? `<section class="rsec"><h2>${esc(ctx.t(key))}</h2>${html}</section>` : '';
+  const featured = T.editorialReview ? editorialEvidence(t,entry,res) : [];
+  const firstWrong = res && t.kind === 'quiz' && t.questions.find(q=>q.id===res.wrong?.[0]);
+  const editorial = T.editorialReview && res ? `<section class="rsec editorial-result">
+    <h2>${esc(ctx.t(t.kind==='quiz'?(firstWrong?'editorial.revisit':'result.areas'):'editorial.evidence'))}</h2>
+    ${featured.length ? '<ul class="evidence">'+featured.map((q,i)=>row(q, ctx.t(featured.length===1?'editorial.choice':i===0?'editorial.first':'editorial.later'))).join('')+'</ul>' : ''}
+    ${firstWrong ? `<p class="editorial-question">${rich(T.q[firstWrong.id].prompt)}</p>` : ''}
+    <p class="editorial-note">${esc(T.editorialReview)}</p>
+  </section>` : '';
   let evidence = '';
   let answerPattern = '';
   if (res?.votes) {
@@ -77,7 +110,8 @@ export function result(ctx, t, entry, res) {
     evidence = section('result.why', (mixed ? `<p>${esc(ctx.t('discovery.mixed'))}</p>` : '') + res.votes.map((pair, axis) => {
       const side = Number(pair[1] > pair[0]);
       const q = t.questions.findLast(q => q.axis === axis && q.sides[entry.a[q.id]] === side);
-      return `<h3>${T.axes[axis].map((label, i) => esc(label) + ' · ' + pair[i]).join(' / ')}</h3><ul class="evidence">${row(q, ctx.t(['profile4','profile10','profile13'].includes(q.id) ? 'topics.receiving' : 'discovery.chosen'))}</ul>`;
+      const label = T.axes[axis].map((label, i) => esc(label) + ' · ' + pair[i]).join(' / ');
+      return `<h3>${label}</h3>${q && !featured.includes(q) ? '<ul class="evidence">'+row(q,ctx.t(['profile4','profile10','profile13'].includes(q.id) ? 'topics.receiving' : 'discovery.chosen'))+'</ul>' : ''}`;
     }).join(''));
   } else if (res?.totals) {
     const winner = entry.r;
@@ -89,8 +123,8 @@ export function result(ctx, t, entry, res) {
       (res.tied?.length>1?'<p class="fine">'+esc(ctx.t('discovery.tieNote'))+'</p>':''));
     const other = t.results.filter(r => r.id !== winner).sort((a,b) => res.totals[b.id] - res.totals[a.id])[0];
     const picks = t.questions.filter(q => q.c[entry.a[q.id]] === winner);
-    const rows = picks.slice(0,2).map(q => row(q, ctx.t('discovery.chosen'))).join('');
-    evidence = section('result.why', `<ul class="evidence">${rows}</ul><p>${rich(R.pattern || '')}</p>`);
+    const rows = picks.filter(q=>!featured.includes(q)).slice(0,2).map(q=>row(q,ctx.t('discovery.chosen'))).join('');
+    evidence = section('result.why', `${rows?'<ul class="evidence">'+rows+'</ul>':''}${R.pattern?'<p>'+rich(R.pattern)+'</p>':''}`);
     if (other && res.totals[other.id]) {
       const O = T.r[other.id];
       const q = t.questions.find(q => q.c[entry.a[q.id]] === other.id);
@@ -98,7 +132,7 @@ export function result(ctx, t, entry, res) {
       const alternate = comparison && T.q[comparison.id][Object.keys(comparison.c).find(k => comparison.c[k] === other.id)];
       evidence += section('discovery.other', `<h3>${esc(O.name)}</h3><p>${rich(O.line)}</p><ul class="evidence">${row(q, ctx.t('discovery.chosen'))}</ul>${alternate ? `<p>${esc(T.q[comparison.id].s)} · ${esc(R.name)}: ${esc(T.q[comparison.id][entry.a[comparison.id]])} / ${esc(O.name)}: ${esc(alternate)}</p>` : ''}`);
     }
-    if (['novel','impression','restart','startup'].includes(t.id)) {
+    if (['novel','impression','restart','startup'].includes(t.id) && featured.length < 2) {
       const last = t.id === 'impression' ? 1 : t.questions.length - 1;
       evidence += section('discovery.revisit', `<ul class="evidence">${row(t.questions[0], ctx.t(t.id === 'impression' ? 'discovery.early' : 'discovery.chosen'))}${row(t.questions[last], ctx.t(t.id === 'impression' ? 'discovery.late' : 'discovery.chosen'))}</ul>`);
     }
@@ -129,6 +163,7 @@ export function result(ctx, t, entry, res) {
   </div>
   <div class="result-body">
     <section class="rsec rsec-summary"><h2>${icon('sparkles')}${esc(ctx.t('result.summary'))}</h2>${t.kind === 'quiz' && res ? `<p class="rsec-score">${esc(ctx.t('result.score',{n: res.count,total: res.total}))}</p>` : ''}<p>${rich(R.summary)}</p></section>
+    ${editorial}
     ${answerPattern}
     ${evidence || (t.kind === 'quiz' ? '' : example)}
     ${t.kind === 'quiz' || !R.strengths?.length ? '' : `<div class="rsec-pair">

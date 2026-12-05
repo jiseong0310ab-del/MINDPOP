@@ -14,11 +14,11 @@ export default {
     "hook": "A joke breaks the silence. A drink gives a quiet friend a way into the conversation. Explore the gestures you choose."
   },
   "shadow": {
-    "short": "How I respond to uneasy moments",
-    "title": "How I respond to uneasy moments",
+    "short": "Under Pressure",
+    "title": "How do you react when things get awkward?",
     "intro": "When good news for a friend brings up mixed feelings, what do you do? Revisit your responses to uncomfortable moments.",
     "seo": "When good news for a friend brings up mixed feelings, what do you do? Revisit your responses to uncomfortable moments.",
-    "hook": "When good news for a friend brings up mixed feelings, what do you do? Revisit your responses to uncomfortable moments.",
+    "hook": "When a friend's success brings up mixed feelings, what do you do next?",
     "q": {
       "q1": {
         "a": "After congratulating them I open my résumé. Their news makes me want to try something too."
@@ -165,11 +165,11 @@ export default {
     }
   },
   "impression": {
-    "short": "Me at first and after we get close",
-    "title": "Me at first and after we get close",
+    "short": "First Impressions",
+    "title": "Who are you once people get to know you?",
     "intro": "Compare your own actions when meeting people and after getting to know them, in groups, chats and one-to-one plans.",
     "seo": "Compare your own actions when meeting people and after getting to know them, in groups, chats and one-to-one plans.",
-    "hook": "Compare your own actions when meeting people and after getting to know them, in groups, chats and one-to-one plans.",
+    "hook": "Compare your first impressions with the way you act around people you trust.",
     "q": {
       "q1": {
         "s": "First lunch with a group",
@@ -304,9 +304,11 @@ export default {
     }
   },
   "love": {
-    "intro": "Explore affection, pace and how you talk through conflict in twelve scenes. A follow-up appears when your answers are evenly split.",
-    "seo": "Explore affection, pace and how you talk through conflict in twelve scenes. A follow-up appears when your answers are evenly split.",
-    "hook": "Explore affection, pace and how you talk through conflict in twelve scenes. A follow-up appears when your answers are evenly split."
+    "intro": "Think about what you'd actually do when dating someone. Choose between two realistic responses in 12 everyday situations. Up to three follow-up questions help explore evenly split answers.",
+    "seo": "Free relationship style quiz: explore how you express affection, approach commitment and communicate through disagreements in 12–15 scenarios.",
+    "hook": "How you show affection, get closer and handle disagreements.",
+    "short": "Love Style",
+    "title": "What's your relationship style?"
   },
   "restart": {
     "intro": "Start a fictional year with three months of expenses. Compare an early and a late decision to see the strategy you used this time.",

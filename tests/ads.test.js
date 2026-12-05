@@ -19,6 +19,7 @@ test('display units respect their minimum width', () => {
   assert.equal(adsterraUnit('result-banner',299),null);
   assert.equal(adsterraUnit('result-banner',300).height,250);
   assert.equal(adsterraUnit('unknown',1000),null);
+  assert.equal(adsterraUnit('intro-banner',320),CONFIG.providers.adsterra.native);
 });
 test('each document contains its own approved-size embed configuration and no Social Bar', () => {
   for (const name of ['mobile','rectangle','desktop']) {
@@ -45,4 +46,12 @@ test('preview placeholders contain no external vendor script', () => {
     globalThis.location.search='?ads=off';
     assert.equal(adsActive(),false);
   } finally { delete globalThis.location; delete globalThis.sessionStorage; }
+});
+
+test('isolated creative monitors report content and errors without enabling Social Bar', () => {
+  const html=adsterraDocument(CONFIG.providers.adsterra.mobile);
+  assert.match(html,/mindpop-ad-content/);
+  assert.match(html,/mindpop-ad-runtime-error/);
+  assert.match(html,/MutationObserver/);
+  assert.ok(!html.includes(CONFIG.providers.adsterra.socialBar.src));
 });

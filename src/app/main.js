@@ -250,7 +250,7 @@ function renderPlay(full) {
   renderChrome();
   const main = $('#main');
   main.innerHTML = playView(ctx, play);
-  syncPlayAd(t.id, ctx.t('ads.label'));
+  syncPlayAd(t.id, ctx.t('ads.label'), play.i);
   setTone();
   document.documentElement.classList.remove('booting');
   const T = tt(ctx, t.id);

@@ -32,14 +32,14 @@ export function adsterraUnit(id, width) {
 // Each standard banner has its own atOptions global in an isolated document.
 export function adsterraDocument(unit) {
   const native = !unit.width;
-  const onLoad = "onload=\"parent.postMessage({kind:'mindpop-ad-script-loaded'},'*')\"";
+  const loaderAttributes = "data-mindpop-loader onload=\"parent.postMessage({kind:'mindpop-ad-script-loaded'},'*')\"";
   const body = native
-    ? '<div id="container-' + unit.key + '"></div><script async fetchpriority="high" data-cfasync="false" ' + onLoad + ' src="' + unit.src + '"><' + '/script>'
-    : '<script>window.atOptions=' + JSON.stringify({key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}}) + ';<' + '/script><script data-cfasync="false" ' + onLoad + ' src="' + unit.src + '"><' + '/script>';
+    ? '<div id="container-' + unit.key + '"></div><script async fetchpriority="high" data-cfasync="false" ' + loaderAttributes + ' src="' + unit.src + '"><' + '/script>'
+    : '<script>window.atOptions=' + JSON.stringify({key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}}) + ';<' + '/script><script data-cfasync="false" ' + loaderAttributes + ' src="' + unit.src + '"><' + '/script>';
   const monitor = `<script>
     const send = (kind, height) => parent.postMessage({kind,height}, '*');
     addEventListener('error', e => {
-      if (e.target && e.target.tagName === 'SCRIPT') send('mindpop-ad-error');
+      if (e.target?.matches?.('script[data-mindpop-loader]')) send('mindpop-ad-error');
       else if (e instanceof ErrorEvent) send('mindpop-ad-runtime-error');
     }, true);
     function inspect() {
@@ -145,26 +145,39 @@ export function mountAds(root = document) {
   }
 }
 
-// Keep the play ad outside #main, which is replaced for every question.
-// The same DOM/iframe stays mounted throughout the test, including language changes.
-let playKey = null;
-export function syncPlayAd(key, label = 'Advertisement') {
+// The footer lives outside the question DOM. Only a forward question transition
+// can retry a failed or still-unverified placement, once per play session.
+let playBanner = null;
+export function syncPlayAd(key, label = 'Advertisement', question = 0) {
   const id = 'mindpop-play-ad';
   let host = document.getElementById(id);
   if (!key || !adsActive() || !CONFIG.slots['sticky-footer'].enabled || document.documentElement.clientWidth < 320) {
-    host?.remove(); playKey=null; return;
-  }
-  if (host && playKey === key) {
-    const slot = host.querySelector('[data-ad]');
-    if (slot) {
-      slot.setAttribute('aria-label',label);
-      const caption=slot.querySelector('.ad-label'); if (caption) caption.textContent=label;
-    }
+    host?.remove();
+    playBanner = null;
     return;
   }
-  host?.remove();
-  host=document.createElement('div'); host.id=id; host.innerHTML=adSlot('sticky-footer',label);
-  document.body.appendChild(host); playKey=key;
+  if (!host || playBanner?.key !== key) {
+    host?.remove();
+    host = document.createElement('div');
+    host.id = id;
+    document.body.appendChild(host);
+    playBanner = { key, furthest: question, started: Date.now(), retried: false };
+  } else {
+    const slot = host.querySelector('[data-ad]');
+    const advanced = question > playBanner.furthest;
+    playBanner.furthest = Math.max(question, playBanner.furthest);
+    // An opaque provider iframe can contain either a paid banner or a blank response.
+    const unverified = slot?.dataset.adState === 'provider-frame' && Date.now() - playBanner.started >= 30000;
+    if (!advanced || playBanner.retried || !liveAllowed() || (slot && !unverified)) {
+      if (slot) {
+        slot.setAttribute('aria-label',label);
+        slot.querySelector('.ad-label').textContent = label;
+      }
+      return;
+    }
+    playBanner.retried = true;
+  }
+  host.innerHTML = adSlot('sticky-footer',label);
   mountAds(host);
 }
 // The supplied Social Bar is autonomous. Never pretend it implements an app-controlled cap.

@@ -47,6 +47,35 @@ try {
           await page.evaluate(()=>localStorage.removeItem('mindpop:v2'));
         }
       }
+      // An empty supplier frame on question one must not strand the play footer.
+      const adPage = await browser.newPage({ viewport: { width:390, height:844 }, reducedMotion:'reduce' });
+      try {
+        await adPage.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+        let wrappers = 0;
+        await adPage.route('**/*', async route => {
+          const url = new URL(route.request().url());
+          if (url.origin === origin) {
+            if (url.pathname.startsWith('/ad-review-frames/')) wrappers++;
+            return route.continue();
+          }
+          if (url.hostname !== 'bicea.org') return route.abort();
+          const tag = wrappers === 1
+            ? `document.write('<iframe src="https://bicea.org/empty" width="320" height="50"></iframe>')`
+            : 'document.body.appendChild(document.createElement("canvas"))';
+          return url.pathname === '/empty'
+            ? route.fulfill({contentType:'text/html',body:'<body></body>'})
+            : route.fulfill({contentType:'application/javascript',body:tag});
+        });
+        await adPage.goto(origin+'/ko/tests/love/play');
+        await adPage.locator('[data-ad-state="provider-frame"]').waitFor();
+        await adPage.clock.setFixedTime(new Date(Date.now()+31000));
+        await adPage.locator('[data-choice]').first().click();
+        await adPage.locator('[data-ad-state="content"]').waitFor();
+        await adPage.locator('[data-choice]').first().click();
+        await adPage.locator('.play-main[data-q="profile3"]').waitFor();
+        assert.equal(wrappers,2);
+      } finally { await adPage.close(); }
+
       // Relationship edition: all 15 prompts, five locales, four visible viewport sizes.
       // Choosing 'a' throughout makes every base axis 2:2, exercising all three tiebreakers.
       const loveContext = await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce'});

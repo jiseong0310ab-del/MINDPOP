@@ -1,5 +1,7 @@
 # MindPop self-discovery direction
 
+> **v0.17 voice note.** Self-discovery does not mean a neutral, counselling tone. The audience is young, so titles, hooks, result names and one-liners stay witty and shareable ([BRAND_VOICE.md](BRAND_VOICE.md)). Honesty rules stay: no invented statistics, no diagnosis. Other types inside one test are not collectibles; gathering one's results from different tests into the user manual (나 사용설명서) is encouraged.
+
 The product is a free personality, love-style and relationship test platform. Illustrations express outcomes; they are not collectibles. Preserve existing test IDs, URLs and local histories.
 
 ## This increment

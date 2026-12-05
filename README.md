@@ -1,6 +1,6 @@
 # MindPop
 
-Meet your other self. Fifteen free interactive tests in five categories with collectible characters, local progress and shareable result cards. Available in 한국어, English, 日本語, 简体中文 and 繁體中文. No account or paid API is required.
+Meet your other self. Fifteen free personality, love and relationship tests for a young audience, with witty result characters, local progress, shareable result cards and a personal user manual (나 사용설명서) that gathers your results. Available in 한국어, English, 日本語, 简体中文 and 繁體中文. No account or paid API is required.
 
 ## Local preview
 
@@ -16,6 +16,7 @@ node scripts/serve.mjs 3000
 
 ## Project guides
 
+- **[Brand voice](docs/BRAND_VOICE.md): read before writing any copy.** Agent rules live in [CLAUDE.md](CLAUDE.md).
 - [Development status](docs/DEVELOPMENT_STATUS.md) and [release roadmap](docs/ROADMAP.md)
 - [Browser QA results and commands](docs/QA_REPORT.md)
 - [Content authoring and scoring](docs/CONTENT_GUIDE.md)

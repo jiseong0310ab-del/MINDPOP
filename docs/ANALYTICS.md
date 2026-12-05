@@ -14,7 +14,7 @@
 | `shared_link_open` | A valid shared result link was opened | test, lang, source, visitor |
 | `shared_link_test_start` | That visit started the shared test | test, lang, source, visitor |
 | `next_test_start` | A test started from a result's recommendation | test, lang, source |
-| `collection_view` | The collection page is shown | lang |
+| `collection_view` | The user manual page (나의 결과) is shown | lang |
 
 - **source** is `shared` when the visit began on a shared link, otherwise `direct`.
 - **visitor** is `new` when the browser had no saved MindPop data when the visit began, otherwise `returning`. A friend opening a link for the first time is `new`. The sharer reopening their own link is `returning`.

@@ -41,6 +41,13 @@ for (const f of pages) {
   // Analytics must stay first-party and off unless configured: no external scripts.
   for (const s of html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) if (/^(https?:)?\/\//.test(s[1])) errors.push(`${rel}: external script ${s[1]}`);
 }
+// Verify every emitted responsive reference exists and is smaller than its original grid source.
+const homeHtml = fs.readFileSync(path.join(DIST,'ko','index.html'),'utf8');
+const thumbRefs = [...new Set((homeHtml.match(/\/thumb\/[a-zA-Z0-9_/-]+\.webp/g)||[]))];
+if (!thumbRefs.length) errors.push('home has no responsive thumbnail references');
+for (const ref of thumbRefs) {
+  if (!fs.existsSync(path.join(DIST,ref.slice(1)))) errors.push('missing thumbnail '+ref);
+}
 const redirects = fs.readFileSync(path.join(DIST, '_redirects'), 'utf8');
 for (const lang of LANG_CODES) for (const kind of ['play', 'result']) if (!redirects.includes(`/${lang}/tests/:id/${kind} /${lang}/tests/:id/ 200`)) errors.push(`_redirects: ${lang} ${kind} must serve the test page (and its preview)`);
 

@@ -151,7 +151,7 @@ export function result(ctx, t, entry, res) {
 /** Reveal overlay: card flip → character → "added to collection". Skippable by tap/Escape. */
 export function reveal(ctx, t, rid, scoreVal, isNew) {
   const R = rt(ctx, t.id, rid);
-  // The very first result introduces the collection; later ones just add to it.
+  // Show the analysis result; illustrations are supporting visuals, not rewards.
   const first = isNew && Object.keys(ctx.state.results).length === 1;
   return `<div class="reveal" role="dialog" aria-modal="true" aria-label="${esc(ctx.t('result.reveal'))}" style="${catVars(t.cat)}" data-action="close-reveal">
   <div class="reveal-rays" aria-hidden="true"></div>

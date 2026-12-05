@@ -21,41 +21,34 @@ for (const [lang, L] of Object.entries(LOCALES)) {
   }
   assert.ok(testsPage(ctx).includes('data-grid'));
   const d=collection(ctx);
-  for(const cat of ['brain','shadow','love','ambition','identity']) {
-   assert.equal(d.includes('id="h-'+cat+'"'),TESTS.some(t=>t.cat===cat));
-  }
+  assert.ok(d.includes(L.ui.collection.empty));
+  assert.ok(!d.includes('result-record') && !d.includes('profile-locked'));
   for(const t of TESTS) for(const r of t.results) {
    const html=resultCard(ctx,t,r.id,t.kind==='quiz'?r.min:null);
    assert.ok(html.includes('class="rcard-name"') && html.includes('class="rcard-line"') && !html.includes('result-orbit'));
   }
  });
 }
-test('home: one next test first, then each art style in its own section',()=>{
- for (const [lang, L] of Object.entries(LOCALES)) {
-  const ctx = {lang,L,t:makeT(L.ui),tests:TESTS,state:empty(),route:{name:'home',query:{}}};
-  const h = home(ctx);
-  // A first visit leads with the shadow test and starts it in one tap.
-  assert.ok(h.includes('data-test="shadow"'), lang);
-  assert.ok(h.includes('href="/'+lang+'/tests/shadow/play"'), lang);
-  assert.ok(h.includes(L.ui.home.startNow), lang);
-  // The collection is introduced after the first result, not before.
-  assert.ok(!h.includes('dex-strip') && !header(ctx).includes('dex-pill'), lang);
-  // Every test appears exactly once: the lead card or one grid card.
-  for (const t of TESTS) {
-   const n = (h.match(new RegExp('href="/'+lang+'/tests/'+t.id+'/"','g')) || []).length + (h.includes('data-test="'+t.id+'"') ? 1 : 0);
-   assert.equal(n, 1, lang + ' ' + t.id);
+test('home: topic discovery, compact lead, no collection rewards, separate resume',()=>{
+ for(const [lang,L] of Object.entries(LOCALES)){
+  const ctx={lang,L,t:makeT(L.ui),tests:TESTS,state:empty(),route:{name:'home',query:{}}};
+  const h=home(ctx);
+  assert.ok(h.includes('data-test="shadow"') && h.includes(L.ui.home.startNow),lang);
+  assert.ok(!h.includes('dex-strip') && !header(ctx).includes('dex-pill'),lang);
+  for(const key of ['personality','love','relations','values','thinking']){
+   assert.ok(h.includes('id="topic-'+key+'"') && h.includes(L.ui.topics[key]),lang);
   }
-  // Signature tests (character covers) and the rest (object covers) never share a grid.
-  const [feat, more] = h.split('more-grid');
-  for (const t of TESTS.filter(t => t.id !== 'shadow')) assert.equal(feat.includes('/tests/'+t.id+'/"'), !!t.featured, lang + ' ' + t.id);
-  // The second section's subtitle counts the cards in that section, not the whole catalog.
-  const n = (more.match(/class="tcard /g) || []).length;
-  assert.ok(h.includes(ctx.t('home.moreSub', { n })), lang);
-  for (const key of ['featuredSub', 'moreSub']) assert.doesNotMatch(L.ui.home[key].replace('{n}', ''), /\d|four|四/, lang + ' ' + key + ' hard-codes a count');
-  // After the first result: the next test leads, and the collection shows up.
-  const after = {...ctx, state:{...empty(), results:{shadow:{r:TESTS.find(t=>t.id==='shadow').results[0].id, t:1}}}};
-  const h2 = home(after);
-  assert.ok(h2.includes('data-test="brain"') && h2.includes('dex-strip') && header(after).includes('dex-pill'), lang);
+  for(const t of TESTS){
+   const n=(h.match(new RegExp('href="/'+lang+'/tests/'+t.id+'/"','g'))||[]).length+(h.includes('data-test="'+t.id+'"')?1:0);
+   assert.equal(n,1,lang+' '+t.id);
+  }
+  const t=TESTS.find(t=>t.id==='shadow');
+  const after={...ctx,state:{...empty(),results:{shadow:{r:t.results[0].id,t:1}},drafts:{brain:{a:{q1:'a'},t:2}}}};
+  const h2=home(after);
+  assert.ok(h2.includes('data-test="love"') && h2.includes('home-resume') && !header(after).includes('dex-pill'),lang);
+  const d=collection(after);
+  assert.equal((d.match(/result-record/g)||[]).length,1,lang);
+  assert.ok(!d.includes('profile-locked'),lang);
  }
 });
 test('intro: the start button comes before the details; a shared link leads with the friend',()=>{
@@ -80,7 +73,7 @@ test('result: "send to a friend" follows the card, before saving the image',()=>
   assert.ok(h.includes(L.ui.result.sendFriend), lang);
  }
 });
-test('reveal: the first result introduces the collection, later ones just add to it',()=>{
+test('reveal: first result explains saved results, later results announce analysis',()=>{
  for (const [lang, L] of Object.entries(LOCALES)) {
   const t = TESTS.find(x => x.id === 'shadow'), r = t.results[0].id;
   const one = {lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{shadow:{r,a:{},t:1}}}};

@@ -62,7 +62,7 @@ export function testCard(ctx, t, variant = '') {
     : st.kind === 'done' ? `<span class="tstat tstat-done">${icon('check')}${esc(ctx.t('card.done'))}</span>` : '';
   const compact = variant.includes('tcard-compact');
   return `<a class="tcard ${variant} ${CATS[t.cat].dark?'is-dark':''}" data-cat="${t.cat}" style="${catVars(t.cat)}" href="${href(ctx.lang,'/tests/'+t.id+'/')}" data-link>
-  <div class="tcard-art" aria-hidden="true">${coverArt(t,{pedestal:false})}</div>
+  <div class="tcard-art" aria-hidden="true">${coverArt(t,{pedestal:false,thumbnail:compact?'small':true})}</div>
   <div class="tcard-body">
     <div class="tcard-top"><span class="poster-category">${esc(ctx.t('cat.'+t.cat+'.name'))}</span>${status}</div>
     <h3 class="tcard-title">${esc(T.title)}</h3>
@@ -77,7 +77,6 @@ export function langSelect(ctx) {
 }
 
 export function header(ctx) {
-  const n = Object.keys(ctx.state.results).length;
   const cur = ['profile','profiles','intro','result','tests'].includes(ctx.route.name) ? 'explore' : ctx.route.name;
   return `<div class="topbar-in">
   <a class="brand" href="${href(ctx.lang)}" data-link aria-label="MindPop — ${esc(ctx.t('nav.home'))}"><span class="brand-mark" aria-hidden="true"><i></i></span><span class="brand-word">mind<b>pop.</b></span></a>
@@ -87,7 +86,6 @@ export function header(ctx) {
     <a href="${href(ctx.lang, '/collection/')}" data-link ${cur === 'collection' ? 'aria-current="page"' : ''}>${esc(ctx.t('discovery.history'))}</a>
   </nav>
   <div class="topbar-actions">
-    ${n ? `<a class="dex-pill" href="${href(ctx.lang, '/collection/')}" data-link aria-label="${esc(ctx.t('nav.collection'))} ${n}/${ctx.tests.length}">${icon('library')}<span><b data-dex-count>${n}</b>/${ctx.tests.length}</span></a>` : ''}
     ${cur === 'play' ? '' : langSelect(ctx)}
   </div>
 </div>`;
@@ -96,7 +94,7 @@ export function header(ctx) {
 export function tabbar(ctx) {
   const cur = ['profile','profiles','intro','result','tests'].includes(ctx.route.name) ? 'explore' : ctx.route.name;
   const item = (name, path, ic, label) => `<a href="${href(ctx.lang, path)}" data-link ${cur === name ? 'aria-current="page"' : ''}>${icon(ic)}<span>${esc(label)}</span></a>`;
-  return item('home', '/', 'house', ctx.t('nav.home')) + item('explore', '/profiles/', 'layout-grid', ctx.t('topics.explore')) + item('collection', '/collection/', 'library', ctx.t('discovery.history'));
+  return item('home', '/', 'house', ctx.t('nav.home')) + item('explore', '/profiles/', 'layout-grid', ctx.t('topics.explore')) + item('collection', '/collection/', 'user-round', ctx.t('discovery.history'));
 }
 
 export function footer(ctx) {

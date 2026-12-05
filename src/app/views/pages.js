@@ -21,7 +21,8 @@ function catIntro(ctx, cat) {
 const topics = {
   love: ['love', 'loop'],
   relations: ['impression', 'charm'],
-  values: ['motive', 'moral', 'shadow', 'fear'],
+  personality: ['shadow', 'fear'],
+  values: ['motive', 'moral'],
   thinking: ['genius']
 };
 
@@ -38,42 +39,44 @@ function exploreTabs(ctx, profilesActive) {
     `<a data-link href="${href(ctx.lang,path)}" ${profilesActive === (i === 0) ? 'aria-current="page"' : ''}>${esc(ctx.t(key))}</a>`).join('')}</nav>`;
 }
 
-/**
- * The one test the home page puts first: a test in progress, otherwise the first one not
- * finished yet (the shadow test, then the signature tests, then the catalog), otherwise the
- * shadow test again.
- */
+// Topic order is editorial, not a popularity claim. Existing test IDs and links stay intact.
+const homeTopics = {
+  personality: ['shadow','fear','novel'],
+  love: ['love','loop'],
+  relations: ['impression','charm'],
+  values: ['motive','moral','startup','restart'],
+  thinking: ['genius','brain','observe','gullible']
+};
 export function nextUp(ctx) {
-  const drafts = ctx.tests.filter(t => testStatus(ctx, t).kind === 'draft').sort((a, b) => (ctx.state.drafts[b.id].t || 0) - (ctx.state.drafts[a.id].t || 0));
-  if (drafts[0]) return { t: drafts[0], kind: 'draft', n: Object.keys(ctx.state.drafts[drafts[0].id].a).length };
-  const featured = ctx.tests.filter(t => t.featured).sort((a, b) => a.featured - b.featured);
-  const order = [...new Set([ctx.tests.find(t => t.id === 'shadow'), ...featured, ...ctx.tests].filter(Boolean))];
-  const fresh = order.find(t => !ctx.state.results[t.id]);
-  return fresh ? { t: fresh, kind: 'new' } : { t: order[0], kind: 'done' };
+  const order = ['shadow','love','impression','motive','genius', ...Object.values(homeTopics).flat()];
+  const tests = [...new Set(order)].map(id => getTest(ctx,id)).filter(Boolean);
+  const fresh = tests.find(t => !ctx.state.results[t.id] && testStatus(ctx,t).kind !== 'draft');
+  return {t:fresh || tests[0],kind:fresh?'new':'done'};
 }
-
 export function home(ctx) {
-  const up = nextUp(ctx), lead = up.t, T = tt(ctx, lead.id);
-  // Signature tests (character covers) and the rest (object covers) sit in separate grids so
-  // the two art styles never share a row.
-  const featured = ctx.tests.filter(t => t.featured && t !== lead).sort((a, b) => a.featured - b.featured);
-  const more = ctx.tests.filter(t => !t.featured && t !== lead);
-  const n = ctx.tests.filter(t => ctx.state.results[t.id]).length;
-  const next = [5, 10, 15].find(m => n < m && m <= ctx.tests.length);
-  const cta = up.kind === 'draft' ? ctx.t('intro.resume', { n: up.n, total: testStatus(ctx, lead).total }) : up.kind === 'done' ? ctx.t('intro.retake') : ctx.t('home.startNow');
-  const grid = (list, cls) => `<div class="discovery-grid ${cls}">${list.map(t => testCard(ctx, t, 'tcard-feature')).join('')}</div>`;
-  return `<div class="page page-home discovery">
-<div class="home-first"><header class="discovery-head"><h1 id="h-hero">${rich(ctx.t('home.heroTitle'))}</h1></header>
-<section class="lead-feature ${up.kind === 'draft' ? 'is-draft' : ''}" style="${catVars(lead.cat)}" data-cat="${lead.cat}" data-test="${lead.id}" aria-labelledby="lead-title">
- <div class="lead-visual" aria-hidden="true">${coverArt(lead, { pedestal: false, priority: true })}</div>
- <div class="lead-copy"><p class="lead-label">${esc(ctx.t('card.q', { n: lead.questions.length }))} · ${esc(ctx.t('card.min', { n: lead.minutes }))} · ${esc(ctx.t('home.point1'))}</p><h2 id="lead-title">${esc(T.title)}</h2><p class="lead-hook">${esc(T.hook)}</p>
- ${up.kind === 'draft' ? `<span class="mini-bar" aria-hidden="true"><i style="width:${up.n / testStatus(ctx, lead).total * 100}%"></i></span>` : ''}<a class="lead-cta" href="${href(ctx.lang, '/tests/' + lead.id + '/play')}" data-link>${esc(cta)}${icon('arrow-right')}</a></div>
-</section></div>
-<section class="section" aria-label="${esc(ctx.t('discovery.browse'))}"><h2>${esc(ctx.t('topics.heading'))}</h2><p class="lead">${esc(ctx.t('home.heroSub'))}</p>${topicLinks(ctx)}</section>
-${featured.length ? `<section class="section discover-featured" aria-labelledby="h-feat"><div class="sec-head"><div><h2 id="h-feat">${esc(ctx.t('home.featured'))}</h2><p>${esc(ctx.t('home.featuredSub'))}</p></div><a class="section-link" href="${href(ctx.lang, '/tests/')}" data-link>${esc(ctx.t('nav.tests'))}${icon('arrow-right')}</a></div>${grid(featured, '')}</section>` : ''}
-${more.length ? `<section class="section" id="all-tests" aria-labelledby="h-all"><div class="sec-head"><div><h2 id="h-all">${esc(ctx.t('home.more'))}</h2><p>${esc(ctx.t('home.moreSub', { n: more.length }))}</p></div></div>${grid(more, 'more-grid')}</section>` : ''}
-${n ? `<section class="section dex-strip" aria-labelledby="h-dex"><a class="dex-card" href="${href(ctx.lang, '/collection/')}" data-link><div class="dex-copy"><p class="eyebrow">${esc(ctx.t('home.dexEyebrow'))}</p><h2 id="h-dex">${esc(ctx.t('home.dexTitle'))}</h2><p class="dex-sub">${esc(ctx.t('home.dexProgress', { n, total: ctx.tests.length }))}${next ? ' · ' + esc(ctx.t('home.dexNext', { n: next - n })) : ''}</p><div class="dex-bar" role="progressbar" aria-label="${esc(ctx.t('home.dexTitle'))}" aria-valuemin="0" aria-valuemax="${ctx.tests.length}" aria-valuenow="${n}"><i style="width:${n / ctx.tests.length * 100}%"></i></div></div><div class="dex-faces" aria-hidden="true">${ctx.tests.map(t => { const r = ctx.state.results[t.id]; return `<span class="dex-face ${r ? 'is-got' : ''}" style="${catVars(t.cat)}">${r ? resultArt(t, r.r, { pedestal: false, crop: true }) : coverArt(t, { silhouette: true, pedestal: false, crop: true })}</span>`; }).join('')}</div><span class="dex-go">${icon('arrow-right')}</span></a></section>` : ''}
-${adSlot('home-native', ctx.t('ads.label'))}<p class="fine center">${icon('lock')}${esc(ctx.t('home.privacyNote'))}</p></div>`;
+  const {t:lead,kind} = nextUp(ctx), T = tt(ctx,lead.id);
+  const drafts = ctx.tests.filter(t=>testStatus(ctx,t).kind==='draft').sort((a,b)=>(ctx.state.drafts[b.id].t||0)-(ctx.state.drafts[a.id].t||0));
+  const d = drafts[0], ds = d && testStatus(ctx,d);
+  const section = (key,ids) => {
+    const list = ids.map(id=>getTest(ctx,id)).filter(t=>t && t!==lead);
+    if (!list.length) return '';
+    return `<section class="section topic-section" id="topic-${key}" aria-labelledby="h-${key}"><div class="sec-head"><h2 id="h-${key}">${esc(ctx.t('topics.'+key))}</h2></div><div class="discovery-grid topic-test-grid">${list.map(t=>testCard(ctx,t,'tcard-feature')).join('')}</div></section>`;
+  };
+  return `<div class="page page-home discovery home-personality">
+<header class="discovery-head"><h1 id="h-hero">${rich(ctx.t('home.heroTitle'))}</h1><p class="lead">${esc(ctx.t('home.heroSub'))}</p></header>
+<nav class="home-topic-nav" aria-label="${esc(ctx.t('topics.heading'))}">${Object.keys(homeTopics).map(key=>`<a href="#topic-${key}">${esc(ctx.t('topics.'+key))}</a>`).join('')}</nav>
+${d ? `<a class="resume-band home-resume" data-link href="${href(ctx.lang,'/tests/'+d.id+'/play')}"><span><small>${esc(ctx.t('home.continue'))}</small><strong>${esc(tt(ctx,d.id).short)}</strong></span><span>${esc(ctx.t('intro.resume',{n:ds.n,total:ds.total}))} ${icon('arrow-right')}</span></a>` : ''}
+<section class="lead-feature" style="${catVars(lead.cat)}" data-cat="${lead.cat}" data-test="${lead.id}" aria-labelledby="lead-title">
+ <div class="lead-copy"><p class="lead-label">${esc(ctx.t('home.featured'))} · ${esc(ctx.t('card.min',{n:lead.minutes}))}</p><h2 id="lead-title">${esc(T.title)}</h2><p class="lead-hook">${esc(T.hook)}</p><a class="lead-cta" href="${href(ctx.lang,'/tests/'+lead.id+'/play')}" data-link>${esc(ctx.t(kind==='done'?'intro.retake':'home.startNow'))}${icon('arrow-right')}</a></div>
+ <div class="lead-visual" aria-hidden="true">${coverArt(lead,{pedestal:false,priority:true})}</div>
+</section>
+${section('love',homeTopics.love)}
+${section('personality',homeTopics.personality)}
+${section('relations',homeTopics.relations)}
+${section('values',homeTopics.values)}
+${section('thinking',homeTopics.thinking)}
+<section class="section home-explore"><a class="btn btn-tonal btn-block" href="${href(ctx.lang,'/profiles/')}" data-link>${esc(ctx.t('discovery.browse'))}${icon('arrow-right')}</a></section>
+${adSlot('home-native',ctx.t('ads.label'))}<p class="fine center">${icon('lock')}${esc(ctx.t('home.privacyNote'))}</p></div>`;
 }
 
 export function hasProfiles(t) {

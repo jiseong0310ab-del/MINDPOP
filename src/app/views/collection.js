@@ -13,7 +13,7 @@ export function profileTitle(ctx, p) {
 }
 
 function profileCard(ctx, p) {
-  const next = [5, 10, 15].find(m => p.n < m && m <= p.total);
+
   if (p.level === 0) {
     return `<section class="profile profile-locked" aria-labelledby="h-prof"><div class="profile-lock">${icon('lock')}</div><div><p class="eyebrow">${esc(ctx.t('profile.eyebrow'))}</p><h2 id="h-prof">${esc(ctx.t('profile.lockedTitle'))}</h2><p>${esc(ctx.t('profile.lockedBody', { n: 5 - p.n }))}</p><div class="steps">${[5, 10, 15].filter(m=>m<=p.total).map(m => `<span class="${p.n >= m ? 'is-on' : ''}"><b>${m}</b>${esc(ctx.t('profile.step' + m))}</span>`).join('')}</div></div></section>`;
   }
@@ -34,7 +34,7 @@ function profileCard(ctx, p) {
     }
   }
   return `<section class="profile profile-l${p.level}" aria-labelledby="h-prof">
-  <div class="profile-head"><span class="profile-level">${icon(p.level === 3 ? 'crown' : p.level === 2 ? 'gem' : 'sparkles')}${esc(levelName)}</span>${next ? `<span class="profile-next">${esc(ctx.t('profile.nextAt', { n: next - p.n, m: next }))}</span>` : ''}</div>
+  <div class="profile-head"><span class="profile-level">${icon('user-round')}${esc(levelName)}</span></div>
   ${body}
   <div class="profile-actions"><button class="btn btn-primary btn-sm" type="button" data-action="save-profile">${icon('download')}${esc(ctx.t('profile.save'))}</button></div>
   <p class="status" role="status" data-status></p>
@@ -43,32 +43,23 @@ function profileCard(ctx, p) {
 
 export function collection(ctx) {
   const p = buildProfile(ctx.tests, ctx.state.results);
-  const pct = Math.round(p.n / p.total * 100);
-  const ring = `<div class="ring" style="--p:${pct}" role="img" aria-label="${esc(ctx.t('collection.progress', { n: p.n, total: p.total }))}"><span><b>${p.n}</b>/${p.total}</span></div>`;
-  const groups = CAT_ORDER.filter(c => ctx.tests.some(t => t.cat === c)).map(c => {
-    const list = ctx.tests.filter(t => t.cat === c);
-    const got = list.filter(t => ctx.state.results[t.id]).length;
-    return `<section class="dex-group" style="${catVars(c)}" aria-labelledby="h-${c}">
-  <div class="dex-ghead"><h2 id="h-${c}">${icon(CATS[c].icon)}${esc(ctx.t('cat.' + c + '.name'))}</h2><span>${got}/${list.length}</span></div>
-  <ul class="dex-grid">${list.map(t => {
-      const r = ctx.state.results[t.id];
-      const T = tt(ctx, t.id);
-      if (r) {
-        const R = rt(ctx, t.id, r.r);
-        return `<li><a class="slot is-got ${CATS[c].dark ? 'is-dark' : ''}" href="${href(ctx.lang, '/tests/' + t.id + '/result')}" data-link><span class="slot-art">${resultArt(t, r.r)}</span><span class="slot-name">${esc(R.name)}</span><span class="slot-test">${esc(T.short)}${r.s != null ? ' · ' + r.s + '/' + t.questions.length : ''}</span></a></li>`;
-      }
-      return `<li><a class="slot" href="${href(ctx.lang, '/tests/' + t.id + '/')}" data-link><span class="slot-art">${coverArt(t, { silhouette: true })}</span><span class="slot-name">${esc(T.short)}</span><span class="slot-test">${icon('play')}${esc(ctx.t('collection.start'))}</span></a></li>`;
-    }).join('')}</ul>
-</section>`;
-  }).join('');
+  const groups = [
+    ['personality',['shadow','fear','novel']], ['love',['love','loop']],
+    ['relations',['impression','charm']], ['values',['motive','moral','startup','restart']],
+    ['thinking',['genius','brain','observe','gullible']]
+  ];
+  const row = t => {
+    const r = ctx.state.results[t.id], T = tt(ctx,t.id);
+    const R = rt(ctx,t.id,r.r);
+    return `<li><a class="topic-card result-record" data-link href="${href(ctx.lang,'/tests/'+t.id+'/result')}"><span class="profile-icon" aria-hidden="true">${resultArt(t,r.r,{pedestal:false,crop:true})}</span><span><small>${esc(T.short)}</small><strong>${esc(R.name)}</strong><small>${esc(R.line || '')}</small></span>${icon('chevron-right')}</a></li>`;
+  };
   return `<div class="page page-collection">
-<header class="page-head"><h1>${esc(ctx.t('discovery.history'))}</h1></header>
-${ctx.tests.filter(t => ctx.state.drafts[t.id]).map(t => `<a class="topic-card" data-link href="${href(ctx.lang,'/tests/'+t.id+'/play')}"><strong>${esc(ctx.t('home.continue'))} · ${esc(tt(ctx,t.id).short)}</strong></a>`).join('')}
-${p.n ? `<section><h2>${esc(ctx.t('topics.recent'))}</h2><ul class="topic-grid">${[...p.done].sort((a,b) => ctx.state.results[b.test.id].t - ctx.state.results[a.test.id].t).map(({test:t,resultId}) =>
-  `<li><a class="topic-card" data-link href="${href(ctx.lang,'/tests/'+t.id+'/result')}"><span class="profile-icon" aria-hidden="true">${resultArt(t,resultId,{pedestal:false,crop:true})}</span><span><strong>${esc(rt(ctx,t.id,resultId).name)}</strong><small>${esc(tt(ctx,t.id).short)} · ${esc(ctx.t('intro.viewResult'))}</small></span></a></li>`).join('')}</ul></section>`
-  : `<h2>${esc(ctx.t('topics.heading'))}</h2>${topicLinks(ctx)}`}
-<details class="section"><summary>${esc(ctx.t('topics.archive'))}</summary>${groups}${ring}${profileCard(ctx, p)}</details>
-<section class="dex-data"><p>${icon('lock')}${esc(ctx.t('collection.local'))}</p><a class="btn btn-quiet btn-sm" href="${href(ctx.lang, '/privacy/')}" data-link>${icon('settings')}${esc(ctx.t('collection.manage'))}</a></section>
+<header class="page-head"><h1>${esc(ctx.t('discovery.history'))}</h1><p class="lead">${esc(ctx.t(p.n?'collection.sub':'collection.empty',{n:p.n}))}</p></header>
+${ctx.tests.filter(t=>ctx.state.drafts[t.id]).map(t=>`<a class="topic-card" data-link href="${href(ctx.lang,'/tests/'+t.id+'/play')}"><strong>${esc(ctx.t('home.continue'))} · ${esc(tt(ctx,t.id).short)}</strong></a>`).join('')}
+${groups.map(([key,ids])=>{const list=ids.map(id=>ctx.tests.find(t=>t.id===id)).filter(t=>t&&ctx.state.results[t.id]);return list.length?`<section class="section" aria-labelledby="h-${key}"><h2 id="h-${key}">${esc(ctx.t('topics.'+key))}</h2><ul class="topic-grid">${list.map(row).join('')}</ul></section>`:''}).join('')}
+${!p.n?`<a class="btn btn-primary" href="${href(ctx.lang,'/tests/')}" data-link>${esc(ctx.t('nav.tests'))}</a>`:''}
+${p.level>=1?`<details class="section"><summary>${esc(ctx.t('profile.eyebrow'))}</summary>${profileCard(ctx,p)}</details>`:''}
+<section class="dex-data"><p>${icon('lock')}${esc(ctx.t('collection.local'))}</p><a class="btn btn-quiet btn-sm" href="${href(ctx.lang,'/privacy/')}" data-link>${icon('settings')}${esc(ctx.t('collection.manage'))}</a></section>
 </div>`;
 }
 

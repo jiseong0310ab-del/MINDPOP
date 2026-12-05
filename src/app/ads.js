@@ -35,7 +35,7 @@ export function adsterraDocument(unit) {
   const onLoad = "onload=\"parent.postMessage({kind:'mindpop-ad-script-loaded'},'*')\"";
   const body = native
     ? '<div id="container-' + unit.key + '"></div><script async fetchpriority="high" data-cfasync="false" ' + onLoad + ' src="' + unit.src + '"><' + '/script>'
-    : '<script>var atOptions=' + JSON.stringify({key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}}) + ';<' + '/script><script data-cfasync="false" ' + onLoad + ' src="' + unit.src + '"><' + '/script>';
+    : '<script>window.atOptions=' + JSON.stringify({key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}}) + ';<' + '/script><script data-cfasync="false" ' + onLoad + ' src="' + unit.src + '"><' + '/script>';
   const monitor = `<script>
     const send = (kind, height) => parent.postMessage({kind,height}, '*');
     addEventListener('error', e => {
@@ -46,9 +46,13 @@ export function adsterraDocument(unit) {
       if (!document.body) return;
       const items = Array.from(document.body.querySelectorAll('iframe,img,video,canvas')).filter(el => {
         const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+        if (el.tagName === 'IFRAME' && !el.srcdoc && (!el.getAttribute('src') || el.src === 'about:blank')) return false;
         return r.width >= 30 && r.height >= 25 && s.display !== 'none' && s.visibility !== 'hidden' && (el.tagName !== 'IMG' || (el.complete && el.naturalWidth > 0));
       });
-      if (items.length) send('mindpop-ad-content', Math.ceil(Math.max(document.body.scrollHeight,...items.map(el=>el.getBoundingClientRect().bottom))));
+      if (!items.length) return;
+      // The browser cannot inspect the creative inside a provider-owned frame.
+      const kind = items.every(el => el.tagName === 'IFRAME') ? 'mindpop-ad-frame' : 'mindpop-ad-content';
+      send(kind, Math.ceil(Math.max(document.body.scrollHeight,...items.map(el=>el.getBoundingClientRect().bottom))));
     }
     addEventListener('DOMContentLoaded', () => {
       inspect();
@@ -100,9 +104,9 @@ function mountAdsterra(el, id) {
     if (kind === 'mindpop-ad-script-loaded') loaded = true;
     if (kind === 'mindpop-ad-runtime-error') runtimeError = true;
     if (kind === 'mindpop-ad-error' && !content) { fail('script blocked or failed'); return; }
-    if (kind === 'mindpop-ad-content') {
+    if (kind === 'mindpop-ad-content' || kind === 'mindpop-ad-frame') {
       content = true;
-      el.dataset.adState = 'content';
+      el.dataset.adState = kind === 'mindpop-ad-frame' ? 'provider-frame' : 'content';
       // Native creatives have varying height; never cut off their caption.
       if (!unit.height && Number.isFinite(e.data.height)) frame.height = Math.max(250,Math.min(800,Math.ceil(e.data.height)));
     }

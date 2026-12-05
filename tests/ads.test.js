@@ -79,3 +79,12 @@ test('a fresh ordinary visit requests ads without review state or storage consen
     delete globalThis.location;
   }
 });
+
+test('the provider can consume and delete its banner configuration', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const html = adsterraDocument(CONFIG.providers.adsterra.mobile);
+  const setup = html.match(/<script>([^<]*atOptions=[^<]+)<\/script>/)[1];
+  const result = runInNewContext('globalThis.window = globalThis;' + setup +
+    '(() => { "use strict"; return delete window.atOptions; })()');
+  assert.equal(result, true);
+});

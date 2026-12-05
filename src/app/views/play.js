@@ -1,6 +1,7 @@
 import { esc, rich, icon, tt, catVars, coverArt, href, langSelect } from './common.js';
 import { CATS, langTag } from '../config.js';
 import { choiceIds, hudState } from '../engine.js';
+import { socialText } from '../social.js';
 
 // ---------- puzzle visuals (language-neutral) ----------
 const SHAPES = {
@@ -150,9 +151,10 @@ export function play(ctx, s) {
   const dark = CATS[t.cat].dark || t.play === 'scene' && t.cat === 'shadow';
   const baseCount = t.axes ? t.relationship.base.length : n;
   const followUp = s.i >= baseCount;
-  const progressLabel = ctx.t(followUp ? 'topics.extra' : 'topics.question');
-  const step = followUp ? s.i + 1 - baseCount : s.i + 1;
-  const steps = followUp ? n - baseCount : baseCount;
+  const progressLabel = followUp ? socialText(ctx.lang, 'tieBreak') : ctx.t('topics.question');
+  const step = s.i + 1;
+  const steps = n;
+  const remaining = Math.max(0, n - step);
   const pct = Math.round(s.i / n * 100);
   let stage = '', choices = choicesHTML(ctx, t, q, Q, sel);
   const kicker = (txt, ic) => `<p class="q-kicker">${ic ? icon(ic) : ''}${esc(txt)}</p>`;
@@ -212,7 +214,7 @@ export function play(ctx, s) {
   return `<div class="page page-play mode-${t.play}${loveEdition ? ' mode-love-scene' : ''} ${dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
 <div class="play-bar">
   <button class="icon-btn" type="button" data-action="exit" aria-label="${esc(ctx.t('play.close'))}">${icon('x')}</button>
-  <div class="play-progress"><div class="pbar" role="progressbar" aria-label="${esc(ctx.t('play.progress'))}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${s.i}"><i style="width:${pct}%"></i></div><span class="pcount">${esc(progressLabel)} ${step}<span>/${steps}</span></span></div>
+  <div class="play-progress"><div class="pbar" role="progressbar" aria-label="${esc(ctx.t('play.progress'))}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${s.i}"><i style="width:${pct}%"></i></div><span class="pcount">${esc(progressLabel)} ${step}<span>/${steps}</span>${remaining ? `<small>${esc(socialText(ctx.lang,'remaining',{n:remaining}))}</small>` : ''}</span></div>
   <span class="play-name">${esc(T.short)}</span>
   ${langSelect(ctx)}
 </div>

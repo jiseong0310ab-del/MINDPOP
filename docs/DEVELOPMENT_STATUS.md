@@ -165,3 +165,5 @@ Native review is needed for all non-Korean copy written in this version (love ty
 - 연애 테스트 메시지 장면 6개(profile2·3·8·9·11·12)에 다섯 언어 대화를 채웠어요(`sceneMeta`). 말풍선이 대사를 보여 주는 장면은 화면용 장면 문장(`lead`)으로 중복을 없앴고, 채점용 장면 문장은 그대로예요. 말풍선 위 이름(나·상대·친구)은 `ui.play.love*`로 옮겼어요. 원어민 검토 필요: en, ja, zh-hans, zh-hant 대화.
 
 - Updated the advertising notice in all five languages for automatic Adsterra display requests.
+
+- Social loop and reading-comfort pass: friend-result comparison after a shared link, conversational share prompts and love-profile aliases in five languages, reduced intro spoilers, folded long result analysis, mood-based home entry points, manual headline pins and result-ID-only manual links, larger play text/touch targets and clearer tie-breaker progress. Analytics remains off by operator decision.

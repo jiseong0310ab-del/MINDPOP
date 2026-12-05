@@ -4,6 +4,7 @@ import { adSlot } from '../ads.js';
 import { recommend } from '../profile.js';
 import { choiceIds, hudState } from '../engine.js';
 import { board, seqStrip, cellSVG } from './play.js';
+import { socialText, resultAlias, compareLine } from '../social.js';
 
 /** The on-screen result card. Visually mirrors the exported PNG (see card.js). */
 export function resultCard(ctx, t, rid, scoreVal, cls = '') {
@@ -14,6 +15,7 @@ export function resultCard(ctx, t, rid, scoreVal, cls = '') {
   <div class="rcard-art">${resultArt(t, rid, { title: R.name, priority: true })}</div>
   ${scoreVal != null ? `<p class="rcard-score">${esc(ctx.t('result.score', { n: scoreVal, total: t.questions.length }))}</p>` : ''}
   <h1 class="rcard-name">${esc(R.name)}</h1>
+  ${resultAlias(ctx.lang,t.id,rid) ? `<p class="rcard-alias">${esc(socialText(ctx.lang,'nickname'))} · ${esc(resultAlias(ctx.lang,t.id,rid))}</p>` : ''}
   <p class="rcard-line">${esc(R.line)}</p>
 </div>`;
 }
@@ -153,18 +155,23 @@ export function result(ctx, t, entry, res) {
     }
   }
   const prev = (entry.prev || []).length ? `<div class="prev"><span>${esc(ctx.t('result.prev'))}</span>${entry.prev.map(p => `<span class="prev-chip">${esc(rt(ctx, t.id, p.r).name)}${p.s != null ? ' · ' + p.s : ''}</span>`).join('')}</div>` : '';
+  const friend = ctx.compare || null;
+  const friendResult = friend ? rt(ctx, t.id, friend.r) : null;
+  const compare = friendResult ? `<section class="rsec friend-compare" aria-labelledby="h-compare"><h2 id="h-compare">${icon('users')}${esc(socialText(ctx.lang,'compareTitle'))}</h2><div class="compare-grid"><div><small>${esc(socialText(ctx.lang,'friend'))}</small><strong>${esc(friendResult.name)}</strong><span>${esc(friendResult.line || '')}${friend.s != null ? ' · ' + friend.s + '/' + t.questions.length : ''}</span></div><div><small>${esc(socialText(ctx.lang,'me'))}</small><strong>${esc(R.name)}</strong><span>${esc(R.line || '')}${entry.s != null ? ' · ' + entry.s + '/' + t.questions.length : ''}</span></div></div><p class="compare-line">${esc(compareLine(ctx.lang,t,entry,friend))}</p></section>` : '';
   return `<div class="page page-result ${CATS[t.cat].dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
 <div class="result-grid">
   <div class="result-hero">
     <div class="result-first">
     ${resultCard(ctx, t, entry.r, t.kind === 'quiz' ? entry.s : null)}
-    <button class="btn btn-primary btn-block hero-send share-main" type="button" data-action="native-share">${icon('send')}${esc(ctx.t('result.sendFriend'))}</button>
+    <button class="btn btn-primary btn-block hero-send share-main" type="button" data-action="native-share">${icon('send')}${esc(friendResult ? socialText(ctx.lang,'sendCompare') : ctx.t('result.sendFriend'))}</button>
     </div>
   </div>
   <div class="result-body">
+    ${compare}
     <section class="rsec rsec-summary"><h2>${icon('sparkles')}${esc(ctx.t('result.summary'))}</h2>${t.kind === 'quiz' && res ? `<p class="rsec-score">${esc(ctx.t('result.score',{n: res.count,total: res.total}))}</p>` : ''}<p>${rich(R.summary)}</p></section>
     ${editorial}
     ${answerPattern}
+    <details class="result-more"><summary>${esc(socialText(ctx.lang,'moreDetail'))}${icon('chevron-down')}</summary><div class="result-more-body">
     ${evidence || (t.kind === 'quiz' ? '' : example)}
     ${t.kind === 'quiz' || !R.strengths?.length ? '' : `<div class="rsec-pair">
       <section class="rsec rsec-good"><h3>${icon('star')}${esc(ctx.t('result.strengths'))}</h3><ul>${(R.strengths || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></section>
@@ -172,6 +179,7 @@ export function result(ctx, t, entry, res) {
     </div>`}
     ${R.tip ? `<section class="rsec rsec-tip"><h3>${icon(t.cat === 'ambition' ? 'flask-conical' : 'lightbulb')}${esc(ctx.t(t.id === 'startup' ? 'result.experiment' : 'result.tip'))}</h3><p>${rich(R.tip)}</p></section>` : ''}
     ${t.kind === 'quiz' && res ? quizDetail(ctx, t, entry, res) : ''}
+    </div></details>
     <section class="rsec result-sharing" aria-label="${esc(ctx.t('result.shareGroup'))}">
     <div class="result-share-panel" role="group" aria-label="${esc(ctx.t('result.shareGroup'))}"><div class="share-row">
       <button class="btn btn-tonal" type="button" data-action="save-image" data-format="feed">${icon('download')}${esc(ctx.t('result.save'))}</button>

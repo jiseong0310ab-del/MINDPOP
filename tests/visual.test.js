@@ -5,7 +5,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { home, testsPage, intro } from '../src/app/views/pages.js';
 import { collection } from '../src/app/views/collection.js';
 import { resultCard, result, reveal } from '../src/app/views/result.js';
-import { makeT, header } from '../src/app/views/common.js';
+import { makeT, header, esc } from '../src/app/views/common.js';
 import { empty } from '../src/app/store.js';
 import { characterSVG } from '../src/app/character.js';
 import { drawResultCard, drawProfileCard } from '../src/app/card.js';
@@ -36,7 +36,7 @@ test('home: topic discovery, compact lead, no collection rewards, separate resum
   assert.ok(h.includes('data-test="shadow"') && h.includes(L.ui.home.startNow),lang);
   assert.ok(!h.includes('dex-strip') && !header(ctx).includes('dex-pill'),lang);
   for(const key of ['personality','love','relations','values','thinking']){
-   assert.ok(h.includes('id="topic-'+key+'"') && h.includes(L.ui.topics[key]),lang);
+   assert.ok(h.includes('id="topic-'+key+'"') && h.includes(esc(L.ui.topics[key])),lang);
   }
   for(const t of TESTS){
    const n=(h.match(new RegExp('href="/'+lang+'/tests/'+t.id+'/"','g'))||[]).length+(h.includes('data-test="'+t.id+'"')?1:0);

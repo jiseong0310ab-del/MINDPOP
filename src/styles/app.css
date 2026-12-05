@@ -1567,3 +1567,16 @@ body[data-route="play"]:has(#mindpop-play-ad [data-ad]) .toast { bottom:calc(110
   #mindpop-play-ad .ad-slot { min-height:110px !important; }
   body[data-route="play"]:has(#mindpop-play-ad [data-ad]) main { padding-bottom:calc(144px + env(safe-area-inset-bottom)); }
 }
+
+/* Live placements use the normal page surface. Stripes belong only to mock previews. */
+.ad-slot:not(:has(.ad-ph)) {
+  background:transparent; box-shadow:none; border:0; border-radius:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+}
+.ad-slot:not(:has(.ad-ph)) .ad-label {
+  position:static; align-self:flex-start; margin:0 0 6px; font-size:10px; line-height:14px;
+  font-weight:600; letter-spacing:0;
+}
+.ad-slot:not(:has(.ad-ph)) iframe { margin:0 auto !important; flex-shrink:0; }
+#mindpop-play-ad .ad-slot:not(:has(.ad-ph)) .ad-label { margin:2px 8px 3px; }
+#mindpop-play-ad:not(:has([data-ad])) { display:none; }

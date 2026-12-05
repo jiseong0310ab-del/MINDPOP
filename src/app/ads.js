@@ -61,9 +61,9 @@ export function adSlot(id, label = 'Advertisement') {
 
 export function adsterraUnit(id, width) {
   const p = CONFIG.providers.adsterra;
-  if (id === 'home-native' || id === 'next-native') return width >= 280 ? p.native : null;
+  if (id === 'home-native' || id === 'next-native' || id === 'intro-banner') return width >= 280 ? p.native : null;
   if (id === 'result-banner') return width >= 300 ? p.rectangle : null;
-  if (id === 'intro-banner' || id === 'sticky-footer') return width >= 728 ? p.desktop : width >= 320 ? p.mobile : null;
+  if (id === 'sticky-footer') return width >= 728 ? p.desktop : width >= 320 ? p.mobile : null;
   return null;
 }
 
@@ -74,7 +74,31 @@ export function adsterraDocument(unit) {
   const body = native
     ? '<div id="container-' + unit.key + '"></div><script async fetchpriority="high" data-cfasync="false" src="' + unit.src + '"><' + '/script>'
     : '<script>var atOptions=' + JSON.stringify({key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}}) + ';<' + '/script><script data-cfasync="false" src="' + unit.src + '"><' + '/script>';
-  return '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="origin"><style>html,body{margin:0;padding:0;overflow:hidden}body{font:14px system-ui}</style><script>addEventListener("error",function(e){if(e.target&&e.target.tagName==="SCRIPT")parent.postMessage("mindpop-ad-error","*")},true);addEventListener("load",function(e){if(e.target&&e.target.tagName==="SCRIPT"&&e.target.src)parent.postMessage("mindpop-ad-script-loaded","*")},true);<' + '/script></head><body>' + body + '</body></html>';
+  const monitor = `<script>
+    const send = (kind, height) => parent.postMessage({kind,height}, '*');
+    addEventListener('error', e => {
+      if (e.target && e.target.tagName === 'SCRIPT') send('mindpop-ad-error');
+      else if (e instanceof ErrorEvent) send('mindpop-ad-runtime-error');
+    }, true);
+    addEventListener('load', e => {
+      if (e.target && e.target.tagName === 'SCRIPT' && e.target.src) send('mindpop-ad-script-loaded');
+    }, true);
+    function inspect() {
+      if (!document.body) return;
+      const items = Array.from(document.body.querySelectorAll('iframe,img,video,canvas')).filter(el => {
+        const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+        return r.width >= 30 && r.height >= 25 && s.display !== 'none' && s.visibility !== 'hidden' && (el.tagName !== 'IMG' || (el.complete && el.naturalWidth > 0));
+      });
+      if (items.length) send('mindpop-ad-content', Math.ceil(Math.max(document.body.scrollHeight,...items.map(el=>el.getBoundingClientRect().bottom))));
+    }
+    addEventListener('DOMContentLoaded', () => {
+      inspect();
+      new MutationObserver(inspect).observe(document.body,{subtree:true,childList:true,attributes:true});
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(inspect).observe(document.body);
+      document.body.addEventListener('load',inspect,true);
+    });
+  <\/script>`;
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="origin"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}body{font:14px system-ui}</style>' + monitor + '</head><body>' + body + '</body></html>';
 }
 function mountAdsterra(el, id) {
   const width = Math.floor(el.clientWidth);
@@ -94,36 +118,35 @@ function mountAdsterra(el, id) {
       setTimeout(() => { if (!reviewActive()) el.remove(); }, Math.max(0,remaining)+50);
     } catch {}
   }
-  let loaded = false;
-  let status = null;
-  if (reviewing) {
-    status = document.createElement('small');
-    status.style.cssText = 'display:block;padding:4px 8px;font-size:11px;text-align:center;color:var(--ink-3);';
-    status.textContent = '광고 스크립트 연결 중… (' + id + ')';
-  }
+  let loaded = false, content = false, runtimeError = false;
+  let timer;
+  const fail = reason => {
+    window.removeEventListener('message',onMessage);
+    clearTimeout(timer);
+    if (reviewing) console.info('[MindPop ad review]',id,reason);
+    el.remove();
+  };
   const onMessage = e => {
-    if (e.source !== frame.contentWindow) return;
-    if (e.data === 'mindpop-ad-script-loaded') {
-      loaded = true;
-      if (status) status.textContent = '광고 스크립트 로드 성공 · 광고가 비어 있으면 미송출 또는 차단 가능';
-    }
-    if (e.data === 'mindpop-ad-error') {
-      if (status) { status.textContent = '광고 스크립트 로드 실패 · 브라우저 또는 네트워크 차단 가능'; frame.remove(); }
-      else el.remove();
-      window.removeEventListener('message',onMessage);
+    if (e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
+    const kind = e.data.kind;
+    if (kind === 'mindpop-ad-script-loaded') loaded = true;
+    if (kind === 'mindpop-ad-runtime-error') runtimeError = true;
+    if (kind === 'mindpop-ad-error' && !content) { fail('script blocked or failed'); return; }
+    if (kind === 'mindpop-ad-content') {
+      content = true;
+      el.dataset.adState = 'content';
+      // Native creatives have varying height; never cut off their caption.
+      if (!unit.height && Number.isFinite(e.data.height)) frame.height = Math.max(250,Math.min(800,Math.ceil(e.data.height)));
     }
   };
+  el.dataset.adState = 'loading';
   window.addEventListener('message',onMessage);
-  setTimeout(() => {
-    window.removeEventListener('message',onMessage);
-    if (!loaded && frame.isConnected) {
-      if (status) { status.textContent = '광고 스크립트 응답 없음 · 연결 또는 차단 확인 필요'; frame.remove(); }
-      else el.remove();
-    }
+  timer = setTimeout(() => {
+    if (!content) fail(runtimeError ? 'runtime error' : loaded ? 'script loaded but no creative element' : 'no script response');
+    else window.removeEventListener('message',onMessage);
   }, 15000);
   frame.srcdoc = adsterraDocument(unit);
   el.appendChild(frame);
-  if (status) el.appendChild(status);
 }
 let adsenseLoaded = false;
 function mountAdsense(el,id) {

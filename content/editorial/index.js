@@ -5,7 +5,7 @@ import hans from './zh-hans.js';
 import hant from './zh-hant.js';
 
 const editions = {ko,en,ja,'zh-hans':hans,'zh-hant':hant};
-const fields = new Set(['s','ctx','text','prompt','a','b','c','d','exp']);
+const fields = new Set(['s','ctx','text','prompt','study','a','b','c','d','exp']);
 export function applyEditorial(locales) {
   for (const [lang, {ui, tests}] of Object.entries(locales)) {
     const edition = editions[lang];

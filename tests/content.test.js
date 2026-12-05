@@ -89,3 +89,16 @@ test('rewritten questions keep their answers, options and type mappings', () => 
     assert.doesNotMatch(JSON.stringify(L.tests.brain.q) + JSON.stringify(L.tests.genius.q), /\bIQ\b|지능 지수|知能指数|智商/, lang);
   }
 });
+
+// The editorial pass must cover every existing result in every edition, without altering IDs or scoring.
+test('flagship editorial results cover all twenty original types in all five locales',()=>{
+  for(const [lang,L] of Object.entries(LOCALES))for(const id of ['shadow','impression','charm','motive']){
+    const t=TESTS.find(t=>t.id===id);
+    for(const r of t.results){
+      const R=L.tests[id].r[r.id];
+      assert.equal(R.editorial,true,lang+' '+id+' '+r.id);
+      assert.ok(R.summary && R.tip && R.strengths.length===2 && R.snags.length===2);
+      assert.equal(score(t,aimAt(t,r.id)).resultId,r.id);
+    }
+  }
+});

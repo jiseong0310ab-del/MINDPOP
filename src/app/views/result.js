@@ -75,9 +75,17 @@ export function result(ctx, t, entry, res) {
       return `<div class="axis-row"><div class="axis-labels"><span>${esc(labels[0])} <b>${a}</b></span><span><b>${b}</b> ${esc(labels[1])}</span></div><div class="axis-meter" role="img" aria-label="${esc(labels[0])}: ${a}, ${esc(labels[1])}: ${b}"><i style="width:${total?a/total*100:50}%"></i></div></div>`;
     }).join('')+'</div>');
     evidence = section('result.why', (mixed ? `<p>${esc(ctx.t('discovery.mixed'))}</p>` : '') + res.votes.map((pair, axis) => {
-      const side = Number(pair[1] > pair[0]);
-      const q = t.questions.findLast(q => q.axis === axis && q.sides[entry.a[q.id]] === side);
-      return `<h3>${T.axes[axis].map((label, i) => esc(label) + ' · ' + pair[i]).join(' / ')}</h3><ul class="evidence">${row(q, ctx.t(['profile4','profile10','profile13'].includes(q.id) ? 'topics.receiving' : 'discovery.chosen'))}</ul>`;
+      const dominant = Number(pair[1] > pair[0]);
+      const sides = Math.abs(pair[0]-pair[1])<=1 ? [dominant,1-dominant] : [dominant];
+      const examples = sides.map(side => {
+        // Choose an actual answer for each represented side; do not infer a trait from an unchosen option.
+        const candidates=t.questions.filter(q=>q.axis===axis&&q.sides[entry.a?.[q.id]]===side);
+        const q=candidates.find(q=>!['profile4','profile10','profile13'].includes(q.id))||candidates[0];
+        if(!q)return '';
+        const receiving=['profile4','profile10','profile13'].includes(q.id);
+        return row(q, T.axes[axis][side]+' · '+ctx.t(receiving?'topics.receiving':'discovery.chosen'));
+      }).join('');
+      return `<h3>${T.axes[axis].map(label=>esc(label)).join(' / ')}</h3><ul class="evidence" data-axis="${axis}">${examples}</ul>`;
     }).join(''));
   } else if (res?.totals) {
     const winner = entry.r;
@@ -90,13 +98,13 @@ export function result(ctx, t, entry, res) {
     const other = t.results.filter(r => r.id !== winner).sort((a,b) => res.totals[b.id] - res.totals[a.id])[0];
     const picks = t.questions.filter(q => q.c[entry.a[q.id]] === winner);
     const rows = picks.slice(0,2).map(q => row(q, ctx.t('discovery.chosen'))).join('');
-    evidence = section('result.why', `<ul class="evidence">${rows}</ul><p>${rich(R.pattern || '')}</p>`);
+    evidence = section('result.why', `<ul class="evidence">${rows}</ul>${R.editorial ? '' : `<p>${rich(R.pattern || '')}</p>`}`);
     if (other && res.totals[other.id]) {
       const O = T.r[other.id];
       const q = t.questions.find(q => q.c[entry.a[q.id]] === other.id);
       const comparison = t.questions.find(q => q.c[entry.a[q.id]] === winner && Object.values(q.c).includes(other.id));
       const alternate = comparison && T.q[comparison.id][Object.keys(comparison.c).find(k => comparison.c[k] === other.id)];
-      evidence += section('discovery.other', `<h3>${esc(O.name)}</h3><p>${rich(O.line)}</p><ul class="evidence">${row(q, ctx.t('discovery.chosen'))}</ul>${alternate ? `<p>${esc(T.q[comparison.id].s)} · ${esc(R.name)}: ${esc(T.q[comparison.id][entry.a[comparison.id]])} / ${esc(O.name)}: ${esc(alternate)}</p>` : ''}`);
+      evidence += section('discovery.other', `<h3>${esc(O.name)}</h3><p>${rich(O.line)}</p><ul class="evidence">${row(q, ctx.t('discovery.chosen'))}</ul>${alternate && !R.editorial ? `<p>${esc(T.q[comparison.id].s)} · ${esc(R.name)}: ${esc(T.q[comparison.id][entry.a[comparison.id]])} / ${esc(O.name)}: ${esc(alternate)}</p>` : ''}`);
     }
     if (['novel','impression','restart','startup'].includes(t.id)) {
       const last = t.id === 'impression' ? 1 : t.questions.length - 1;

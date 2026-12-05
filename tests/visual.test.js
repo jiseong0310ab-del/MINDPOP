@@ -7,6 +7,8 @@ import { collection } from '../src/app/views/collection.js';
 import { resultCard, result, reveal } from '../src/app/views/result.js';
 import { makeT, header, esc } from '../src/app/views/common.js';
 import { empty } from '../src/app/store.js';
+import { relationshipRoute } from '../src/app/love-edition.js';
+import { score } from '../src/app/engine.js';
 import { characterSVG } from '../src/app/character.js';
 import { drawResultCard, drawProfileCard } from '../src/app/card.js';
 const { TESTS, LOCALES } = await loadContent(fileURLToPath(new URL('../', import.meta.url)));
@@ -159,5 +161,27 @@ test('my results export is available after one test without invented aggregate t
  for(const [lang,L] of Object.entries(LOCALES)){
   const t=TESTS.find(t=>t.id==='brain');const ctx={lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{brain:{r:t.results[0].id,s:0,a:{},t:1}}},route:{name:'collection',query:{}}};
   const h=collection(ctx);assert.ok(h.includes('data-action="save-profile"') && h.includes('result-record'));assert.ok(!h.includes('profile-locked')&&!h.includes('tbars')&&!h.includes('history.exportNote'),lang);
+ }
+});
+
+test('love: close axes display actual evidence from both sides',()=>{
+ const t=TESTS.find(t=>t.id==='love');
+ const a={};
+ for(const q of t.relationship.base){
+   const n=t.relationship.base.filter(x=>x.axis===q.axis&&Object.hasOwn(a,x.id)).length;
+   a[q.id]=Object.keys(q.sides).find(k=>q.sides[k]===n%2);
+ }
+ const edition=relationshipRoute(t,a);
+ for(const q of edition.questions)if(!Object.hasOwn(a,q.id))a[q.id]=Object.keys(q.sides).find(k=>q.sides[k]===0);
+ const res=score(edition,a),entry={r:res.resultId,a,t:1};
+ assert.deepEqual(res.votes,[[3,2],[3,2],[3,2]]);
+ for(const [lang,L] of Object.entries(LOCALES)){
+   const ctx={lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{love:entry}},route:{name:'result',testId:'love',query:{}}};
+   const html=result(ctx,edition,entry,res);
+   for(let i=0;i<3;i++){
+     const section=html.split('data-axis="'+i+'">')[1]?.split('</ul>')[0];
+     assert.ok(section,lang+' axis '+i);
+     assert.equal((section.match(/class="ev-choice"/g)||[]).length,2,lang);
+   }
  }
 });

@@ -11,7 +11,79 @@ export default {
     "title": "What makes people feel comfortable around you?",
     "intro": "From awkward silences to group dinners, discover how you connect with others.",
     "seo": "From awkward silences to group dinners, discover how you connect with others.",
-    "hook": "From awkward silences to group dinners, discover how you connect with others."
+    "hook": "From awkward silences to group dinners, discover how you connect with others.",
+    "r": {
+      "warmth": {
+        "summary": "You tend to make room for how others feel. Your warmth works best when it includes your own needs, too.",
+        "pattern": "You tend to make room for how others feel. Your warmth works best when it includes your own needs, too.",
+        "strengths": [
+          "Listen to feelings",
+          "Notice small practical needs"
+        ],
+        "snags": [
+          "Put your energy last",
+          "Guess what help someone wants"
+        ],
+        "tip": "Ask a friend whether they want advice or simply someone to listen.",
+        "editorial": true
+      },
+      "mystery": {
+        "summary": "You tend to share selectively rather than rush closeness. Space can feel intriguing, but a small signal of interest helps others read you accurately.",
+        "pattern": "You tend to share selectively rather than rush closeness. Space can feel intriguing, but a small signal of interest helps others read you accurately.",
+        "strengths": [
+          "Take time to get to know people",
+          "Consider your words"
+        ],
+        "snags": [
+          "Leave interest unclear",
+          "Make others guess your intentions"
+        ],
+        "tip": "After an enjoyable conversation, send a simple message saying you would like to meet again.",
+        "editorial": true
+      },
+      "wildcard": {
+        "summary": "You bring playfulness or unexpected ideas to ordinary moments. Knowing when to switch from humour to listening makes that approach more flexible.",
+        "pattern": "You bring playfulness or unexpected ideas to ordinary moments. Knowing when to switch from humour to listening makes that approach more flexible.",
+        "strengths": [
+          "Ease awkwardness",
+          "Suggest new experiences"
+        ],
+        "snags": [
+          "Joke through serious moments",
+          "Change plans without checking"
+        ],
+        "tip": "When someone shares a problem, acknowledge how they feel before reaching for a joke.",
+        "editorial": true
+      },
+      "charisma": {
+        "summary": "You tend to help people move from uncertainty to a plan. Initiative feels most welcome when others still have a say.",
+        "pattern": "You tend to help people move from uncertainty to a plan. Initiative feels most welcome when others still have a say.",
+        "strengths": [
+          "Start a decision",
+          "Organise a next step"
+        ],
+        "snags": [
+          "Decide before hearing everyone",
+          "Take on too much responsibility"
+        ],
+        "tip": "Offer two options for the next outing and let the group choose.",
+        "editorial": true
+      },
+      "honest": {
+        "summary": "You often communicate what you actually think or feel. Directness is most useful when it comes with care and an appropriate moment.",
+        "pattern": "You often communicate what you actually think or feel. Directness is most useful when it comes with care and an appropriate moment.",
+        "strengths": [
+          "Make intentions clear",
+          "Give specific feedback"
+        ],
+        "snags": [
+          "Speak before someone is ready",
+          "Present an opinion as fact"
+        ],
+        "tip": "Ask whether feedback is wanted and start with your own perspective.",
+        "editorial": true
+      }
+    }
   },
   "shadow": {
     "short": "Under Pressure",
@@ -28,27 +100,82 @@ export default {
       "judge": {
         "name": "The standard setter",
         "line": "I look for the expectation that was missed.",
-        "summary": "You notice when expectations shift. This can prevent a repeat, though you may settle on an explanation before hearing the other person."
+        "summary": "You tend to notice the gap between an expectation and what happened. That can help you protect a boundary, provided you leave room for an explanation.",
+        "pattern": "You tend to notice the gap between an expectation and what happened. That can help you protect a boundary, provided you leave room for an explanation.",
+        "strengths": [
+          "Notice inconsistent behaviour",
+          "Think before reacting"
+        ],
+        "snags": [
+          "Settle on an explanation too soon",
+          "Leave expectations unspoken"
+        ],
+        "tip": "Write down what happened and what you inferred separately, then ask one open question.",
+        "editorial": true
       },
       "rival": {
         "name": "The self-starter",
         "line": "Comparison can prompt my next step.",
-        "summary": "Comparison prompted a next step. It can give you energy, though someone else’s pace can become your yardstick."
+        "summary": "Someone else's progress can prompt you to act on your own goals. Comparison is useful as a signal, not as a permanent measure of your worth.",
+        "pattern": "Someone else's progress can prompt you to act on your own goals. Comparison is useful as a signal, not as a permanent measure of your worth.",
+        "strengths": [
+          "Turn a comparison into a next step",
+          "Find fresh motivation"
+        ],
+        "snags": [
+          "Follow someone else's pace",
+          "Treat rest as falling behind"
+        ],
+        "tip": "Choose a target based on what you did last week, not on a friend's latest achievement.",
+        "editorial": true
       },
       "ledger": {
         "name": "The reciprocity keeper",
         "line": "I remember who put in the effort.",
-        "summary": "You noticed the effort on each side. That helps reveal an imbalance, though your expectations may be invisible until you voice them."
+        "summary": "You pay attention to the effort and follow-through on both sides of a relationship. Different people may express care in different ways.",
+        "pattern": "You pay attention to the effort and follow-through on both sides of a relationship. Different people may express care in different ways.",
+        "strengths": [
+          "Notice uneven responsibilities",
+          "Remember commitments"
+        ],
+        "snags": [
+          "Expect reciprocity without discussing it",
+          "Treat every small difference as a debt"
+        ],
+        "tip": "Name one recurring imbalance and ask for a specific change instead of waiting for it to be noticed.",
+        "editorial": true
       },
       "wall": {
         "name": "The space maker",
         "line": "I make room to think first.",
-        "summary": "You chose room to regroup. Time away can help, and naming when you will reconnect makes it easier for the other person to wait."
+        "summary": "You prefer to create space when an interaction gets complicated. A pause can help you respond thoughtfully, especially if the other person knows when you will return.",
+        "pattern": "You prefer to create space when an interaction gets complicated. A pause can help you respond thoughtfully, especially if the other person knows when you will return.",
+        "strengths": [
+          "Make room to reflect",
+          "Avoid reacting under pressure"
+        ],
+        "snags": [
+          "Let silence sound like rejection",
+          "Put off a difficult subject indefinitely"
+        ],
+        "tip": "Tell someone you need a pause and suggest a time to reconnect.",
+        "editorial": true
       },
       "control": {
         "name": "The organiser",
         "line": "When things get messy I name a manageable task.",
-        "summary": "You often organised the next steps. This can reduce confusion, though you may take on a task someone else wanted to do."
+        "summary": "You tend to turn a messy situation into manageable next steps. Planning works best when responsibility is shared rather than silently taken over.",
+        "pattern": "You tend to turn a messy situation into manageable next steps. Planning works best when responsibility is shared rather than silently taken over.",
+        "strengths": [
+          "Identify a practical next step",
+          "Reduce uncertainty through planning"
+        ],
+        "snags": [
+          "Take over without asking",
+          "Carry more than your share"
+        ],
+        "tip": "Before stepping in, ask whether the other person wants help planning or just wants to talk.",
+        "editorial": true
       }
     }
   },
@@ -191,7 +318,7 @@ export default {
         "a": "Laugh about a wrong turn and check the map.",
         "b": "Remember what someone couldn't eat last time.",
         "c": "Make a deadpan joke about our first lunch.",
-        "d": "Make sure everyone has a seat."
+        "d": "Keep the conversation friendly, but share personal details only gradually."
       },
       "q3": {
         "s": "An invitation to dinner",
@@ -227,7 +354,7 @@ export default {
         "a": "Enjoy the conversation, then mute notifications for a break.",
         "b": "Share an answer to a question someone asked ages ago.",
         "c": "Drop an inside joke with a straight face.",
-        "d": "Suggest a time to meet and adjust it if needed."
+        "d": "Realise I confidently suggested the wrong date, laugh about it and rearrange together."
       },
       "q7": {
         "s": "Our first walk together",
@@ -286,24 +413,74 @@ export default {
     },
     "r": {
       "cold": {
-        "summary": "You often chose to listen at first and share dry humour with familiar people.",
-        "pattern": "You often chose to listen at first and share dry humour with familiar people."
+        "summary": "You may take time to warm up, then reveal a dry sense of humour as you get comfortable. Quietness at first is not the same as lack of interest.",
+        "pattern": "You may take time to warm up, then reveal a dry sense of humour as you get comfortable. Quietness at first is not the same as lack of interest.",
+        "strengths": [
+          "Read a new situation before joining in",
+          "Use humour once rapport develops"
+        ],
+        "snags": [
+          "Seem uninterested at first",
+          "Have jokes misunderstood by strangers"
+        ],
+        "tip": "Ask one genuine question early in a new conversation.",
+        "editorial": true
       },
       "loner": {
-        "summary": "Your choices often paired reaching out with making time to recharge alone.",
-        "pattern": "Your choices often paired reaching out with making time to recharge alone."
+        "summary": "You can enjoy being social and still need time alone afterwards. Those preferences can coexist without making either version of you fake.",
+        "pattern": "You can enjoy being social and still need time alone afterwards. Those preferences can coexist without making either version of you fake.",
+        "strengths": [
+          "Initiate conversations",
+          "Recognise when you need a break"
+        ],
+        "snags": [
+          "Disappear without explaining",
+          "Overextend to meet expectations"
+        ],
+        "tip": "Before a gathering, decide when you want to leave and say a friendly goodbye.",
+        "editorial": true
       },
       "wall": {
-        "summary": "You chose to welcome people warmly while keeping space for privacy.",
-        "pattern": "You chose to welcome people warmly while keeping space for privacy."
+        "summary": "You can be friendly and welcoming without sharing much personal information at first. You prefer closeness to develop with trust.",
+        "pattern": "You can be friendly and welcoming without sharing much personal information at first. You prefer closeness to develop with trust.",
+        "strengths": [
+          "Make new people feel welcome",
+          "Choose what you disclose"
+        ],
+        "snags": [
+          "Have friendliness mistaken for intimacy",
+          "Keep your interest too hidden"
+        ],
+        "tip": "Share one small personal detail with someone you already feel comfortable around.",
+        "editorial": true
       },
       "detail": {
-        "summary": "You picked up on small preferences and used those details to reconnect later.",
-        "pattern": "You picked up on small preferences and used those details to reconnect later."
+        "summary": "You show interest through remembering small details and following up later. Attention can be a quiet form of connection.",
+        "pattern": "You show interest through remembering small details and following up later. Attention can be a quiet form of connection.",
+        "strengths": [
+          "Remember personal preferences",
+          "Follow up thoughtfully"
+        ],
+        "snags": [
+          "Care may go unnoticed",
+          "Assume a preference has not changed"
+        ],
+        "tip": "Ask whether a detail you remember is still true rather than treating it as fixed.",
+        "editorial": true
       },
       "clumsy": {
-        "summary": "You chose to suggest a direction and adjust together when things changed.",
-        "pattern": "You chose to suggest a direction and adjust together when things changed."
+        "summary": "You often suggest a direction, then adapt when a plan goes sideways. Taking initiative does not require having everything figured out.",
+        "pattern": "You often suggest a direction, then adapt when a plan goes sideways. Taking initiative does not require having everything figured out.",
+        "strengths": [
+          "Get plans moving",
+          "Adjust when circumstances change"
+        ],
+        "snags": [
+          "Appear more certain than you feel",
+          "Try to fix mistakes alone"
+        ],
+        "tip": "When suggesting a plan, name one uncertainty and invite someone else's input.",
+        "editorial": true
       }
     }
   },
@@ -420,7 +597,7 @@ export default {
         "ctx": "Feedback at the end of a course",
         "prompt": "Feedback at the end of a course — what matters most to me?",
         "a": "Hear how my proposal changed the course.",
-        "b": "Know which skills I can rely on later.",
+        "b": "Know the course will remain available at a reliable time.",
         "c": "Learn what was original about my work.",
         "d": "Hear how people saw my effort."
       },
@@ -446,7 +623,79 @@ export default {
     "short": "What Drives You",
     "title": "What really motivates you?",
     "hook": "Explore whether freedom, recognition, influence, creation or stability matters most to you.",
-    "seo": "Explore whether freedom, recognition, influence, creation or stability matters most to you."
+    "seo": "Explore whether freedom, recognition, influence, creation or stability matters most to you.",
+    "r": {
+      "freedom": {
+        "summary": "You value choice over how you spend time and approach work. Autonomy becomes more sustainable when it has a few dependable commitments around it.",
+        "pattern": "You value choice over how you spend time and approach work. Autonomy becomes more sustainable when it has a few dependable commitments around it.",
+        "strengths": [
+          "Look for flexible arrangements",
+          "Notice what limits your options"
+        ],
+        "snags": [
+          "Reject useful structure too quickly",
+          "Lose track of long-term plans"
+        ],
+        "tip": "Write down the free hours you want each week and the commitments you want to keep.",
+        "editorial": true
+      },
+      "recognition": {
+        "summary": "You feel motivated when contributions are seen and acknowledged. Recognition can inform growth without becoming the only measure of a worthwhile effort.",
+        "pattern": "You feel motivated when contributions are seen and acknowledged. Recognition can inform growth without becoming the only measure of a worthwhile effort.",
+        "strengths": [
+          "Seek useful feedback",
+          "Make contributions visible"
+        ],
+        "snags": [
+          "Lose motivation without a response",
+          "Favour visible work over important work"
+        ],
+        "tip": "Keep a private list of three things you finished this week and why each mattered.",
+        "editorial": true
+      },
+      "influence": {
+        "summary": "You value having a say in how outcomes are shaped. Influence is most constructive when others retain a voice.",
+        "pattern": "You value having a say in how outcomes are shaped. Influence is most constructive when others retain a voice.",
+        "strengths": [
+          "Notice how decisions are made",
+          "Look for practical leverage"
+        ],
+        "snags": [
+          "Overlook other people's autonomy",
+          "Wait for a formal role before acting"
+        ],
+        "tip": "Suggest one small improvement to a group process and ask the people affected for input.",
+        "editorial": true
+      },
+      "creation": {
+        "summary": "You enjoy turning ideas into something tangible. The satisfaction of finishing can be just as important as the excitement of starting.",
+        "pattern": "You enjoy turning ideas into something tangible. The satisfaction of finishing can be just as important as the excitement of starting.",
+        "strengths": [
+          "Make ideas concrete",
+          "Learn by building"
+        ],
+        "snags": [
+          "Move on to a new idea too early",
+          "Avoid finishing details"
+        ],
+        "tip": "Pick one project and define a small finished version you can deliver this week.",
+        "editorial": true
+      },
+      "security": {
+        "summary": "You value a dependable foundation that lets you make plans without constant uncertainty. Security can create room for exploration rather than rule it out.",
+        "pattern": "You value a dependable foundation that lets you make plans without constant uncertainty. Security can create room for exploration rather than rule it out.",
+        "strengths": [
+          "Prefer sustainable commitments",
+          "Check what resources are available"
+        ],
+        "snags": [
+          "Keep postponing until everything feels safe",
+          "Miss a manageable opportunity"
+        ],
+        "tip": "Define three conditions that make you feel secure and one low-stakes change you could try.",
+        "editorial": true
+      }
+    }
   },
   "novel": {
     "r": {

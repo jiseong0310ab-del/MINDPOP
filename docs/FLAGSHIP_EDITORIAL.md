@@ -1,0 +1,7 @@
+# Flagship content refinement
+
+Keep the original MindPop outcomes and scoring, no MBTI clone and no composite personality claim. The four original personality/relationship/motivation tests (shadow, impression, charm, motive) now have separately edited descriptions, two useful tendencies, two possible pitfalls and a concrete exercise for each of their five existing outcomes in each of five languages (100 outcome-localizations). Result names and short share captions are unchanged so this pass does not invalidate the new social preview fingerprints. On results, actual answer evidence replaces repeated generic pattern text; unchosen counterfactual options are omitted for the edited outcomes. Love's eight existing profiles retain their recent localized summaries and show examples from both sides of a close axis instead of a single dominant example.
+
+Corrected selected impression choices (friendly but private, confident yet fallible) and motive's security choice to match their existing mappings in five languages. These are wording changes, not a new scoring system. Older saved answers still map to their original result IDs; the displayed wording of these choices is updated. No diagnosis, population statistics or validated psychological accuracy is claimed.
+
+Remaining: native-speaker review, a full item-by-item pass of the other tests, production visual acceptance. This is an editorial first pass rather than a validated psychometric instrument.

@@ -58,15 +58,15 @@ export function home(ctx) {
     if (!list.length) return '';
     return `<section class="section topic-section" id="topic-${key}" aria-labelledby="h-${key}"><div class="sec-head"><h2 id="h-${key}">${esc(ctx.t('topics.'+key))}</h2></div><div class="discovery-grid topic-test-grid">${list.map(t=>testCard(ctx,t,'tcard-feature')).join('')}</div></section>`;
   };
-  return `<div class="page page-home discovery home-personality">
+  return `<div class="page page-home discovery home-personality${d ? ' has-resume' : ''}">
 <header class="discovery-head"><h1 id="h-hero">${rich(ctx.t('home.heroTitle'))}</h1><p class="lead">${esc(ctx.t('home.heroSub'))}</p></header>
-${adSlot('home-native',ctx.t('ads.label'))}
-<nav class="home-topic-nav" aria-label="${esc(ctx.t('topics.heading'))}">${Object.keys(homeTopics).map(key=>`<a href="#topic-${key}">${esc(ctx.t('topics.'+key))}</a>`).join('')}</nav>
 ${d ? `<a class="resume-band home-resume" data-link href="${href(ctx.lang,'/tests/'+d.id+'/play')}"><span><small>${esc(ctx.t('home.continue'))}</small><strong>${esc(tt(ctx,d.id).short)}</strong></span><span>${esc(ctx.t('intro.resume',{n:ds.n,total:ds.total}))} ${icon('arrow-right')}</span></a>` : ''}
 <section class="lead-feature" style="${catVars(lead.cat)}" data-cat="${lead.cat}" data-test="${lead.id}" aria-labelledby="lead-title">
- <div class="lead-copy"><p class="lead-label">${esc(ctx.t('home.featured'))} · ${esc(ctx.t('card.min',{n:lead.minutes}))}</p><h2 id="lead-title">${esc(T.title)}</h2><p class="lead-hook">${esc(T.hook)}</p><a class="lead-cta" href="${href(ctx.lang,'/tests/'+lead.id+'/play')}" data-link>${esc(ctx.t(kind==='done'?'intro.retake':'home.startNow'))}${icon('arrow-right')}</a></div>
+ <div class="lead-copy"><p class="lead-label"><span>${esc(ctx.t('home.featured'))}</span><span class="lead-time">${esc(ctx.t('card.min',{n:lead.minutes}))}</span></p><h2 id="lead-title">${esc(T.title)}</h2><p class="lead-hook">${esc(T.hook)}</p><a class="lead-cta" href="${href(ctx.lang,'/tests/'+lead.id+'/play')}" data-link>${esc(ctx.t(kind==='done'?'intro.retake':'home.startNow'))}${icon('arrow-right')}</a></div>
  <div class="lead-visual" aria-hidden="true">${coverArt(lead,{pedestal:false,priority:true})}</div>
 </section>
+${adSlot('home-native',ctx.t('ads.label'))}
+<nav class="home-topic-nav" aria-label="${esc(ctx.t('topics.heading'))}">${Object.keys(homeTopics).map(key=>`<a href="#topic-${key}">${esc(ctx.t('topics.'+key))}</a>`).join('')}</nav>
 ${section('love',homeTopics.love)}
 ${section('personality',homeTopics.personality)}
 ${section('relations',homeTopics.relations)}
@@ -167,12 +167,14 @@ export function intro(ctx, shared) {
     : `<a class="btn btn-primary btn-lg btn-block" href="${href(ctx.lang, '/tests/' + t.id + '/play')}" data-link data-action="start">${esc(shared && shared.ok ? ctx.t('intro.sharedCta') : res ? ctx.t('intro.retake') : ctx.t('intro.start'))}${icon('arrow-right')}</a>`;
   const mine = res ? `<a class="btn btn-tonal btn-block" href="${href(ctx.lang, '/tests/' + t.id + '/result')}" data-link>${icon('sparkles')}${esc(ctx.t('intro.viewResult'))}</a>` : '';
   const types = t.relationship?.results || t.results;
-  const options = t.kind === 'quiz' ? Object.values(T.areas).map(area => `<li>${esc(area)}</li>`).join('') :
+  const plainOptions = t.kind === 'quiz' || t.play === 'story';
+  const relatedTopic = topicOf(t.id);
+  const options = t.kind === 'quiz' ? Object.values(T.areas || {}).map(area => `<li>${esc(area)}</li>`).join('') :
     types.map(r => {
       const R = ctx.L.tests[t.id].r[r.id];
-      if (t.play === 'story' && R.teaser) return `<li>${esc(R.teaser)}</li>`;
+      if (t.play === 'story') return `<li>${esc(R.teaser || R.line || R.name)}</li>`;
       const link = hasProfiles(t) ? `<a data-link href="${href(ctx.lang,'/profiles/'+t.id+'/'+r.id+'/')}">${esc(ctx.t('discovery.compare'))}</a>` : '';
-      return `<li><details><summary>${profileIcon(t, r.id)}${esc(R.name)}</summary><p>${rich(R.summary)}</p>${link}</details></li>`;
+      return `<li><details><summary>${profileIcon(t, r.id)}<span class="possible-copy"><strong>${esc(R.name)}</strong>${R.line ? `<span>${esc(R.line)}</span>` : ''}</span>${icon('chevron-down','possible-caret')}</summary><div class="possible-detail"><p>${rich(R.summary)}</p>${link}</div></details></li>`;
     }).join('');
   // On a phone the first screen holds the start button: the friend's result (from a shared
   // link) or the cover, the title, and the button. The details follow below.
@@ -183,7 +185,7 @@ ${sharedHTML}
 <section class="intro-hero">
   ${fromFriend ? '' : `<div class="intro-art" aria-hidden="true"><span class="intro-glow"></span>${coverArt(t, { pedestal: false, priority: true })}</div>`}
   <div class="intro-copy">
-    <nav class="crumbs" aria-label="${esc(ctx.t('nav.breadcrumb'))}"><a href="${href(ctx.lang, '/tests/')}" data-link>${esc(ctx.t('nav.tests'))}</a>${icon('chevron-right')}<a href="${href(ctx.lang, '/tests/?cat=' + t.cat)}" data-link>${esc(ctx.t('cat.' + t.cat + '.name'))}</a></nav>
+    <nav class="crumbs" aria-label="${esc(ctx.t('nav.breadcrumb'))}"><a href="${href(ctx.lang, '/tests/')}" data-link>${esc(ctx.t('nav.tests'))}</a>${icon('chevron-right')}<a href="${href(ctx.lang, '/tests/?topic=' + relatedTopic)}" data-link>${esc(ctx.t('topics.' + relatedTopic))}</a></nav>
     <h1>${esc(T.title)}</h1>
     <p class="intro-hook">${esc(T.hook)}</p>
     <ul class="intro-meta">
@@ -198,7 +200,10 @@ ${sharedHTML}
 <div class="intro-body">
   ${fromFriend ? `<p class="fine shared-note">${icon('lock')}${esc(ctx.t('intro.sharedNote'))}</p>` : ''}
   <p class="intro-desc">${rich(T.intro)}</p>
-  <section class="possible" aria-labelledby="h-poss"><h2 id="h-poss">${esc(ctx.t(t.kind === 'quiz' ? 'result.areas' : t.play === 'story' ? 'mode.story' : 'discovery.browse'))}</h2><ul class="profile-options">${options}</ul></section>
+  <section class="possible" aria-labelledby="h-poss">
+    <div class="possible-heading">${t.play === 'story' ? '<span class="possible-prop" aria-hidden="true">'+icon('book-open')+'</span>' : ''}<h2 id="h-poss">${esc(ctx.t(t.kind === 'quiz' ? 'result.areas' : t.play === 'story' ? 'intro.storyTeasers' : 'intro.possibleTypes'))}</h2></div>
+    <ul class="profile-options ${plainOptions ? 'profile-options-plain' : 'profile-options-types'}">${options}</ul>
+  </section>
   ${adSlot('intro-banner', ctx.t('ads.label'))}
   <p class="fine">${icon('info')}${esc(ctx.t(t.kind === 'quiz' ? 'intro.noteQuiz' : 'intro.note'))}</p>
 </div>

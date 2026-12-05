@@ -40,13 +40,25 @@ try {
         await page.setViewportSize({width:w,height:h});
         for(const lang of LANG_CODES){
           const at=w+'×'+h+' '+lang;
-          await visit('/'+lang+'/');await inView('.lead-cta','home '+at);
+          await visit('/'+lang+'/?ads=preview');await inView('.lead-cta','home '+at);
+          assert.ok(await page.locator('.lead-feature').evaluate(e=>e.compareDocumentPosition(document.querySelector('[data-ad="home-native"]')) & Node.DOCUMENT_POSITION_FOLLOWING));
+          assert.equal(await page.locator('main [data-ad="home-native"]').count(),1);
           await visit('/'+lang+'/tests/shadow/');await inView('[data-action="start"]','intro '+at);
+          await noOverflow();
+          const disclosure=page.locator('.profile-options-types summary').first();
+          assert.equal(await disclosure.locator('.possible-caret').count(),1);
+          await disclosure.click();
+          assert.equal(await page.locator('.profile-options-types details[open]').count(),1);
           await visit('/'+lang+'/tests/shadow/?r='+shadowFirst);await inView('[data-action="start"]','shared link '+at);
           await visit('/'+lang+'/tests/shadow/play');await inView('.choice:last-child','question '+at);
+          assert.ok(await page.locator('.choice').first().evaluate(e=>e.getBoundingClientRect().height>=44));
           await page.evaluate(()=>localStorage.removeItem('mindpop:v2'));
         }
       }
+      await visit('/ko/tests/novel/');
+      assert.ok(await page.locator('.profile-options-plain li').count()>0);
+      assert.equal(await page.locator('.profile-options-plain summary, .profile-options-plain .possible-caret').count(),0);
+      assert.ok(!(await page.locator('main').innerText()).includes('cat.identity.name'));
       // An empty supplier frame on question one must not strand the play footer.
       const adPage = await browser.newPage({ viewport: { width:390, height:844 }, reducedMotion:'reduce' });
       try {
@@ -201,7 +213,7 @@ try {
         if(id==='shadow'){
           await page.screenshot({path:'qa/screenshots/'+name+'-result.png',fullPage:true});
           // Reload after each resize: WebKit sizes svh units when the page loads.
-          for(const [w,h] of [[375,553],[390,664]]){await page.setViewportSize({width:w,height:h});await page.reload();await ready();await inView('.rcard-name','result '+w+'×'+h);assert.ok(await page.locator('.rsec-summary').count());assert.ok(await page.locator('.rsec-summary').evaluate(e=>e.compareDocumentPosition(document.querySelector('.share-main')) & Node.DOCUMENT_POSITION_FOLLOWING));}
+          for(const [w,h] of [[375,553],[390,664]]){await page.setViewportSize({width:w,height:h});await page.reload();await ready();await inView('.rcard-name','result '+w+'×'+h);assert.ok(await page.locator('.rsec-summary').count());assert.equal(await page.locator('[data-action="native-share"]').count(),1);await inView('.hero-send','share '+w+'×'+h);assert.ok(await page.locator('.share-main').evaluate(e=>e.compareDocumentPosition(document.querySelector('.rsec-summary')) & Node.DOCUMENT_POSITION_FOLLOWING));}
           await page.setViewportSize({width:390,height:844});await page.reload();await ready();
         }
         for(const [format,height] of [['feed',1350],['story',1920]]){

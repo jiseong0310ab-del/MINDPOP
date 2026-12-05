@@ -82,6 +82,8 @@ export default {
     "story": "Story choices"
   },
   "intro": {
+    "possibleTypes": "Possible results",
+    "storyTeasers": "A glimpse of the story",
     "start": "Start the test",
     "resume": "Continue ({n}/{total})",
     "restart": "Start over",

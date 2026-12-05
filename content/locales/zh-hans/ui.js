@@ -82,6 +82,8 @@ export default {
     "story": "剧情选择"
   },
   "intro": {
+    "possibleTypes": "你可能测出这些类型",
+    "storyTeasers": "先看看故事里的角色",
     "start": "开始测试",
     "resume": "继续（{n}/{total}）",
     "restart": "从头开始",

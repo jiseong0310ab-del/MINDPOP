@@ -82,6 +82,8 @@ export default {
     "story": "스토리 선택형"
   },
   "intro": {
+    "possibleTypes": "이런 성향이 나올 수 있어요",
+    "storyTeasers": "이런 이야기를 만나게 돼요",
     "start": "테스트 시작하기",
     "resume": "이어하기 ({n}/{total})",
     "restart": "처음부터 다시",

@@ -82,6 +82,8 @@ export default {
     "story": "ストーリー分岐"
   },
   "intro": {
+    "possibleTypes": "こんなタイプが見つかります",
+    "storyTeasers": "物語をのぞいてみる",
     "start": "テストをはじめる",
     "resume": "続きから（{n}/{total}）",
     "restart": "最初からやり直す",

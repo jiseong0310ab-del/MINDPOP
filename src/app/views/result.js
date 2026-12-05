@@ -124,7 +124,7 @@ export function result(ctx, t, entry, res) {
   <div class="result-hero">
     <div class="result-first">
     ${resultCard(ctx, t, entry.r, t.kind === 'quiz' ? entry.s : null)}
-    <button class="btn btn-primary btn-block hero-send" type="button" data-action="native-share">${icon('send')}${esc(ctx.t('result.sendFriend'))}</button>
+    <button class="btn btn-primary btn-block hero-send share-main" type="button" data-action="native-share">${icon('send')}${esc(ctx.t('result.sendFriend'))}</button>
     </div>
   </div>
   <div class="result-body">
@@ -138,7 +138,6 @@ export function result(ctx, t, entry, res) {
     ${R.tip ? `<section class="rsec rsec-tip"><h3>${icon(t.cat === 'ambition' ? 'flask-conical' : 'lightbulb')}${esc(ctx.t(t.id === 'startup' ? 'result.experiment' : 'result.tip'))}</h3><p>${rich(R.tip)}</p></section>` : ''}
     ${t.kind === 'quiz' && res ? quizDetail(ctx, t, entry, res) : ''}
     <section class="rsec result-sharing" aria-label="${esc(ctx.t('result.shareGroup'))}">
-    <button class="btn btn-primary btn-lg btn-block share-main" type="button" data-action="native-share">${icon('share')}${esc(ctx.t('result.sendFriend'))}</button>
     <div class="result-share-panel" role="group" aria-label="${esc(ctx.t('result.shareGroup'))}"><div class="share-row">
       <button class="btn btn-tonal" type="button" data-action="save-image" data-format="feed">${icon('download')}${esc(ctx.t('result.save'))}</button>
       <button class="btn btn-tonal" type="button" data-action="copy-link">${icon('link')}${esc(ctx.t('result.copy'))}</button>

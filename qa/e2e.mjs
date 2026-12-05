@@ -45,10 +45,10 @@ try {
           assert.equal(await page.locator('main [data-ad="home-native"]').count(),1);
           await visit('/'+lang+'/tests/shadow/');await inView('[data-action="start"]','intro '+at);
           await noOverflow();
-          const disclosure=page.locator('.profile-options-types summary').first();
-          assert.equal(await disclosure.locator('.possible-caret').count(),1);
-          await disclosure.click();
-          assert.equal(await page.locator('.profile-options-types details[open]').count(),1);
+          // Since #38 the intro names each type and links to its profile instead of opening a spoiler.
+          const teaser=page.locator('.profile-options-types .possible-teaser').first();
+          assert.equal(await teaser.count(),1);
+          assert.match(await teaser.locator('a').getAttribute('href'),new RegExp('^/'+lang+'/profiles/shadow/'));
           await visit('/'+lang+'/tests/shadow/?r='+shadowFirst);await inView('[data-action="start"]','shared link '+at);
           await visit('/'+lang+'/tests/shadow/play');await inView('.choice:last-child','question '+at);
           assert.ok(await page.locator('.choice').first().evaluate(e=>e.getBoundingClientRect().height>=44));
@@ -129,7 +129,8 @@ try {
                 if(lang==='ko'&&w===375&&h===553&&i===15) await lp.screenshot({path:'qa/screenshots/'+name+'-love-situation-compact.png'});
               }
               assert.equal(await lp.locator('.play-main img[src*="pair-"]').count(),0);
-              if(i>12) assert.ok((await lp.locator('.pcount').textContent()).includes('/3'));
+              // Since #38 tie-breakers continue the overall count (e.g. 13/15) instead of restarting at 1/3.
+              if(i>12) { const m=(await lp.locator('.pcount').textContent()).match(/(\d+)\s*\/\s*(\d+)/); assert.ok(m && Number(m[2])>12 && Number(m[1])>12); }
               if(lang==='ko'&&w===390&&h===844&&[1,3,13].includes(i)) await lp.screenshot({path:'qa/screenshots/'+name+'-love-'+qid+'.png'});
               if(lang==='ko'&&w===375&&i===3) await lp.screenshot({path:'qa/screenshots/'+name+'-love-compact.png'});
               if(lang==='en'&&w===390&&h===844&&i===12) await lp.screenshot({path:'qa/screenshots/'+name+'-love-english-long.png'});

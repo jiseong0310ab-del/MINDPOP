@@ -1,9 +1,9 @@
 export default {
   title: 'Who are you when you’re in love?',
   short: 'Love Style',
-  hook: '12 texts with a new crush. Your replies decide your love character.',
-  intro: 'You met Jamie at a friend’s housewarming yesterday, and now there is a message waiting. From the first hello to “so… what are we?”, pick *the reply your thumbs want to send* in 12 conversations. There are no right answers, but every reply gives away a little of how you love.',
-  seo: '12 chats with a new crush reveal your love character: strategist, straight shooter, joker, dreamer or detail keeper. Free, about 4 minutes.',
+  hook: 'Say it or show it? From the first spark to the first fight, 12 either-or moments decide your dating character.',
+  intro: 'Do you confess first or wait for a sign? Bring up the hurt right away or sleep on it? Pick the side that is *more you* in 12 dating moments. If you split down the middle, up to 3 tiebreakers settle it. No right answers. Just very revealing ones.',
+  seo: 'Free dating style test: how you show love, how fast you move and how you handle a fight. 12 either-or scenes, 8 dating characters, about 4 minutes, no sign-up.',
   peer: 'Jamie',
   q: {
     q1: {

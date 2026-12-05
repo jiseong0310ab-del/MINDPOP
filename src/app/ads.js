@@ -74,10 +74,31 @@ export function standardFrameShell(unit) {
     'if(parent!==window){addEventListener("message",function(e){if(e.source!==parent||e.origin!==location.origin||e.data!=="mindpop-ad-start")return;document.open();document.write('+html+');document.close();},{once:false});parent.postMessage({kind:"mindpop-ad-ready"},location.origin);}' +
     '<'+'/script></body></html>';
 }
-function mountAdsterra(el, id) {
-  const width = Math.floor(el.clientWidth);
+function footerStatus(id, state) {
+  if (id !== 'sticky-footer' || mode() !== 'diagnose') return;
+  const status = document.getElementById('mindpop-ad-diagnostics');
+  if (status) status.textContent = 'Footer ad: ' + state;
+}
+
+export function adSlotWidth(el) {
+  const layoutWidth = el.getBoundingClientRect?.().width;
+  return Math.floor(Math.max(el.clientWidth || 0, Number.isFinite(layoutWidth) ? layoutWidth : 0));
+}
+function mountAdsterra(el, id, remeasured = false) {
+  const width = adSlotWidth(el);
   const unit = adsterraUnit(id,width);
-  if (!unit) { el.remove(); return; }
+  if (!unit) {
+    if (id === 'sticky-footer' && !remeasured && typeof requestAnimationFrame === 'function') {
+      footerStatus(id, 'measuring layout');
+      requestAnimationFrame(() => {
+        if (el.isConnected && liveAllowed()) mountAdsterra(el,id,true);
+      });
+      return;
+    }
+    footerStatus(id, 'slot too narrow (' + width + 'px)');
+    el.remove();
+    return;
+  }
   const frame = document.createElement('iframe');
   frame.title = el.getAttribute('aria-label') || 'Advertisement';
   frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
@@ -85,11 +106,12 @@ function mountAdsterra(el, id) {
   frame.width = unit.width || width;
   frame.height = unit.height || 250;
   frame.style.cssText = 'display:block;border:0;max-width:100%;margin:20px auto 0;';
-  let loaded = false, content = false, runtimeError = false;
+  let loaded = false, content = false, runtimeError = false, shellReady = !unit.width;
   let timer;
   const fail = reason => {
     window.removeEventListener('message',onMessage);
     clearTimeout(timer);
+    footerStatus(id, reason);
     console.info('[MindPop ads]', id, reason);
     el.remove();
   };
@@ -97,24 +119,34 @@ function mountAdsterra(el, id) {
     if (e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
     const kind = e.data.kind;
     if (kind === 'mindpop-ad-ready' && unit.width && liveAllowed() && !frame.dataset.started) {
+      shellReady = true;
+      footerStatus(id, 'ad frame ready; requesting tag');
       frame.dataset.started = '1';
       frame.contentWindow.postMessage('mindpop-ad-start','*');
       return;
     }
-    if (kind === 'mindpop-ad-script-loaded') loaded = true;
-    if (kind === 'mindpop-ad-runtime-error') runtimeError = true;
+    if (kind === 'mindpop-ad-script-loaded') {
+      loaded = true;
+      if (!content && !runtimeError) footerStatus(id, 'tag loaded; waiting for creative');
+    }
+    if (kind === 'mindpop-ad-runtime-error') {
+      runtimeError = true;
+      if (!content) footerStatus(id, 'ad tag runtime error');
+    }
     if (kind === 'mindpop-ad-error' && !content) { fail('script blocked or failed'); return; }
     if (kind === 'mindpop-ad-content' || kind === 'mindpop-ad-frame') {
       content = true;
       el.dataset.adState = kind === 'mindpop-ad-frame' ? 'provider-frame' : 'content';
       // Native creatives have varying height; never cut off their caption.
+      footerStatus(id, kind === 'mindpop-ad-frame' ? 'provider frame present; creative unverified' : 'creative element detected');
       if (!unit.height && Number.isFinite(e.data.height)) frame.height = Math.max(250,Math.min(800,Math.ceil(e.data.height)));
     }
   };
   el.dataset.adState = 'loading';
+  footerStatus(id, unit.width + '×' + unit.height + ' frame requested');
   window.addEventListener('message',onMessage);
   timer = setTimeout(() => {
-    if (!content) fail(runtimeError ? 'runtime error' : loaded ? 'script loaded but no creative element' : 'no script response');
+    if (!content) fail(!shellReady ? 'ad frame did not start' : runtimeError ? 'ad tag runtime error' : loaded ? 'tag loaded, no creative element' : 'no script response');
     else window.removeEventListener('message',onMessage);
   }, 15000);
   if (unit.width) frame.src = standardFramePath(unit);
@@ -151,8 +183,19 @@ let playBanner = null;
 export function syncPlayAd(key, label = 'Advertisement', question = 0) {
   const id = 'mindpop-play-ad';
   let host = document.getElementById(id);
+  let diagnostic = document.getElementById('mindpop-ad-diagnostics');
+  if (key && mode() === 'diagnose') {
+    if (!diagnostic) {
+      diagnostic = document.createElement('output');
+      diagnostic.id = 'mindpop-ad-diagnostics';
+      diagnostic.style.cssText = 'position:fixed;top:calc(4px + env(safe-area-inset-top));right:4px;z-index:95;max-width:84vw;background:#151625;color:#fff;font:12px monospace;padding:4px 6px;pointer-events:none;';
+      document.body.appendChild(diagnostic);
+    }
+    if (!host) footerStatus('sticky-footer','checking conditions');
+  } else diagnostic?.remove();
   if (!key || !adsActive() || !CONFIG.slots['sticky-footer'].enabled || document.documentElement.clientWidth < 320) {
     host?.remove();
+    if (key) footerStatus('sticky-footer', !adsActive() ? 'live ads disabled on this browser' : !CONFIG.slots['sticky-footer'].enabled ? 'footer slot disabled' : 'viewport under 320px');
     playBanner = null;
     return;
   }

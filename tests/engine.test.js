@@ -77,8 +77,8 @@ test('share link validation rejects tampering', () => {
   assert.equal(validShared(quiz, 'top', '-1'), null);
   assert.equal(validShared(quiz, 'top', '4.0'), null);
   assert.deepEqual(validShared(quiz, 'top', null), { resultId: 'top', score: null });
-  assert.equal(sharePath('ko', 'qz', 'mid', 3), '/ko/tests/qz/?r=mid&s=3');
-  assert.equal(sharePath('en', 'demo', 'a', null), '/en/tests/demo/?r=a');
+  assert.equal(sharePath('ko', 'qz', 'mid', 3), '/ko/share/qz/mid/?s=3');
+  assert.equal(sharePath('en', 'demo', 'a', null), '/en/share/demo/a/');
 });
 
 test('hud state applies deltas only up to the current question and never below 0', () => {

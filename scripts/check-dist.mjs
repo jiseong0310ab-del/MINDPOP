@@ -36,6 +36,8 @@ for (const f of pages) {
   // Test pages (also served for /play, /result and ?r= shared links) use their own image.
   const m = rel.match(/^\/([a-z-]+)\/tests\/([a-z0-9-]+)\/index\.html$/);
   if (m && img !== SITE.url + ogPath(m[1], m[2])) errors.push(`${rel}: uses ${img} instead of its own preview`);
+  const share = rel.match(/^\/([a-z-]+)\/share\/([a-z0-9-]+)\/([a-z0-9-]+)\/index\.html$/);
+  if(share && img!==SITE.url+ogPath(share[1],share[2],share[3])) errors.push(rel+': must use its result-specific preview');
   const home = rel.match(/^\/([a-z-]+)\/index\.html$/);
   if (home && LANG_CODES.includes(home[1]) && img !== SITE.url + ogPath(home[1])) errors.push(`${rel}: home should use ${ogPath(home[1])}`);
   // Analytics must stay first-party and off unless configured: no external scripts.
@@ -54,7 +56,7 @@ for (const lang of LANG_CODES) for (const kind of ['play', 'result']) if (!redir
 const { missing, stale } = ogStatus(ROOT, content);
 for (const f of missing) errors.push(`static/og/${f} is missing. Run npm run og.`);
 const ci = !!process.env.GITHUB_ACTIONS;
-for (const f of stale) warnings.push(`static/og/${f} no longer matches its title, hook or artwork. Run npm run og -- --stale.`);
+for (const f of stale) errors.push(`static/og/${f} no longer matches its title, hook or artwork. Run npm run og -- --stale.`);
 for (const w of warnings) console.log(ci ? `::warning file=static/og/manifest.json::${w}` : 'warning: ' + w);
 if (errors.length) { console.error('dist check failed:\n  ' + errors.join('\n  ')); process.exit(1); }
 console.log(`dist check: ${pages.length} pages carry a share preview; ${imageChecked.size} distinct images, all ${OG_SIZE.width}×${OG_SIZE.height} JPEG${warnings.length ? `; ${warnings.length} warning(s)` : ''}`);

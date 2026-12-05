@@ -6,6 +6,16 @@ export default {
     ['Asks early', 'Takes it slow'],
     ['Talks it out now', 'Sorts it out first'],
   ],
+  // Dialogue for message scenes, shown only during play. The scored scene and choices stay as they are.
+  // lead replaces the scene line on screen when the bubbles already carry its quote.
+  sceneMeta: {
+    profile2: { lead: 'A text from someone you’ve seen a few times. You feel it too.', mine: 'Had fun today haha get home safe', msg: 'I think I like you' },
+    profile3: { mine: 'Could we do Sunday instead of Saturday? I’m kind of busy that day', msg: 'oh ok' },
+    profile8: { lead: 'A friend asks in the group chat. You couldn’t answer.', msg: 'wait so what are you two? lol' },
+    profile9: { lead: 'Something you said carelessly keeps bugging you.', mine: 'Did what I said earlier upset you? I’m sorry', msg: 'Yeah… thanks for saying sorry. It did sting a bit though' },
+    profile11: { mine: 'Was looking at the trip photos again lol', msg: 'Same haha. You free next week?' },
+    profile12: { mine: 'So wiped out today', msg: 'Are we texting way less lately, or is it just me?' },
+  },
   scenes: [
     ['Heading home after a first date. It went really well. How do you let them know?', 'Text right away: “My cheeks hurt from laughing today.”', 'Bring the book they mentioned in passing next time you meet.'],
     ['Someone you’ve seen a few times says, “I think I like you.” You feel it too. What now?', '“Me too!” Then talk about what you both want next.', 'Say you’re happy to hear it and suggest a few more dates to take it slow.'],

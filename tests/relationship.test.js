@@ -57,3 +57,23 @@ test('original love drafts and links still select the original test and count on
   assert.equal(validShared(love,'pair-8').resultId,'pair-8');
   assert.equal(Object.keys(old.results).length,1);
 });
+
+test('every love message scene shows dialogue in all five languages, without repeating it in the scene line', async () => {
+  const { play, LOVE_MESSAGE_IDS } = await import('../src/app/views/play.js');
+  const { makeT, esc } = await import('../src/app/views/common.js');
+  const { empty } = await import('../src/app/store.js');
+  const route = relationshipRoute(love, {});
+  for (const [lang, L] of Object.entries(LOCALES)) {
+    const ctx = { lang, L, t: makeT(L.ui), tests: TESTS, state: empty(), route: { name: 'play', testId: 'love', query: {} } };
+    for (const id of LOVE_MESSAGE_IDS) {
+      const Q = L.tests.love.q[id];
+      assert.ok(Q.msg?.trim(), `${lang} ${id} needs an incoming message`);
+      const line = Q.lead || Q.ctx || '';
+      assert.ok(!line.includes(Q.msg), `${lang} ${id}: the scene line repeats the message`);
+      const i = route.questions.findIndex(q => q.id === id);
+      const html = play(ctx, { test: route, answers: {}, i, phase: 'ask' });
+      assert.ok(html.includes('love-bubble love-in') && html.includes(esc(Q.msg)), `${lang} ${id} renders the incoming bubble`);
+      for (const key of ['loveMe', 'lovePeer', 'loveFriend']) assert.ok(L.ui.play[key], `${lang} ui.play.${key}`);
+    }
+  }
+});

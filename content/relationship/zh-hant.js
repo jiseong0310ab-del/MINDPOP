@@ -6,6 +6,16 @@ export default {
     ['早點確認派', '慢慢確認派'],
     ['馬上聊派', '想好再聊派'],
   ],
+  // Dialogue for message scenes, shown only during play. The scored scene and choices stay as they are.
+  // lead replaces the scene line on screen when the bubbles already carry its quote.
+  sceneMeta: {
+    profile2: { lead: '見過幾次的人傳 LINE 來。我也有感覺。', mine: '今天好開心哈哈 路上小心', msg: '我好像喜歡你' },
+    profile3: { mine: '週六改週日可以嗎？那天有點忙', msg: '喔 好' },
+    profile8: { lead: '朋友在群組裡問。我也答不出來。', msg: '所以你們兩個到底什麼關係？哈哈' },
+    profile9: { lead: '隨口說的一句話，一直讓我放不下。', mine: '剛剛我那句話讓你不舒服了嗎？對不起', msg: '嗯…謝謝你道歉。不過真的有點難過' },
+    profile11: { mine: '今天又翻旅行照片笑出來哈哈', msg: '我也是哈哈 下週有空嗎？' },
+    profile12: { mine: '今天真的累癱了', msg: '不過我們最近是不是聯絡太少了？' },
+  },
   scenes: [
     ['第一次約會結束，回家路上。今天真的好開心。這份心意要怎麼表現？', '馬上傳 LINE：「今天笑到臉好痠。」', '把對方剛剛隨口提到的那本書，下次見面帶過去。'],
     ['見過幾次的人說「我好像喜歡你」。我也有感覺。怎麼辦？', '回一句「我也是！」，馬上聊聊接下來想怎樣。', '說很開心，然後提議多見幾次慢慢認識。'],

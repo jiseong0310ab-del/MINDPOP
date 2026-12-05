@@ -110,7 +110,10 @@ export default {
     "chapter": "Chapter {n}",
     "scene": "Scene {n}",
     "choose": "Choose an answer",
-    "saved": "Progress saved"
+    "saved": "Progress saved",
+    "loveMe": "You",
+    "lovePeer": "Them",
+    "loveFriend": "Friend"
   },
   "result": {
     "firstCharSub": "Every result becomes a page in your user manual.",

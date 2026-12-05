@@ -110,7 +110,10 @@ export default {
     "chapter": "{n}장",
     "scene": "SCENE {n}",
     "choose": "답을 고르세요",
-    "saved": "자동 저장됨"
+    "saved": "자동 저장됨",
+    "loveMe": "나",
+    "lovePeer": "상대",
+    "loveFriend": "친구"
   },
   "result": {
     "firstCharSub": "결과는 ‘나 사용설명서’에 한 장씩 쌓여요.",

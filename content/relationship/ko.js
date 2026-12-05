@@ -6,8 +6,16 @@ export default {
     ['빨리 확인파', '천천히 확인파'],
     ['바로 푸는파', '정리하고 푸는파'],
   ],
-  // Optional dialogue, separate from the unchanged scored scene and choices.
-  sceneMeta: { profile3: { from: '상대', mine: '토요일 말고 일요일 어때? 그날 좀 바빠서', msg: '아 ㅇㅇ' } },
+  // Dialogue for message scenes, shown only during play. The scored scene and choices stay as they are.
+  // lead replaces the scene line on screen when the bubbles already carry its quote.
+  sceneMeta: {
+    profile2: { lead: '몇 번 만난 사람한테서 카톡이 왔다. 나도 마음이 있다.', mine: '오늘 재밌었어 ㅎㅎ 조심히 들어가', msg: '나 너 좋아하는 것 같아' },
+    profile3: { mine: '토요일 말고 일요일 어때? 그날 좀 바빠서', msg: '아 ㅇㅇ' },
+    profile8: { lead: '단톡방에서 친구가 물었다. 나도 대답을 못 했다.', msg: '근데 너네 무슨 사이야? ㅋㅋ' },
+    profile9: { lead: '무심코 한 말이 계속 마음에 걸린다.', mine: '아까 내가 한 말 때문에 기분 상했어? 미안해', msg: '응… 사과해 줘서 고마워. 근데 좀 서운하긴 했어' },
+    profile11: { mine: '오늘 또 여행 사진 보다가 웃었어 ㅋㅋ', msg: 'ㅋㅋㅋ 나도. 다음 주에 시간 돼?' },
+    profile12: { mine: '오늘 진짜 녹초다 ㅠ', msg: '근데 우리 요즘 연락 너무 뜸한 거 아냐?' },
+  },
   scenes: [
     ['첫 데이트 끝나고 집 가는 길. 오늘 진짜 좋았다. 이 마음, 어떻게 티 낼까?', '“오늘 너 때문에 광대 아파” 카톡을 바로 보낸다.', '아까 지나가듯 말한 그 책, 다음에 만날 때 들고 간다.'],
     ['몇 번 만난 사람이 “나 너 좋아하는 것 같아”라고 했다. 나도 마음이 있다. 나는?', '“나도!” 하고, 우리 이제 어떻게 할지 바로 얘기한다.', '반갑다고 하고, 몇 번 더 만나면서 천천히 알아가자고 한다.'],

@@ -6,6 +6,16 @@ export default {
     ['早めに確かめる派', 'ゆっくり確かめる派'],
     ['すぐ話す派', '整理してから話す派'],
   ],
+  // Dialogue for message scenes, shown only during play. The scored scene and choices stay as they are.
+  // lead replaces the scene line on screen when the bubbles already carry its quote.
+  sceneMeta: {
+    profile2: { lead: '何回か会った人からLINEが来た。私も気になってる。', mine: '今日楽しかった！気をつけて帰ってね', msg: '好きかも' },
+    profile3: { mine: '土曜じゃなくて日曜でもいい？その日ちょっとバタバタで', msg: 'あ、うん' },
+    profile8: { lead: 'グループLINEで友達に聞かれた。答えられなかった。', msg: 'で、ふたりってどういう関係？笑' },
+    profile9: { lead: '何気なく言った一言がずっと引っかかっている。', mine: 'さっきの私の言葉、嫌だった？ごめんね', msg: 'うん…謝ってくれてありがとう。でもちょっと傷ついた' },
+    profile11: { mine: '今日また旅行の写真見て笑っちゃった', msg: 'わかる笑 来週あいてる？' },
+    profile12: { mine: '今日ほんとにくたくた…', msg: 'てかさ、最近連絡少なくない？' },
+  },
   scenes: [
     ['初デートの帰り道。今日、ほんとに楽しかった。この気持ち、どう伝える？', '「今日笑いすぎてほっぺ痛い」ってすぐLINEする。', 'さっき話に出た本を、次に会うとき持っていく。'],
     ['何回か会った人に「好きかも」と言われた。私も気になってる。どうする？', '「私も！」と返して、これからどうしたいかすぐ話す。', 'うれしいと伝えて、何回か会いながらゆっくり知っていこうと言う。'],

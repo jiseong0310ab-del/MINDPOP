@@ -110,7 +110,10 @@ export default {
     "chapter": "第{n}章",
     "scene": "SCENE {n}",
     "choose": "答えを選んでください",
-    "saved": "自動保存済み"
+    "saved": "自動保存済み",
+    "loveMe": "自分",
+    "lovePeer": "相手",
+    "loveFriend": "友達"
   },
   "result": {
     "firstCharSub": "結果は「わたしの取扱説明書」に1ページずつたまっていきます。",

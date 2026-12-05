@@ -6,6 +6,16 @@ export default {
     ['早点确认派', '慢慢确认派'],
     ['马上聊派', '想好再聊派'],
   ],
+  // Dialogue for message scenes, shown only during play. The scored scene and choices stay as they are.
+  // lead replaces the scene line on screen when the bubbles already carry its quote.
+  sceneMeta: {
+    profile2: { lead: '见过几次的人发来微信。我也有感觉。', mine: '今天好开心哈哈 路上小心', msg: '我好像喜欢你' },
+    profile3: { mine: '周六改周日可以吗？那天有点忙', msg: '哦 好' },
+    profile8: { lead: '朋友在群里问。我也答不上来。', msg: '所以你们俩到底什么关系？哈哈' },
+    profile9: { lead: '随口说的一句话，一直让我放不下。', mine: '刚才我那句话让你不舒服了吗？对不起', msg: '嗯…谢谢你道歉。不过确实有点难过' },
+    profile11: { mine: '今天又翻旅行照片笑出声了哈哈', msg: '我也是哈哈 下周有空吗？' },
+    profile12: { mine: '今天真的累瘫了', msg: '不过我们最近是不是联系太少了？' },
+  },
   scenes: [
     ['第一次约会结束，回家路上。今天真的很开心。这份心意怎么表达？', '马上发微信：“今天笑到脸都酸了。”', '把对方刚才随口提到的那本书，下次见面时带过去。'],
     ['见过几次的人说“我好像喜欢你”。我也有感觉。怎么办？', '回一句“我也是！”，马上聊聊接下来想怎样。', '说很开心，然后提议多见几次慢慢了解。'],

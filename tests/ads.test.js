@@ -3,9 +3,8 @@ import assert from 'node:assert/strict';
 import CONFIG from '../src/app/ads.config.js';
 import { adsActive, adSlot, adsterraUnit, adsterraDocument, standardFramePath, standardFrameShell, maybeInterstitial } from '../src/app/ads.js';
 
-test('production remains off and the autonomous Social Bar is disabled', () => {
-  assert.equal(CONFIG.enabled,false);
-  assert.equal(CONFIG.providers.adsterra.approved,false);
+test('ordinary browser delivery is enabled and the autonomous Social Bar is disabled', () => {
+  assert.equal(CONFIG.enabled,true);
   assert.equal(CONFIG.providers.adsterra.socialBar.enabled,false);
   assert.equal(adsActive(),false);
   assert.equal(adSlot('sticky-footer'),'');
@@ -42,7 +41,7 @@ test('preview placeholders contain no external vendor script', () => {
     assert.match(adSlot('sticky-footer','<Ad>'),/&lt;Ad&gt;/);
     assert.ok(!adSlot('sticky-footer').includes('bicea.org'));
     globalThis.location.search='';
-    assert.ok(adsActive());
+    assert.equal(adsActive(),false);
     globalThis.location.search='?ads=off';
     assert.equal(adsActive(),false);
   } finally { delete globalThis.location; delete globalThis.sessionStorage; }
@@ -65,5 +64,18 @@ test('standard frames have stable same-site URLs and no autonomous external scri
     assert.match(shell,/noindex,nofollow/);
     assert.doesNotMatch(shell,/<script[^>]*\ssrc="/);
     assert.ok(shell.includes(u.src));
+  }
+});
+
+test('a fresh ordinary visit requests ads without review state or storage consent', () => {
+  globalThis.document = {};
+  globalThis.location = { search: '' };
+  try {
+    assert.match(adSlot('home-native'), /data-ad="home-native"/);
+    location.search = '?ads=off';
+    assert.equal(adSlot('home-native'), '');
+  } finally {
+    delete globalThis.document;
+    delete globalThis.location;
   }
 });

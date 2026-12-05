@@ -17,7 +17,7 @@ function testGrid(ctx, topic, withAd) {
   const ids = topic === 'all' ? TOPIC_ORDER.flatMap(k => TOPICS[k]) : TOPICS[topic] || [];
   const list = ids.map(id => getTest(ctx, id)).filter(Boolean);
   const ad = withAd ? adSlot('home-native', ctx.t('ads.label')) : '';
-  return `<div class="tgrid" data-grid>${list.map((t, i) => testCard(ctx, t) + (ad && i === 3 ? ad : '')).join('')}</div>`;
+  return `<div class="tgrid" data-grid>${list.map((t, i) => testCard(ctx, t) + (ad && i === Math.min(3, list.length - 1) ? ad : '')).join('')}</div>`;
 }
 
 function topicIntro(ctx, topic) {
@@ -60,6 +60,7 @@ export function home(ctx) {
   };
   return `<div class="page page-home discovery home-personality">
 <header class="discovery-head"><h1 id="h-hero">${rich(ctx.t('home.heroTitle'))}</h1><p class="lead">${esc(ctx.t('home.heroSub'))}</p></header>
+${adSlot('home-native',ctx.t('ads.label'))}
 <nav class="home-topic-nav" aria-label="${esc(ctx.t('topics.heading'))}">${Object.keys(homeTopics).map(key=>`<a href="#topic-${key}">${esc(ctx.t('topics.'+key))}</a>`).join('')}</nav>
 ${d ? `<a class="resume-band home-resume" data-link href="${href(ctx.lang,'/tests/'+d.id+'/play')}"><span><small>${esc(ctx.t('home.continue'))}</small><strong>${esc(tt(ctx,d.id).short)}</strong></span><span>${esc(ctx.t('intro.resume',{n:ds.n,total:ds.total}))} ${icon('arrow-right')}</span></a>` : ''}
 <section class="lead-feature" style="${catVars(lead.cat)}" data-cat="${lead.cat}" data-test="${lead.id}" aria-labelledby="lead-title">
@@ -72,7 +73,7 @@ ${section('relations',homeTopics.relations)}
 ${section('values',homeTopics.values)}
 ${section('thinking',homeTopics.thinking)}
 <section class="section home-explore"><a class="btn btn-tonal btn-block" href="${href(ctx.lang,'/tests/')}" data-link>${esc(ctx.t('tests.title'))}${icon('arrow-right')}</a></section>
-${adSlot('home-native',ctx.t('ads.label'))}<p class="fine center">${icon('lock')}${esc(ctx.t('home.privacyNote'))}</p></div>`;
+<p class="fine center">${icon('lock')}${esc(ctx.t('home.privacyNote'))}</p></div>`;
 }
 
 export function hasProfiles(t) {

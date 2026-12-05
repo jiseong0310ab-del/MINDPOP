@@ -183,7 +183,7 @@ export default {
       {
         "h": "Analytics and ads",
         "p": [
-          "External analytics and advertising are currently switched off. If they are enabled in the future, this page will be updated first, consent will be requested where required, and your answers will still never be shared with them."
+          "Pages with ads automatically request them from Adsterra. Adsterra may receive your IP address and browser information. We do not send it your test answers. External analytics are off."
         ]
       },
       {

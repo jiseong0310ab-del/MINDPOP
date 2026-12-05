@@ -1,55 +1,17 @@
-// Advertising stays inert in production until operator and consent review.
 import CONFIG from './ads.config.js';
 
-const PREVIEW_KEY = 'mindpop:ads-preview';
 const escapeText = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mode() {
+  return typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('ads');
+}
 function preview() {
-  if (typeof location === 'undefined') return false;
-  const value = new URLSearchParams(location.search).get('ads');
-  if (value === 'preview' || value === 'off') {
-    try { if (value === 'preview') sessionStorage.setItem(PREVIEW_KEY, '1'); else sessionStorage.removeItem(PREVIEW_KEY); } catch {}
-    return value === 'preview';
-  }
-  try { return CONFIG.preview || sessionStorage.getItem(PREVIEW_KEY) === '1'; } catch { return CONFIG.preview; }
-}
-// Explicit, time-limited live review for the adult operator. Ordinary visitors
-// are not enrolled. This does not assert that provider integration is approved.
-const REVIEW_KEY = 'mindpop:ads-live-review-until';
-let reviewPrompted = false;
-function reviewActive() {
-  try { return Number(sessionStorage.getItem(REVIEW_KEY) || 0) > Date.now(); } catch { return false; }
-}
-function liveReviewAllowed() {
-  if (typeof location === 'undefined' || typeof document === 'undefined') return false;
-  try {
-    const mode = new URLSearchParams(location.search).get('ads');
-    if (mode === 'off' || mode === 'preview') {
-      sessionStorage.removeItem(REVIEW_KEY);
-      return false;
-    }
-    if (mode === 'live-review' && !reviewPrompted) {
-      reviewPrompted = true;
-      sessionStorage.removeItem(PREVIEW_KEY);
-      sessionStorage.removeItem(REVIEW_KEY);
-      // Do not load third-party code before an explicit adult review confirmation.
-      if (window.confirm('운영자 광고 검수: 만 18세 이상이며 성인 광고를 포함한 실제 Adsterra 광고를 확인합니다. 광고 업체에 IP 등 접속 정보가 전달될 수 있습니다. 광고는 클릭하지 마세요. 15분간 테스트를 진행할까요?')) {
-        sessionStorage.setItem(REVIEW_KEY, String(Date.now() + 15 * 60 * 1000));
-      }
-    }
-    return reviewActive();
-  } catch { return false; }
+  return mode() === 'preview' || (mode() !== 'off' && CONFIG.preview);
 }
 function liveAllowed() {
-  if (CONFIG.provider === 'none' || typeof document === 'undefined') return false;
-  try { if (navigator.webdriver || localStorage.getItem('mindpop:qa') === '1') return false; } catch { return false; }
-  if (liveReviewAllowed()) return CONFIG.provider === 'adsterra';
-  if (!CONFIG.enabled || preview()) return false;
-  try {
-    if (navigator.webdriver || localStorage.getItem('mindpop:qa') === '1') return false;
-    // A future reviewed CMP must explicitly supply this consent. No consent UI or write path exists yet.
-    if (localStorage.getItem('mindpop:ads-consent') !== 'granted') return false;
-  } catch { return false; }
-  return CONFIG.provider !== 'adsterra' || CONFIG.providers.adsterra.approved === true;
+  if (!CONFIG.enabled || CONFIG.provider === 'none' || typeof document === 'undefined') return false;
+  if (mode() === 'off' || preview() || navigator.webdriver) return false;
+  try { if (localStorage.getItem('mindpop:qa') === '1') return false; } catch { /* Storage is optional. */ }
+  return true;
 }
 export const adsActive = () => liveAllowed() || preview();
 
@@ -68,20 +30,17 @@ export function adsterraUnit(id, width) {
 }
 
 // Each standard banner has its own atOptions global in an isolated document.
-// Do not enable until Adsterra has confirmed this delivery method.
 export function adsterraDocument(unit) {
   const native = !unit.width;
+  const onLoad = "onload=\"parent.postMessage({kind:'mindpop-ad-script-loaded'},'*')\"";
   const body = native
-    ? '<div id="container-' + unit.key + '"></div><script async fetchpriority="high" data-cfasync="false" src="' + unit.src + '"><' + '/script>'
-    : '<script>var atOptions=' + JSON.stringify({key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}}) + ';<' + '/script><script data-cfasync="false" src="' + unit.src + '"><' + '/script>';
+    ? '<div id="container-' + unit.key + '"></div><script async fetchpriority="high" data-cfasync="false" ' + onLoad + ' src="' + unit.src + '"><' + '/script>'
+    : '<script>var atOptions=' + JSON.stringify({key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}}) + ';<' + '/script><script data-cfasync="false" ' + onLoad + ' src="' + unit.src + '"><' + '/script>';
   const monitor = `<script>
     const send = (kind, height) => parent.postMessage({kind,height}, '*');
     addEventListener('error', e => {
       if (e.target && e.target.tagName === 'SCRIPT') send('mindpop-ad-error');
       else if (e instanceof ErrorEvent) send('mindpop-ad-runtime-error');
-    }, true);
-    addEventListener('load', e => {
-      if (e.target && e.target.tagName === 'SCRIPT' && e.target.src) send('mindpop-ad-script-loaded');
     }, true);
     function inspect() {
       if (!document.body) return;
@@ -101,7 +60,7 @@ export function adsterraDocument(unit) {
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="origin"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}body{font:14px system-ui}</style>' + monitor + '</head><body>' + body + '</body></html>';
 }
 // Standard sync tags need a normal document URL and a parser-inserted script.
-// The wrapper stays inert until the active parent review requests it.
+// The wrapper stays inert until the parent page requests it.
 export function standardFramePath(unit) {
   return '/ad-review-frames/' + unit.width + 'x' + unit.height + '/';
 }
@@ -122,19 +81,12 @@ function mountAdsterra(el, id) {
   frame.width = unit.width || width;
   frame.height = unit.height || 250;
   frame.style.cssText = 'display:block;border:0;max-width:100%;margin:20px auto 0;';
-  const reviewing = reviewActive();
-  if (reviewing) {
-    try {
-      const remaining = Number(sessionStorage.getItem(REVIEW_KEY)) - Date.now();
-      setTimeout(() => { if (!reviewActive()) el.remove(); }, Math.max(0,remaining)+50);
-    } catch {}
-  }
   let loaded = false, content = false, runtimeError = false;
   let timer;
   const fail = reason => {
     window.removeEventListener('message',onMessage);
     clearTimeout(timer);
-    if (reviewing) console.info('[MindPop ad review]',id,reason);
+    console.info('[MindPop ads]', id, reason);
     el.remove();
   };
   const onMessage = e => {

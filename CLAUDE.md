@@ -25,7 +25,8 @@
 - `content/tests/<id>.js`: ID, 채점 매핑, 그림 설정
 - `content/locales/<lang>/<id>.js`: 테스트 문구, `content/locales/<lang>/ui.js`: 화면 문구
 - `content/relationship/<lang>.js`: 연애 테스트 8유형(관계 프로필) 문구
-- `content/revisions/<lang>.js`: 원본 문구 위에 덮어쓰는 수정본. 덮어쓰기는 꼭 필요할 때만 쓰세요. 원본을 직접 고치는 게 기본입니다.
+- 문구는 위 locale 파일을 직접 고칩니다. 예전의 덮어쓰기 층(`content/revisions`)은 v0.17에서 없앴어요. 다시 만들지 마세요.
+- `src/app/config.js`의 `TOPICS`가 화면에 보이는 유일한 분류예요(성격, 연애, 인간관계, 가치관, 사고방식·두뇌).
 - `src/app/`: 브라우저 앱, `scripts/`: 빌드와 검사, `docs/`: 문서
 
 ## 확인 명령

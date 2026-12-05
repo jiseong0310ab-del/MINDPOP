@@ -1,4 +1,5 @@
 export default {
+  history: {export: "Save my results", exportNote: "A record of your completed tests, not a combined personality assessment."},
   topics: {
     personality: "Personality",
     "heading": "What would you like to discover?",

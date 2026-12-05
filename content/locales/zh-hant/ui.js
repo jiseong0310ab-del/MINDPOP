@@ -1,4 +1,5 @@
 export default {
+  history: {export: "儲存我的測驗結果", exportNote: "這是已完成測驗的結果紀錄，並非綜合性格診斷。"},
   topics: {
     personality: "性格",
     "heading": "想了解自己的哪一面？",

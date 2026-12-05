@@ -75,7 +75,7 @@ ${section('personality',homeTopics.personality)}
 ${section('relations',homeTopics.relations)}
 ${section('values',homeTopics.values)}
 ${section('thinking',homeTopics.thinking)}
-<section class="section home-explore"><a class="btn btn-tonal btn-block" href="${href(ctx.lang,'/profiles/')}" data-link>${esc(ctx.t('discovery.browse'))}${icon('arrow-right')}</a></section>
+<section class="section home-explore"><a class="btn btn-tonal btn-block" href="${href(ctx.lang,'/tests/')}" data-link>${esc(ctx.t('tests.title'))}${icon('arrow-right')}</a></section>
 ${adSlot('home-native',ctx.t('ads.label'))}<p class="fine center">${icon('lock')}${esc(ctx.t('home.privacyNote'))}</p></div>`;
 }
 
@@ -84,7 +84,7 @@ export function hasProfiles(t) {
 }
 
 function profileIcon(t, rid) {
-  return `<span class="profile-icon" aria-hidden="true">${resultArt(t, rid, { pedestal: false, crop: true })}</span>`;
+  return `<span class="profile-icon" aria-hidden="true">${resultArt(t, rid, { pedestal: false, crop: true, thumbnail:'small' })}</span>`;
 }
 
 export function profileDetail(ctx, t, rid) {

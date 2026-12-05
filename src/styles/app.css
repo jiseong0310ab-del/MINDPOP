@@ -1430,3 +1430,62 @@ html:lang(ja) :is(.tcard-title,.lead-copy h2,.rcard-name),html:lang(zh-Hans) :is
 .manual-next .i { flex: none; color: var(--brand-500); }
 /* Inside a topic section the heading already names the topic. */
 .topic-section .poster-category { display: none; }
+
+
+/* Relationship edition: one intimate scene, two equally weighted answers. */
+.mode-love-scene { --love-paper:#fffafc; --love-border:#ead0d9; color:var(--cink); }
+.mode-love-scene .play-bar { background:var(--love-paper); }
+.mode-love-scene .pcount, .mode-love-scene .pcount span { color:var(--cdeep); }
+.mode-love-scene .pbar { background:#f5dce5; }
+.mode-love-scene .love-scene { border:1px solid var(--love-border); border-radius:20px; background:var(--cbg); padding:16px; min-width:0; }
+.mode-love-scene .love-context { margin:0; font-size:16px; font-weight:400; line-height:var(--text-lh); color:var(--cink); overflow-wrap:anywhere; }
+.mode-love-scene .love-situation { background:var(--love-paper); overflow:hidden; }
+.mode-love-scene .love-cover { height:clamp(74px,15vh,128px); margin:-16px -16px 14px; background:linear-gradient(0deg,rgba(255,240,244,.45),transparent 55%),url('/art/love/cover.webp') center 43% / cover no-repeat; }
+.mode-love-scene .love-log { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+.mode-love-scene .love-bubble { display:flex; flex-direction:column; gap:2px; margin:0; padding:8px 12px; max-width:88%; width:fit-content; color:var(--cink); background:white; border:1px solid var(--love-border); border-radius:15px 15px 15px 4px; font-size:16px; line-height:var(--text-lh); overflow-wrap:anywhere; }
+.mode-love-scene .love-out { align-self:flex-end; border-radius:15px 15px 4px 15px; background:var(--c2); border-color:transparent; }
+.mode-love-scene .love-sender { font-size:12px; font-weight:700; line-height:1.3; color:var(--cdeep); }
+.mode-love-scene .love-out .love-sender { color:var(--cink); }
+.mode-love-scene .q-prompt { color:var(--cink); font-size:clamp(23px,6vw,26px); line-height:var(--title-lh); font-weight:800; text-wrap:wrap; margin:16px 0 0; }
+.mode-love-scene .love-choices { position:relative; display:grid; grid-template-columns:1fr; gap:10px; margin-top:14px; }
+.mode-love-scene .love-choices .choice { min-height:54px; width:100%; padding:12px 14px; gap:10px; color:var(--cink); background:#fff; font-size:16px; line-height:var(--text-lh); font-weight:400; letter-spacing:normal; box-shadow:inset 0 0 0 1px var(--love-border); border-radius:16px; }
+.mode-love-scene .love-choices .clabel { min-width:0; overflow-wrap:anywhere; }
+.mode-love-scene .love-choices .ckey { color:var(--cdeep); background:var(--cbg); font-size:12px; }
+.mode-love-scene .love-replies .choice { border-radius:16px 16px 4px 16px; }
+.mode-love-scene .love-choices .choice[aria-pressed="true"] { background:var(--cbg); box-shadow:inset 0 0 0 2px var(--cdeep); }
+.mode-love-scene .choice:focus-visible { outline:2px solid var(--cdeep); outline-offset:3px; }
+.mode-love-scene .love-sending .choice { visibility:hidden; }
+.mode-love-scene .love-feedback { position:absolute; inset:0 0 auto auto; max-width:88%; animation:love-send .23s ease-out both; }
+@keyframes love-send { from { opacity:.4; transform:translateY(12px); } to { opacity:1; transform:none; } }
+.mode-love-scene .play-main.is-enter .stage,.mode-love-scene .play-main.is-enter .choice { animation:enter .18s ease-out both; animation-delay:0s; }
+@media(max-width:599px) {
+  body[data-route="play"]:has(.mode-love-scene) { background:#fffafc; }
+  .mode-love-scene .play-bar { padding:6px 0; gap:8px; }
+  .mode-love-scene .love-scene { padding:12px; }
+  .mode-love-scene .love-cover { margin:-12px -12px 10px; }
+  .mode-love-scene .love-choices .choice { padding:10px 12px; }
+  .mode-love-scene .love-choices .ckey { display:none; }
+  .mode-love-scene .play-foot { margin-top:10px; }
+}
+@media(max-height:700px) and (max-width:599px) {
+  .mode-love-scene .love-cover { height:58px; }
+  .mode-love-scene .love-scene { padding:10px 12px; }
+  .mode-love-scene .love-cover { margin:-10px -12px 8px; }
+  .mode-love-scene .love-log { margin-top:8px; gap:6px; }
+  .mode-love-scene .love-bubble { padding:6px 10px; }
+  .mode-love-scene .q-prompt { margin-top:10px; }
+  .mode-love-scene .love-choices { gap:8px; margin-top:10px; }
+}
+@media(max-height:600px) and (max-width:599px) {
+  .mode-love-scene .love-cover { display:none; }
+  .mode-love-scene .love-scene { padding:8px 10px; border-radius:14px; }
+  .mode-love-scene .love-log { margin-top:6px; gap:4px; }
+  .mode-love-scene .love-bubble { padding:5px 9px; max-width:94%; }
+  .mode-love-scene .q-prompt { margin-top:8px; }
+  .mode-love-scene .love-choices { gap:6px; margin-top:8px; }
+  .mode-love-scene .love-choices .choice { padding:7px 10px; }
+  .mode-love-scene .play-foot { margin-top:6px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .mode-love-scene *, .mode-love-scene *::before, .mode-love-scene *::after { animation:none!important; transition:none!important; }
+}

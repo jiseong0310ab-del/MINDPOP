@@ -26,6 +26,8 @@ export function addRelationshipEdition(test, translations) {
       // Keep the full scene for result evidence; show the final question separately during play.
       const parts = prompt.match(/^(.+[.!?。！？])\s*([^.!?。！？]+[?？])$/u);
       T.q[q.id] = { prompt: parts?.[2] || prompt, ctx: parts?.[1] || '', s: prompt, a: choices[q.sides.a], b: choices[q.sides.b] };
+      const meta = data.sceneMeta?.[q.id];
+      if (meta) for (const key of ['from', 'msg', 'mine']) if (typeof meta[key] === 'string') T.q[q.id][key] = meta[key];
     });
     results.forEach((r, i) => {
       const type = data.types[i];

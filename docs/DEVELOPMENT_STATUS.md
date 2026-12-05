@@ -160,3 +160,5 @@ Between v0.16 and this version, PRs #21–#24 reoriented the site around self-di
 - **Housekeeping.** Removed the one-off `social-previews.yml` workflow.
 
 Native review is needed for all non-Korean copy written in this version (love types, UI voice pass, user manual strings).
+
+- 연애 8유형 질문 화면 전용 메시지/상황 UI, 선택 피드백 및 작은 화면 대응 작업. 기존 채점·문항 문구 유지. 예시 대화는 한국어 profile3만 추가, 나머지는 콘텐츠 검토 후 보강.

@@ -47,6 +47,59 @@ try {
           await page.evaluate(()=>localStorage.removeItem('mindpop:v2'));
         }
       }
+      // Relationship edition: all 15 prompts, five locales, four visible viewport sizes.
+      // Choosing 'a' throughout makes every base axis 2:2, exercising all three tiebreakers.
+      const loveContext = await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+      try {
+        const lp = await loveContext.newPage();
+        lp.on('pageerror',e=>errors.push(name+': love '+e.message));
+        for(const [w,h] of [[375,553],[390,664],[430,740],[390,844]]) {
+          await lp.setViewportSize({width:w,height:h});
+          for(const lang of LANG_CODES) {
+            await lp.goto(origin+'/'+lang+'/');
+            await lp.evaluate(()=>localStorage.removeItem('mindpop:v2'));
+            await lp.goto(origin+'/'+lang+'/tests/love/play',{waitUntil:'domcontentloaded'});
+            for(let i=1;i<=15;i++) {
+              const qid='profile'+i;
+              await lp.locator('.mode-love-scene .play-main[data-q="'+qid+'"]').waitFor();
+              const bounds=await lp.evaluate(()=>{
+                const last=document.querySelector('.love-choices .choice:last-child');
+                const tab=document.querySelector('#tabbar');
+                return {bottom:last.getBoundingClientRect().bottom,limit:tab&&getComputedStyle(tab).display!=='none'?Math.min(innerHeight,tab.getBoundingClientRect().top):innerHeight,width:document.documentElement.scrollWidth,viewport:innerWidth,font:getComputedStyle(last).fontSize};
+              });
+              assert.ok(bounds.bottom<=bounds.limit+1,'Love '+lang+' '+w+'×'+h+' '+qid+' bottom '+bounds.bottom+' > '+bounds.limit);
+              assert.ok(bounds.width<=bounds.viewport+1,'Love horizontal overflow '+lang+' '+qid);
+              assert.equal(bounds.font,'16px');
+              assert.equal(await lp.locator('.love-choices .choice').count(),2);
+              assert.equal(await lp.locator('.love-message').count(),[2,3,8,9,11,12].includes(i)?1:0);
+              if(i>12) assert.ok((await lp.locator('.pcount').textContent()).includes('/3'));
+              if(lang==='ko'&&w===390&&h===844&&[1,3,13].includes(i)) await lp.screenshot({path:'qa/screenshots/'+name+'-love-'+qid+'.png'});
+              if(lang==='ko'&&w===375&&i===3) await lp.screenshot({path:'qa/screenshots/'+name+'-love-compact.png'});
+              if(lang==='en'&&w===390&&h===844&&i===12) await lp.screenshot({path:'qa/screenshots/'+name+'-love-english-long.png'});
+              await lp.keyboard.press('1');
+            }
+            await lp.waitForURL('**/tests/love/result');
+          }
+        }
+      } finally { await loveContext.close(); }
+      // Normal-motion selection screenshot, isolated from the reduced-motion layout matrix.
+      const motionContext=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
+      try {
+        const mp=await motionContext.newPage();
+        await mp.goto(origin+'/ko/tests/love/play');
+        for(const i of [1,2]) {
+          await mp.locator('.play-main[data-q="profile'+i+'"] .choice').first().click();
+        }
+        await mp.locator('.play-main[data-q="profile3"]').waitFor();
+        await mp.clock.install();
+        await mp.clock.pauseAt(new Date(Date.now()+1000));
+        await mp.locator('.play-main[data-q="profile3"] .choice').first().evaluate(b=>b.click());
+        await mp.locator('.love-feedback').waitFor();
+        await mp.clock.runFor(230);
+        await mp.screenshot({path:'qa/screenshots/'+name+'-love-selected.png',animations:'disabled'});
+        await mp.clock.runFor(100);
+        await mp.locator('.play-main[data-q="profile4"]').waitFor();
+      } finally { await motionContext.close(); }
       await page.setViewportSize({width:390,height:844});
       await visit('/ko/');await page.screenshot({path:'qa/screenshots/'+name+'-home.png',fullPage:true});
       // Exercise profile navigation in a separate tab, including real browser Back.

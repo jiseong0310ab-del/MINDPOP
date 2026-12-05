@@ -82,7 +82,7 @@ export function header(ctx) {
   <a class="brand" href="${href(ctx.lang)}" data-link aria-label="MindPop — ${esc(ctx.t('nav.home'))}"><span class="brand-mark" aria-hidden="true"><i></i></span><span class="brand-word">mind<b>pop.</b></span></a>
   <nav class="topnav" aria-label="${esc(ctx.t('nav.main'))}">
     <a href="${href(ctx.lang)}" data-link ${cur === 'home' ? 'aria-current="page"' : ''}>${esc(ctx.t('nav.home'))}</a>
-    <a href="${href(ctx.lang, '/profiles/')}" data-link ${cur === 'explore' ? 'aria-current="page"' : ''}>${esc(ctx.t('topics.explore'))}</a>
+    <a href="${href(ctx.lang, '/tests/')}" data-link ${cur === 'explore' ? 'aria-current="page"' : ''}>${esc(ctx.t('topics.explore'))}</a>
     <a href="${href(ctx.lang, '/collection/')}" data-link ${cur === 'collection' ? 'aria-current="page"' : ''}>${esc(ctx.t('discovery.history'))}</a>
   </nav>
   <div class="topbar-actions">
@@ -94,7 +94,7 @@ export function header(ctx) {
 export function tabbar(ctx) {
   const cur = ['profile','profiles','intro','result','tests'].includes(ctx.route.name) ? 'explore' : ctx.route.name;
   const item = (name, path, ic, label) => `<a href="${href(ctx.lang, path)}" data-link ${cur === name ? 'aria-current="page"' : ''}>${icon(ic)}<span>${esc(label)}</span></a>`;
-  return item('home', '/', 'house', ctx.t('nav.home')) + item('explore', '/profiles/', 'layout-grid', ctx.t('topics.explore')) + item('collection', '/collection/', 'user-round', ctx.t('discovery.history'));
+  return item('home', '/', 'house', ctx.t('nav.home')) + item('explore', '/tests/', 'layout-grid', ctx.t('topics.explore')) + item('collection', '/collection/', 'user-round', ctx.t('discovery.history'));
 }
 
 export function footer(ctx) {

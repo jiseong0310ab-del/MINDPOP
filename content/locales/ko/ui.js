@@ -1,4 +1,5 @@
 export default {
+  history: {export: "나의 결과 모아 저장하기", exportNote: "완료한 테스트 결과를 한 장에 모은 기록이에요. 종합 성격 진단은 아니에요."},
   topics: {
     personality: "성격",
     "heading": "어떤 모습이 궁금해요?",

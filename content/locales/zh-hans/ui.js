@@ -1,4 +1,5 @@
 export default {
+  history: {export: "保存我的测试结果", exportNote: "这是已完成测试的结果记录，并非综合性格诊断。"},
   topics: {
     personality: "性格",
     "heading": "想了解自己的哪一面？",

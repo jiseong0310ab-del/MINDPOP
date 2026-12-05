@@ -241,3 +241,26 @@ export async function drawProfileCard(d) {
 }
 
 export const canvasToBlob = cv => new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('toBlob failed'))), 'image/png'));
+
+/** A personal record of completed tests, not a composite personality diagnosis. */
+export async function drawHistoryCard(d) {
+  const W=1080,H=Math.max(900,270+d.rows.length*112);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d'),fam=FONTS[d.lang]||FONTS.en;
+  try { await document.fonts.ready; } catch {}
+  ctx.fillStyle='#f8f7fb';ctx.fillRect(0,0,W,H);
+  await brand(ctx,72,90,42,'#211d2b','#7437d5',fam);
+  ctx.fillStyle='#211d2b';ctx.textAlign='left';ctx.font=`750 54px ${fam}`;ctx.fillText(d.title,72,170);
+  d.rows.forEach((r,i)=>{
+    const y=214+i*112;
+    ctx.fillStyle='#ffffff';ctx.fillRect(64,y,952,102);
+    ctx.fillStyle='#6f687b';
+    const t=fit(ctx,r.test,{maxW:900,maxLines:1,size:26,min:18,weight:500,family:fam});
+    drawLines(ctx,t,W/2,y+34,1.1);
+    ctx.fillStyle='#211d2b';
+    const v=fit(ctx,r.result+(r.score?' · '+r.score:''),{maxW:900,maxLines:1,size:37,min:19,weight:700,family:fam});
+    drawLines(ctx,v,W/2,y+79,1.1);
+  });
+  ctx.fillStyle='#6f687b';ctx.textAlign='center';ctx.font=`500 22px ${fam}`;ctx.fillText(d.host,W/2,H-30);
+  return cv;
+}

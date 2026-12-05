@@ -63,13 +63,14 @@ test('intro: the start button comes before the details; a shared link leads with
   assert.ok(shared.includes(L.ui.intro.sharedCta) && !shared.includes('class="intro-art"'), lang);
  }
 });
-test('result: "send to a friend" follows the card, before saving the image',()=>{
+test('result: explanation precedes optional sharing and image export',()=>{
  for (const [lang, L] of Object.entries(LOCALES)) {
   const t = TESTS.find(x => x.id === 'shadow'), r = t.results[0].id;
   const ctx = {lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{shadow:{r,a:{},t:1}}},route:{name:'result',testId:'shadow',query:{}}};
   const h = result(ctx, t, ctx.state.results.shadow, null);
   const card = h.indexOf('class="rcard'), send = h.indexOf('data-action="native-share"'), save = h.indexOf('data-action="save-image"');
-  assert.ok(card > 0 && card < send && send < save, lang);
+  const summary = h.indexOf('class="rsec rsec-summary"');
+  assert.ok(card > 0 && card < summary && summary < send && send < save, lang);
   assert.ok(h.includes(L.ui.result.sendFriend), lang);
  }
 });
@@ -151,5 +152,12 @@ test('existing personality outcomes show actual answer counts without changing t
   assert.ok(h.includes('class="answer-pattern"'),lang);
   for(const count of Object.values(totals))assert.ok(h.includes(count+'/'+t.questions.length),lang);
   assert.ok(!h.includes('discovery.answerCounts'),lang);
+ }
+});
+
+test('my results export is available after one test without invented aggregate traits',()=>{
+ for(const [lang,L] of Object.entries(LOCALES)){
+  const t=TESTS.find(t=>t.id==='brain');const ctx={lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{brain:{r:t.results[0].id,s:0,a:{},t:1}}},route:{name:'collection',query:{}}};
+  const h=collection(ctx);assert.ok(h.includes('data-action="save-profile"') && h.includes('result-record'));assert.ok(!h.includes('profile-locked')&&!h.includes('tbars')&&!h.includes('history.exportNote'),lang);
  }
 });

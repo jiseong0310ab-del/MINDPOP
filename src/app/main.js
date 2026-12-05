@@ -10,7 +10,7 @@ import { makeT, header, tabbar, footer, esc, icon, tt, rt, getTest, resultArt } 
 import { home, profiles, profileDetail, hasProfiles, testsPage, intro, privacy, notFound, catIntro, testGrid } from './views/pages.js';
 import { play as playView } from './views/play.js';
 import { result as resultView, reveal as revealView } from './views/result.js';
-import { collection as collectionView, profileTitle, buildProfile } from './views/collection.js';
+import { collection as collectionView } from './views/collection.js';
 import { characterSVG } from './character.js';
 
 const BASE = new URL('./', import.meta.url).href;
@@ -394,15 +394,16 @@ async function onSaveImage(format) {
 }
 
 async function onSaveProfile() {
-  const p = buildProfile(TESTS, state.results);
-  if (p.level === 0) return;
+  const rows = TESTS.filter(t => state.results[t.id]).map(t => {
+    const entry = state.results[t.id], R = rt(ctx,t.id,entry.r);
+    return { test:tt(ctx,t.id).short, result:R.name, score:t.kind==='quiz' && entry.s!=null ? entry.s+'/'+t.questions.length : '' };
+  });
+  if (!rows.length) return;
   track('share_click', { lang: ctx.lang, method: 'profile' });
   try {
-    const { drawProfileCard, canvasToBlob } = await import('./card.js');
-    const svgs = p.done.map(d => characterSVG(outcomes(d.test).find(r => r.id === d.resultId).art, { uid: 'pp' + d.test.id, forceVector: true }));
-    const title = p.level === 1 ? ctx.t('profile.coreIs', { noun: ctx.t('traits.' + p.top + '.noun') }) : profileTitle(ctx, p);
-    const cv = await drawProfileCard({ lang: ctx.lang, title, level: ctx.t('profile.level' + p.level), sub: ctx.t('traits.' + p.top + '.desc'), kws: [p.top, p.second, p.third].map(k => ctx.t('traits.' + k + '.adj')), svgs, imagePaths: p.done.map(d => outcomes(d.test).find(r => r.id === d.resultId).art.image), boxes: p.done.map(d => outcomes(d.test).find(r => r.id === d.resultId).art.box), host: host(), tagline: ctx.t('brand.tagline'), n: p.n, total: p.total });
-    openImageModal(await canvasToBlob(cv), 'mindpop-profile.png');
+    const { drawHistoryCard, canvasToBlob } = await import('./card.js');
+    const cv = await drawHistoryCard({lang:ctx.lang,title:ctx.t('discovery.history'),note:ctx.t('history.exportNote'),rows,host:host()});
+    openImageModal(await canvasToBlob(cv), 'mindpop-results.png');
   } catch (e) { console.warn(e); status(ctx.t('result.imageFail')); }
 }
 

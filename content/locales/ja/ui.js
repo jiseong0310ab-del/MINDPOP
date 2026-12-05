@@ -1,4 +1,5 @@
 export default {
+  history: {export: "結果をまとめて保存", exportNote: "受けたテストの結果を一枚にまとめた記録です。総合的な性格診断ではありません。"},
   topics: {
     personality: "性格",
     "heading": "どんな自分を知りたい？",

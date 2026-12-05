@@ -103,7 +103,7 @@ try {
         if(id==='shadow'){
           await page.screenshot({path:'qa/screenshots/'+name+'-result.png',fullPage:true});
           // Reload after each resize: WebKit sizes svh units when the page loads.
-          for(const [w,h] of [[375,553],[390,664]]){await page.setViewportSize({width:w,height:h});await page.reload();await ready();await inView('.share-main','result '+w+'×'+h);}
+          for(const [w,h] of [[375,553],[390,664]]){await page.setViewportSize({width:w,height:h});await page.reload();await ready();await inView('.rcard-name','result '+w+'×'+h);assert.ok(await page.locator('.rsec-summary').count());assert.ok(await page.locator('.rsec-summary').evaluate(e=>e.compareDocumentPosition(document.querySelector('.share-main')) & Node.DOCUMENT_POSITION_FOLLOWING));}
           await page.setViewportSize({width:390,height:844});await page.reload();await ready();
         }
         for(const [format,height] of [['feed',1350],['story',1920]]){
@@ -151,7 +151,6 @@ try {
 
       await visit('/ko/collection/');assert.equal(await page.locator('.result-record').count(),ids.length);await noOverflow();
       await page.screenshot({path:'qa/screenshots/'+name+'-collection.png',fullPage:true});
-      await page.locator(".page-collection details > summary").click();
       await page.locator('[data-action="save-profile"]').click();
       await page.locator('.modal-img').evaluate(img => img.decode());
       await page.locator('[data-action="close-modal"]').click();

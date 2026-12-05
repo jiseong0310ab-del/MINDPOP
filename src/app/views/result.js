@@ -124,25 +124,27 @@ export function result(ctx, t, entry, res) {
   <div class="result-hero">
     <div class="result-first">
     ${resultCard(ctx, t, entry.r, t.kind === 'quiz' ? entry.s : null)}
-    <button class="btn btn-primary btn-lg btn-block share-main" type="button" data-action="native-share">${icon('share')}${esc(ctx.t('result.sendFriend'))}</button>
     </div>
-    <div class="result-share-panel" role="group" aria-label="${esc(ctx.t('result.shareGroup'))}"><div class="share-row">
-      <button class="btn btn-tonal" type="button" data-action="save-image" data-format="feed">${icon('download')}${esc(ctx.t('result.save'))}</button>
-      <button class="btn btn-tonal" type="button" data-action="copy-link">${icon('link')}${esc(ctx.t('result.copy'))}</button>
-    </div>
-    <button class="linkish" type="button" data-action="save-image" data-format="story">${icon('smartphone')}${esc(ctx.t('result.saveStory'))}</button>
-    <p class="status" role="status" aria-live="polite" data-status></p></div>
   </div>
   <div class="result-body">
     <section class="rsec rsec-summary"><h2>${icon('sparkles')}${esc(ctx.t('result.summary'))}</h2><p>${t.kind === 'quiz' && res ? esc(ctx.t('result.score',{n: res.count,total: res.total})) : rich(R.summary)}</p></section>
     ${answerPattern}
-    ${evidence || example}
+    ${evidence || (t.kind === 'quiz' ? '' : example)}
     ${t.kind === 'quiz' || !R.strengths?.length ? '' : `<div class="rsec-pair">
       <section class="rsec rsec-good"><h3>${icon('star')}${esc(ctx.t('result.strengths'))}</h3><ul>${(R.strengths || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></section>
       <section class="rsec rsec-snag"><h3>${icon('zap')}${esc(ctx.t('result.snags'))}</h3><ul>${(R.snags || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></section>
     </div>`}
     ${R.tip ? `<section class="rsec rsec-tip"><h3>${icon(t.cat === 'ambition' ? 'flask-conical' : 'lightbulb')}${esc(ctx.t(t.id === 'startup' ? 'result.experiment' : 'result.tip'))}</h3><p>${rich(R.tip)}</p></section>` : ''}
     ${t.kind === 'quiz' && res ? quizDetail(ctx, t, entry, res) : ''}
+    <section class="rsec result-sharing" aria-label="${esc(ctx.t('result.shareGroup'))}">
+    <button class="btn btn-primary btn-lg btn-block share-main" type="button" data-action="native-share">${icon('share')}${esc(ctx.t('result.sendFriend'))}</button>
+    <div class="result-share-panel" role="group" aria-label="${esc(ctx.t('result.shareGroup'))}"><div class="share-row">
+      <button class="btn btn-tonal" type="button" data-action="save-image" data-format="feed">${icon('download')}${esc(ctx.t('result.save'))}</button>
+      <button class="btn btn-tonal" type="button" data-action="copy-link">${icon('link')}${esc(ctx.t('result.copy'))}</button>
+    </div>
+    <button class="linkish" type="button" data-action="save-image" data-format="story">${icon('smartphone')}${esc(ctx.t('result.saveStory'))}</button>
+    <p class="status" role="status" aria-live="polite" data-status></p></div>
+    </section>
     ${adSlot('result-banner', ctx.t('ads.label'))}
     ${recs.length ? `<section class="rsec rsec-next" aria-labelledby="h-next"><h2 id="h-next">${icon('compass')}${esc(ctx.t('result.next'))}</h2>
       <div class="next-grid">${recs.map((x, i) => testCard(ctx, x, i === 0 ? 'tcard-next tcard-feature' : 'tcard-compact')).join('')}</div>
@@ -159,7 +161,7 @@ export function result(ctx, t, entry, res) {
 </div>`;
 }
 
-/** Reveal overlay: card flip → character → "added to collection". Skippable by tap/Escape. */
+/** Brief result reveal; skippable by tap or Escape. */
 export function reveal(ctx, t, rid, scoreVal, isNew) {
   const R = rt(ctx, t.id, rid);
   // Show the analysis result; illustrations are supporting visuals, not rewards.

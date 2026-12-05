@@ -162,3 +162,4 @@ Between v0.16 and this version, PRs #21–#24 reoriented the site around self-di
 Native review is needed for all non-Korean copy written in this version (love types, UI voice pass, user manual strings).
 
 - 연애 8유형 질문 화면 전용 메시지/상황 UI, 선택 피드백 및 작은 화면 대응 작업. 기존 채점·문항 문구 유지. 예시 대화는 한국어 profile3만 추가, 나머지는 콘텐츠 검토 후 보강.
+- 연애 테스트 메시지 장면 6개(profile2·3·8·9·11·12)에 다섯 언어 대화를 채웠어요(`sceneMeta`). 말풍선이 대사를 보여 주는 장면은 화면용 장면 문장(`lead`)으로 중복을 없앴고, 채점용 장면 문장은 그대로예요. 말풍선 위 이름(나·상대·친구)은 `ui.play.love*`로 옮겼어요. 원어민 검토 필요: en, ja, zh-hans, zh-hant 대화.

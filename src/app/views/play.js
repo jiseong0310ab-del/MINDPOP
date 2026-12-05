@@ -90,20 +90,14 @@ export function choicesHTML(ctx, test, q, Q, selected) {
 
 
 /* Relationship edition only: each question is independent, not a continuation of the previous chat. */
-const LOVE_MESSAGE_IDS = new Set(['profile2', 'profile3', 'profile8', 'profile9', 'profile11', 'profile12']);
-const LOVE_LABELS = {
-  ko: {me:'나', peer:'상대', friend:'친구'},
-  en: {me:'You', peer:'Them', friend:'Friend'},
-  ja: {me:'自分', peer:'相手', friend:'友達'},
-  'zh-hans': {me:'我', peer:'对方', friend:'朋友'},
-  'zh-hant': {me:'我', peer:'對方', friend:'朋友'},
-};
+export const LOVE_MESSAGE_IDS = new Set(['profile2', 'profile3', 'profile8', 'profile9', 'profile11', 'profile12']);
 function loveBubble(sender, message, mine = false) {
   return `<p class="love-bubble ${mine ? 'love-out' : 'love-in'}"><span class="love-sender">${esc(sender)}</span><span>${esc(message)}</span></p>`;
 }
 function loveScene(ctx, q, Q, prompt) {
-  const labels = LOVE_LABELS[ctx.lang] || LOVE_LABELS.en;
-  const context = Q.ctx && !Q.prompt?.startsWith(Q.ctx) ? Q.ctx : '';
+  const labels = { me: ctx.t('play.loveMe'), peer: ctx.t('play.lovePeer'), friend: ctx.t('play.loveFriend') };
+  // lead (play only) replaces the scene line when the bubbles already carry its quote.
+  const context = Q.lead || (Q.ctx && !Q.prompt?.startsWith(Q.ctx) ? Q.ctx : '');
   const message = LOVE_MESSAGE_IDS.has(q.id);
   // Only actual supplied dialogue, or a quotation already present in the original scene.
   const quoted = ['profile2', 'profile8'].includes(q.id) ? context.match(/“([^”]+)”|「([^」]+)」|『([^』]+)』/u) : null;

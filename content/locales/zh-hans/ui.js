@@ -110,7 +110,10 @@ export default {
     "chapter": "第{n}章",
     "scene": "SCENE {n}",
     "choose": "请选择答案",
-    "saved": "已自动保存"
+    "saved": "已自动保存",
+    "loveMe": "我",
+    "lovePeer": "对方",
+    "loveFriend": "朋友"
   },
   "result": {
     "firstCharSub": "结果会一页页存进“我的使用说明书”。",

@@ -121,10 +121,10 @@ try {
       // A friend opens a shared link in a fresh browser: the first HTML carries the test's
       // preview, the result is shown, the same test starts in one tap, and the funnel events
       // record a new visitor arriving by link. Nothing is sent anywhere (no endpoint).
-      const charm=TESTS.find(t=>t.id==='charm'), rid=charm.results[0].id, sharedPath='/ko/tests/charm/?r='+rid;
+      const charm=TESTS.find(t=>t.id==='charm'), rid=charm.results[0].id, sharedPath='/ko/share/charm/'+rid+'/';
       const firstHTML=await (await fetch(origin+sharedPath)).text();
-      assert.ok(firstHTML.includes('<meta property="og:image" content="'+SITE.url+'/og/ko/charm.jpg">'),'shared link HTML carries the test preview');
-      assert.equal((await fetch(origin+'/og/ko/charm.jpg')).status,200);
+      assert.ok(firstHTML.includes('<meta property="og:image" content="'+SITE.url+'/og/ko/charm/'+rid+'.jpg">'),'shared link HTML carries the test preview');
+      assert.equal((await fetch(origin+'/og/ko/charm/'+rid+'.jpg')).status,200);
       const collectEvents=async p=>{await p.addInitScript(()=>{window.__events=[];addEventListener('mindpop:event',e=>window.__events.push(e.detail));});};
       const funnel=p=>p.evaluate(()=>window.__events.map(e=>[e.name,e.source||'',e.visitor||'',e.test||'']));
       {

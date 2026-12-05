@@ -98,7 +98,7 @@ export function validShared(test, rid, s) {
   return { resultId: rid, score: null };
 }
 export function sharePath(lang, testId, resultId, scoreValue) {
-  const q = new URLSearchParams({ r: resultId });
+  const q = new URLSearchParams();
   if (scoreValue != null) q.set('s', String(scoreValue));
-  return `/${lang}/tests/${testId}/?${q}`;
+  return `/${lang}/share/${testId}/${resultId}/${q.size?'?'+q:''}`;
 }

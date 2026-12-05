@@ -8,13 +8,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { outcomes } from '../src/app/love-edition.js';
 
 export const OG_DIR = 'static/og';
 export const OG_EXT = 'jpg';
 export const OG_SIZE = { width: 1200, height: 630 };
 
 /** Site path of the preview for a page: the test's own image, or the language's home image. */
-export const ogPath = (lang, testId) => `/og/${lang}/${testId || 'home'}.${OG_EXT}`;
+export const ogPath = (lang, testId, resultId) => `/og/${lang}/${testId || 'home'}${resultId ? '/'+resultId : ''}.${OG_EXT}`;
 
 function artBytes(root, ART_FILES, art) {
   if (!art?.image) return Buffer.from(JSON.stringify(art || null)); // vector fallback is drawn from the cover spec
@@ -24,17 +25,23 @@ function artBytes(root, ART_FILES, art) {
 /** Every preview image with the fingerprint of what it shows. */
 export function ogJobs(root, { TESTS, LOCALES, ART_FILES }) {
   const renderer = fs.readFileSync(path.join(root, 'scripts/og.mjs'));
+  const logo = fs.readFileSync(path.join(root,'static/favicon.svg'));
   const fp = (...parts) => { const h = crypto.createHash('sha256'); for (const p of parts) h.update(typeof p === 'string' ? p : p).update('\0'); return h.digest('hex').slice(0, 16); };
   const jobs = [];
   for (const lang of Object.keys(LOCALES)) {
     const L = LOCALES[lang];
     const homeCast = TESTS.slice(0, 4);
     jobs.push({ file: ogPath(lang).slice(4), lang, test: null, title: L.ui.meta.homeTitle, sub: L.ui.meta.homeDesc,
-      hash: fp(renderer, lang, L.ui.meta.homeTitle, L.ui.meta.homeDesc, ...homeCast.map(t => artBytes(root, ART_FILES, t.cover))) });
+      hash: fp(renderer, logo, lang, L.ui.meta.homeTitle, L.ui.meta.homeDesc, ...homeCast.map(t => artBytes(root, ART_FILES, t.cover))) });
     for (const t of TESTS) {
       const T = L.tests[t.id];
       jobs.push({ file: ogPath(lang, t.id).slice(4), lang, test: t, title: T.title, sub: T.hook,
-        hash: fp(renderer, lang, t.cat, T.title, T.hook, artBytes(root, ART_FILES, t.cover)) });
+        hash: fp(renderer, logo, lang, t.cat, T.title, T.hook, artBytes(root, ART_FILES, t.cover)) });
+      for(const r of outcomes(t)) {
+        const R=T.r[r.id];
+        jobs.push({file:ogPath(lang,t.id,r.id).slice(4),lang,test:t,outcome:r,title:R.name,sub:R.line,
+          hash:fp(renderer,logo,lang,t.cat,R.name,R.line,T.short,artBytes(root,ART_FILES,r.art))});
+      }
     }
   }
   return jobs;

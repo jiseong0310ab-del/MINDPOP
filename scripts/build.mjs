@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadContent } from './content.mjs';
 import { validate } from './validate.mjs';
 import { ogPath, ogStatus } from './og-jobs.mjs';
+import { outcomes } from '../src/app/love-edition.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(ROOT, process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'dist');
@@ -85,8 +86,8 @@ const abs = p => SITE.url + p;
 // Every page gets a share preview in its first HTML (crawlers do not run JavaScript).
 // Images are committed under static/og (see scripts/og-jobs.mjs). A test without its own
 // image falls back to the language's home image; with no image at all the build fails.
-const ogImage = (lang, id) => {
-  for (const rel of [ogPath(lang, id), ogPath(lang), ogPath('en')]) if (fs.existsSync(path.join(STATIC, rel))) return abs(rel);
+const ogImage = (lang, id, rid) => {
+  for (const rel of [ogPath(lang, id, rid), ogPath(lang, id), ogPath(lang), ogPath('en')]) if (fs.existsSync(path.join(STATIC, rel))) return abs(rel);
   throw Error(`No share preview image for ${lang}${id ? '/' + id : ''}. Run npm run og and commit static/og.`);
 };
 {
@@ -161,8 +162,16 @@ for (const { code: lang } of LANGS) {
         const R = L.tests[test.id].r[outcome.id];
         const detail = mkctx(lang, { name: 'profile', testId: test.id, query: {} });
         put(rel, page({lang, rel, title: fmt(R.name), desc: R.summary, routeName: 'profile',
-          og: { title: R.name, image: ogImage(lang,test.id), desc: R.summary }, body: P.profileDetail(detail, test, outcome.id)}));
+          og: { title: R.name, image: ogImage(lang,test.id,outcome.id), desc: R.summary }, body: P.profileDetail(detail, test, outcome.id)}));
       }
+    }
+    // A unique static URL lets crawlers see the shared outcome before JavaScript.
+    for(const outcome of outcomes(test)) {
+      const R=L.tests[test.id].r[outcome.id], rel='/share/'+test.id+'/'+outcome.id+'/';
+      const detail=mkctx(lang,{name:'intro',testId:test.id,query:{r:outcome.id}});
+      put(rel,page({lang,rel,title:fmt(R.name),desc:R.line,routeName:'intro',
+        tone:CATS[test.cat].dark?'dark':'light',body:P.intro(detail,{ok:true,resultId:outcome.id}),
+        noindex:true,boot:true,og:{title:R.name,image:ogImage(lang,test.id,outcome.id)}}),false);
     }
     const T = L.tests[test.id];
     ctx = mkctx(lang, { name: 'intro', testId: test.id, query: {} });

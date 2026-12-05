@@ -80,6 +80,10 @@ export function parseRoute(loc) {
   if (!a) r.name = 'home';
   else if (a === 'tests' && !b) r.name = 'tests';
   else if (a === 'tests' && b && parts.length <= 4 && TESTS.some(t => t.id === b)) { r.testId = b; r.name = !c ? 'intro' : c === 'play' ? 'play' : c === 'result' ? 'result' : 'notfound'; }
+  else if(a==='share' && b && c && parts.length===4) {
+    const test=TESTS.find(t=>t.id===b);
+    if(test && outcomes(test).some(x=>x.id===c)){r.name='intro';r.testId=b;r.query.r=c;}
+  }
   else if (a === 'profiles' && b && c && parts.length === 4) {
     const test = TESTS.find(t => t.id === b && hasProfiles(t));
     if (test && (test.relationship?.results || test.results).some(x => x.id === c)) {
@@ -331,7 +335,7 @@ function closeOverlay() {
 }
 
 // ---------- share ----------
-function shareURL(t, entry) { return SITE_ORIGIN() + sharePath(ctx.lang, t.id, entry.r, t.kind === 'quiz' ? entry.s : null) + (entry.edition === 2 && ctx.L.legacy?.[t.id] ? '&v=2' : ''); }
+function shareURL(t, entry) { const url=new URL(sharePath(ctx.lang,t.id,entry.r,t.kind==='quiz'?entry.s:null),SITE_ORIGIN()); if(entry.edition===2 && ctx.L.legacy?.[t.id])url.searchParams.set('v','2'); return url.href; }
 const SITE_ORIGIN = () => (location.origin && location.origin !== 'null' ? location.origin : SITE.url);
 const host = () => new URL(SITE_ORIGIN()).host;
 

@@ -1,3 +1,4 @@
+import { addRelationshipEdition } from '../content/relationship/index.js';
 // Loads test structures and per-language locale files.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,5 +48,22 @@ export async function loadContent(root) {
     }
     LOCALES[code] = { ui, tests };
   }
+  for (const [lang, locale] of Object.entries(LOCALES)) {
+    const patches = (await imp('content/revisions/' + lang + '.js')).default;
+    for (const [id, patch] of Object.entries(patches)) {
+      const original = locale.tests[id];
+      const revised = { ...original, ...patch, q: { ...original.q }, r: { ...original.r } };
+      for (const key of ['q', 'r']) {
+        for (const [item, fields] of Object.entries(patch[key] || {})) {
+          revised[key][item] = { ...original[key][item], ...fields };
+        }
+      }
+      locale.tests[id] = revised;
+      (locale.legacy ??= {})[id] = original;
+    }
+  }
+  const love = TESTS.find(t => t.id === "love");
+  addRelationshipEdition(love, LOCALES);
+  for (const result of love.relationship.results) { attach(result.art, love.id, result.id); fit(result.art); }
   return { TESTS, LOCALES, ART_FILES };
 }

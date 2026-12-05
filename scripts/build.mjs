@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import sharp from 'sharp';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadContent } from './content.mjs';
 import { validate } from './validate.mjs';
@@ -26,6 +27,25 @@ const P = await imp('src/app/views/pages.js');
 const C = await imp('src/app/views/collection.js');
 const S = await imp('src/app/store.js');
 
+// Generate responsive derivatives at build time; originals stay untouched for full-size
+// result cards, previews and sharing. No image API or runtime dependency in the browser.
+const thumbnails = new Map();
+const sizes = [128,256,384];
+for (const t of TESTS) for (const art of [t.cover,...t.results.map(r=>r.art),...(t.relationship?.results||[]).map(r=>r.art)]) {
+  if (!art?.image || !art.image.startsWith('/art/')) continue;
+  const name = art.image.slice(5);
+  if (!thumbnails.has(name)) {
+    const bytes = ART_FILES.get(name) || fs.readFileSync(path.join(ROOT,'static','art',name));
+    const key = crypto.createHash('sha256').update(bytes).digest('hex').slice(0,12);
+    const stem = name.replace(/\.[^.]+$/,'');
+    const variants = await Promise.all(sizes.map(async size=>({
+      size,path:'/thumb/'+stem+'-'+key+'-'+size+'.webp',
+      bytes:await sharp(bytes).resize(size,size,{fit:'inside',withoutEnlargement:true}).webp({quality:80,alphaQuality:90}).toBuffer()
+    })));
+    thumbnails.set(name,variants);
+  }
+  art.thumb = thumbnails.get(name).map(({size,path})=>({size,path}));
+}
 // ---------- assets ----------
 function walk(dir) { return fs.readdirSync(dir, { withFileTypes: true }).flatMap(d => d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]); }
 const appFiles = walk(path.join(ROOT, 'src/app')).filter(f => f.endsWith('.js'));
@@ -57,6 +77,8 @@ if (fs.existsSync(STATIC)) for (const f of walk(STATIC)) write(path.relative(STA
 
 for (const [name, bytes] of ART_FILES) write('art/' + name, bytes);
 console.log('Original art bundle: ' + ART_FILES.size + ' files');
+for (const variants of thumbnails.values()) for (const v of variants) write(v.path.slice(1),v.bytes);
+console.log('Responsive artwork: '+thumbnails.size+' images × '+sizes.length+' sizes');
 
 // ---------- pages ----------
 const abs = p => SITE.url + p;
@@ -127,10 +149,21 @@ for (const { code: lang } of LANGS) {
   let ctx = mkctx(lang, { name: 'home', query: {} });
   put('/', page({ lang, rel: '/', title: t('meta.homeTitle'), desc: t('meta.homeDesc'), routeName: 'home', body: P.home(ctx), boot: true,
     jsonld: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'MindPop', url: abs('/' + lang + '/'), inLanguage: LANGS.find(l => l.code === lang).hreflang, description: t('meta.homeDesc') } }));
+  ctx = mkctx(lang, { name: 'profiles', query: {} });
+  put('/profiles/', page({ lang, rel: '/profiles/', title: fmt(t('discovery.browse')), desc: t('discovery.browse'), routeName: 'profiles', body: P.profiles(ctx) }));
   ctx = mkctx(lang, { name: 'tests', query: {} });
   put('/tests/', page({ lang, rel: '/tests/', title: fmt(t('tests.title')), desc: t('meta.testsDesc'), routeName: 'tests', body: P.testsPage(ctx),
     jsonld: { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: TESTS.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/${lang}/tests/${x.id}/`), name: L.tests[x.id].title })) } }));
   for (const test of TESTS) {
+    if (P.hasProfiles(test)) {
+      for (const outcome of test.relationship?.results || test.results) {
+        const rel = '/profiles/' + test.id + '/' + outcome.id + '/';
+        const R = L.tests[test.id].r[outcome.id];
+        const detail = mkctx(lang, { name: 'profile', testId: test.id, query: {} });
+        put(rel, page({lang, rel, title: fmt(R.name), desc: R.summary, routeName: 'profile',
+          og: { title: R.name, image: ogImage(lang,test.id), desc: R.summary }, body: P.profileDetail(detail, test, outcome.id)}));
+      }
+    }
     const T = L.tests[test.id];
     ctx = mkctx(lang, { name: 'intro', testId: test.id, query: {} });
     put(`/tests/${test.id}/`, page({ lang, rel: `/tests/${test.id}/`, title: fmt(T.title), desc: T.seo, routeName: 'intro', tone: CATS[test.cat].dark ? 'dark' : 'light', body: P.intro(ctx, null), boot: true,

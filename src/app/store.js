@@ -1,3 +1,4 @@
+import { outcomes, relationshipRoute } from './love-edition.js';
 // Versioned local storage. Everything stays in this browser; nothing is sent anywhere.
 // Schema v2:
 // { v:2, lang, drafts:{[testId]:{a:{qid:cid}, i:index, t:ms}},
@@ -27,15 +28,15 @@ export function normalize(data, tests) {
     const t = byId[id]; if (!t || !d) continue;
     const a = sanitizeAnswers(t, d.a);
     if (!Object.keys(a).length) continue;
-    const i = Number.isInteger(d.i) ? Math.max(0, Math.min(d.i, t.questions.length - 1)) : 0;
-    s.drafts[id] = { a, i, t: Number(d.t) || 0 };
+    const i = Number.isInteger(d.i) ? Math.max(0, Math.min(d.i, relationshipRoute(t, a).questions.length - 1)) : 0;
+    s.drafts[id] = { a, i, edition: d.edition === 2 ? 2 : 1, t: Number(d.t) || 0 };
   }
   for (const [id, r] of Object.entries(data.results || {})) {
     const t = byId[id]; if (!t || !r || typeof r.r !== 'string') continue;
-    if (!t.results.some(x => x.id === r.r)) continue;
-    const entry = { r: r.r, a: sanitizeAnswers(t, r.a), t: Number(r.t) || 0, n: Math.max(1, Number(r.n) || 1), prev: [] };
+    if (!outcomes(t).some(x => x.id === r.r)) continue;
+    const entry = { edition: r.edition === 2 ? 2 : 1, r: r.r, a: sanitizeAnswers(t, r.a), t: Number(r.t) || 0, n: Math.max(1, Number(r.n) || 1), prev: [] };
     if (t.kind === 'quiz' && Number.isInteger(r.s) && r.s >= 0 && r.s <= t.questions.length) { entry.s = r.s; entry.r = tierFor(t, r.s).id; } // tiers may be re-tuned
-    if (Array.isArray(r.prev)) entry.prev = r.prev.filter(p => p && t.results.some(x => x.id === p.r)).slice(0, MAX_PREV).map(p => ({ r: p.r, t: Number(p.t) || 0, ...(Number.isInteger(p.s) ? { s: p.s } : {}) }));
+    if (Array.isArray(r.prev)) entry.prev = r.prev.filter(p => p && outcomes(t).some(x => x.id === p.r)).slice(0, MAX_PREV).map(p => ({ r: p.r, t: Number(p.t) || 0, ...(Number.isInteger(p.s) ? { s: p.s } : {}) }));
     s.results[id] = entry;
   }
   for (const [id, r] of Object.entries(data.seen || {})) if (byId[id] && typeof r === 'string') s.seen[id] = r;
@@ -60,9 +61,9 @@ export function migrateV1(get, tests) {
       s.results[id] = { r: tierFor(t, v.value).id, s: v.value, a: {}, t: 0, n: 1, prev: [] };
     } else {
       const rid = legacy[id] && legacy[id][v.value];
-      if (rid && t.results.some(r => r.id === rid)) s.results[id] = { r: rid, a: {}, t: 0, n: 1, prev: [] };
+      if (rid && outcomes(t).some(r => r.id === rid)) s.results[id] = { r: rid, a: {}, t: 0, n: 1, prev: [] };
     }
-    if (s.results[id]) s.seen[id] = s.results[id].r;
+    if (s.results[id]) { s.results[id].edition = 1; s.seen[id] = s.results[id].r; }
   }
   return s;
 }
@@ -89,7 +90,7 @@ export function clearAll() {
 export function recordResult(state, test, res, answers, now = Date.now()) {
   const old = state.results[test.id];
   const prev = old ? [{ r: old.r, t: old.t, ...(old.s != null ? { s: old.s } : {}) }, ...(old.prev || [])].slice(0, MAX_PREV) : [];
-  state.results[test.id] = { r: res.resultId, a: { ...answers }, t: now, n: (old ? old.n : 0) + 1, prev, ...(test.kind === 'quiz' ? { s: res.count } : {}) };
+  state.results[test.id] = { edition: state.drafts[test.id]?.edition || 2, r: res.resultId, a: { ...answers }, t: now, n: (old ? old.n : 0) + 1, prev, ...(test.kind === 'quiz' ? { s: res.count } : {}) };
   delete state.drafts[test.id];
   return { isNew: !old, changed: !old || old.r !== res.resultId };
 }

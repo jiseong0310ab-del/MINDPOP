@@ -107,6 +107,14 @@ export function validate(TESTS, LOCALES) {
           promptsSeen.set(key, `${t.id}.${q.id}`);
         }
       }
+      if (t.relationship) {
+        for (const q of [...t.relationship.base, ...t.relationship.extra]) {
+          for (const key of ['prompt', ...Object.keys(q.sides)]) if (!T.q[q.id]?.[key]?.trim()) E(al + ' missing ' + q.id + '.' + key);
+        }
+        for (const r of t.relationship.results) {
+          for (const key of ['name','summary','line']) if (!T.r[r.id]?.[key]?.trim()) E(al + ' missing ' + r.id + '.' + key);
+        }
+      }
       for (const r of t.results) {
         const R = T.r && T.r[r.id];
         if (!R) { E(`${al} missing result ${r.id}`); continue; }

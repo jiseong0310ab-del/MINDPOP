@@ -1,3 +1,4 @@
+import { outcomes, relationshipRoute } from './love-edition.js';
 // MindPop browser controller: routing, play loop, autosave, sharing, collection.
 import { TESTS } from './catalog.js';
 import { LANG_CODES, LANGS, SITE, matchLang } from './config.js';
@@ -6,7 +7,7 @@ import * as store from './store.js';
 import { track } from './analytics.js';
 import { mountAds, maybeInterstitial } from './ads.js';
 import { makeT, header, tabbar, footer, esc, icon, tt, rt, getTest, resultArt } from './views/common.js';
-import { home, testsPage, intro, privacy, notFound, catIntro, testGrid } from './views/pages.js';
+import { home, profiles, profileDetail, hasProfiles, testsPage, intro, privacy, notFound, catIntro, testGrid } from './views/pages.js';
 import { play as playView } from './views/play.js';
 import { result as resultView, reveal as revealView } from './views/result.js';
 import { collection as collectionView, profileTitle, buildProfile } from './views/collection.js';
@@ -79,6 +80,13 @@ export function parseRoute(loc) {
   if (!a) r.name = 'home';
   else if (a === 'tests' && !b) r.name = 'tests';
   else if (a === 'tests' && b && parts.length <= 4 && TESTS.some(t => t.id === b)) { r.testId = b; r.name = !c ? 'intro' : c === 'play' ? 'play' : c === 'result' ? 'result' : 'notfound'; }
+  else if (a === 'profiles' && b && c && parts.length === 4) {
+    const test = TESTS.find(t => t.id === b && hasProfiles(t));
+    if (test && (test.relationship?.results || test.results).some(x => x.id === c)) {
+      r.name = 'profile'; r.testId = b; r.profile = c;
+    }
+  }
+  else if (a === 'profiles' && !b) r.name = 'profiles';
   else if (a === 'collection' && !b) r.name = 'collection';
   else if (a === 'privacy' && !b) r.name = 'privacy';
   return r;
@@ -156,6 +164,8 @@ function render(opts = {}) {
   play = null;
   switch (r.name) {
     case 'home': html = home(ctx); break;
+    case 'profile': html = profileDetail(ctx, t, r.profile); title = fmtTitle(rt(ctx,t.id,r.profile).name); desc = rt(ctx,t.id,r.profile).summary; break;
+    case 'profiles': html = profiles(ctx); title = fmtTitle(ctx.t('discovery.browse')); break;
     case 'tests': html = testsPage(ctx); title = fmtTitle(ctx.t('tests.title')); desc = ctx.t('meta.testsDesc'); break;
     case 'intro': {
       let shared = null;
@@ -169,8 +179,9 @@ function render(opts = {}) {
     case 'result': {
       const entry = state.results[t.id];
       if (!entry) { navigate(`/${ctx.lang}/tests/${t.id}/`, { replace: true }); return; }
-      const res = isComplete(t, entry.a) ? score(t, entry.a) : null;
-      html = resultView(ctx, t, entry, res);
+      const edition = t.relationship && !t.relationship.results.some(r => r.id === entry.r) ? t : relationshipRoute(t, entry.a);
+      const res = isComplete(edition, entry.a) ? score(edition, entry.a) : null;
+      html = resultView(ctx, edition, entry, res);
       title = fmtTitle(rt(ctx, t.id, entry.r).name + ' — ' + tt(ctx, t.id).short); desc = tt(ctx, t.id).seo;
       if (!opts.keepShare) track('result_view', { test: t.id, lang: ctx.lang }); // not again on a language switch
       break;
@@ -204,12 +215,13 @@ function afterRender() {
 // ---------- play ----------
 function startPlay(t, fresh) {
   const d = state.drafts[t.id];
+  t = relationshipRoute(t, fresh ? {} : d?.a || {});
   if (!fresh && d && Object.keys(d.a).length) {
     const answers = sanitizeAnswers(t, d.a);
     const i = Math.min(Number.isInteger(d.i) ? d.i : firstUnanswered(t, answers), t.questions.length - 1);
-    play = { test: t, answers, i, phase: 'ask' };
+    play = { edition: d.edition, test: t, answers, i, phase: 'ask' };
   } else {
-    play = { test: t, answers: {}, i: 0, phase: 'ask' };
+    play = { edition: 2, test: t, answers: {}, i: 0, phase: 'ask' };
     track('test_start', { test: t.id, lang: ctx.lang, source: visitSource() });
     if (session.get('fromShare') === t.id) { track('shared_link_test_start', { test: t.id, lang: ctx.lang, source: 'shared', visitor: visitor() }); session.del('fromShare'); }
     if (session.get('fromNext') === t.id) { track('next_test_start', { test: t.id, lang: ctx.lang, source: 'result' }); session.del('fromNext'); }
@@ -223,7 +235,7 @@ function setPhase() {
 function saveDraft() {
   if (!play) return;
   if (!Object.keys(play.answers).length) { delete state.drafts[play.test.id]; persist(); return; }
-  state.drafts[play.test.id] = { a: { ...play.answers }, i: play.i, t: Date.now() };
+  state.drafts[play.test.id] = { edition: play.edition, a: { ...play.answers }, i: play.i, t: Date.now() };
   persist();
 }
 
@@ -253,6 +265,10 @@ function choose(cid) {
   if (!play || busy) return;
   const t = play.test, q = t.questions[play.i];
   play.answers[q.id] = cid;
+  if (t.axes) {
+    play.test = relationshipRoute(getTest(ctx, t.id), play.answers);
+    play.answers = sanitizeAnswers(play.test, play.answers);
+  }
   saveDraft();
   document.querySelectorAll('.choice').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.choice === cid)));
   busy = true;
@@ -265,7 +281,7 @@ function choose(cid) {
   answerTimer = setTimeout(() => {
     busy = false; answerTimer = 0;
     if (play !== currentPlay || play.i !== currentIndex || ctx.route.name !== 'play') return;
-    if (play.i < t.questions.length - 1) { play.i++; setPhase(); saveDraft(); renderPlay(false); scrollPlayTop(); }
+    if (play.i < play.test.questions.length - 1) { play.i++; setPhase(); saveDraft(); renderPlay(false); scrollPlayTop(); }
     else finish();
   }, delay);
 }
@@ -315,7 +331,7 @@ function closeOverlay() {
 }
 
 // ---------- share ----------
-function shareURL(t, entry) { return SITE_ORIGIN() + sharePath(ctx.lang, t.id, entry.r, t.kind === 'quiz' ? entry.s : null); }
+function shareURL(t, entry) { return SITE_ORIGIN() + sharePath(ctx.lang, t.id, entry.r, t.kind === 'quiz' ? entry.s : null) + (entry.edition === 2 && ctx.L.legacy?.[t.id] ? '&v=2' : ''); }
 const SITE_ORIGIN = () => (location.origin && location.origin !== 'null' ? location.origin : SITE.url);
 const host = () => new URL(SITE_ORIGIN()).host;
 
@@ -364,7 +380,7 @@ async function onSaveImage(format) {
   status(ctx.t('result.making'));
   try {
     const { drawResultCard, canvasToBlob } = await import('./card.js');
-    const def = t.results.find(r => r.id === entry.r);
+    const def = outcomes(t).find(r => r.id === entry.r);
     const cv = await drawResultCard({
       lang: ctx.lang, cat: t.cat, format, svg: characterSVG(def.art, { uid: 'png', forceVector: true }), imagePath: def.art.image, box: def.art.box,
       testTitle: tt(ctx, t.id).title, catName: ctx.t('cat.' + t.cat + '.name'), name: R.name, line: R.line,
@@ -383,9 +399,9 @@ async function onSaveProfile() {
   track('share_click', { lang: ctx.lang, method: 'profile' });
   try {
     const { drawProfileCard, canvasToBlob } = await import('./card.js');
-    const svgs = p.done.map(d => characterSVG(d.test.results.find(r => r.id === d.resultId).art, { uid: 'pp' + d.test.id, forceVector: true }));
+    const svgs = p.done.map(d => characterSVG(outcomes(d.test).find(r => r.id === d.resultId).art, { uid: 'pp' + d.test.id, forceVector: true }));
     const title = p.level === 1 ? ctx.t('profile.coreIs', { noun: ctx.t('traits.' + p.top + '.noun') }) : profileTitle(ctx, p);
-    const cv = await drawProfileCard({ lang: ctx.lang, title, level: ctx.t('profile.level' + p.level), sub: ctx.t('traits.' + p.top + '.desc'), kws: [p.top, p.second, p.third].map(k => ctx.t('traits.' + k + '.adj')), svgs, imagePaths: p.done.map(d => d.test.results.find(r => r.id === d.resultId).art.image), boxes: p.done.map(d => d.test.results.find(r => r.id === d.resultId).art.box), host: host(), tagline: ctx.t('brand.tagline'), n: p.n, total: p.total });
+    const cv = await drawProfileCard({ lang: ctx.lang, title, level: ctx.t('profile.level' + p.level), sub: ctx.t('traits.' + p.top + '.desc'), kws: [p.top, p.second, p.third].map(k => ctx.t('traits.' + k + '.adj')), svgs, imagePaths: p.done.map(d => outcomes(d.test).find(r => r.id === d.resultId).art.image), boxes: p.done.map(d => outcomes(d.test).find(r => r.id === d.resultId).art.box), host: host(), tagline: ctx.t('brand.tagline'), n: p.n, total: p.total });
     openImageModal(await canvasToBlob(cv), 'mindpop-profile.png');
   } catch (e) { console.warn(e); status(ctx.t('result.imageFail')); }
 }

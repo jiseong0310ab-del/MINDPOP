@@ -272,7 +272,10 @@ export function characterSVG(spec = {}, opt = {}) {
   if (typeof spec.image === 'string' && /^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.(?:webp|png|jpe?g)$/i.test(spec.image) && !opt.forceVector && !opt.silhouette) {
     const f = artFit(spec.box);
     const style = f ? ` style="--as:${f.s.toFixed(3)};--ax:${f.x.toFixed(4)};--ay:${f.y.toFixed(4)}"` : '';
-    return `<img class="char-img" src="${spec.image}" alt="${opt.title ? String(opt.title).replace(/"/g, '&quot;') : ''}" width="512" height="512" loading="${opt.priority ? 'eager' : 'lazy'}" ${opt.priority ? 'fetchpriority="high"' : ''} decoding="async"${style}>`;
+    const thumbs = opt.thumbnail && Array.isArray(spec.thumb) ? spec.thumb.filter(v=>[128,256,384].includes(v.size) && /^\/thumb\/[a-zA-Z0-9_/-]+\.webp$/.test(v.path)) : [];
+    const src = thumbs.find(v=>v.size===256)?.path || spec.image;
+    const responsive = thumbs.length ? ` srcset="${thumbs.map(v=>v.path+' '+v.size+'w').join(', ')}" sizes="${opt.thumbnail === 'small' ? '72px' : '(min-width: 720px) 170px, 150px'}"` : '';
+    return `<img class="char-img" src="${src}"${responsive} alt="${opt.title ? String(opt.title).replace(/"/g, '&quot;') : ''}" width="512" height="512" loading="${opt.priority ? 'eager' : 'lazy'}" ${opt.priority ? 'fetchpriority="high"' : ''} decoding="async"${style}>`;
   }
   const u = 'm' + (opt.uid || (++seq).toString(36));
   const b = BODIES[spec.body] || BODIES.bean;

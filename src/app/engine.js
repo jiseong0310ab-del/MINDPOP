@@ -2,15 +2,17 @@
 // Answers are stored as { [questionId]: choiceId } so they survive language changes
 // and content re-ordering. See docs/CONTENT_GUIDE.md for the scoring rules.
 
+import { relationshipRoute, relationshipVotes, outcomes } from './love-edition.js';
+
 // Choice ids come from `opts` (language-neutral labels), `c` (type mapping) or, for
 // text-only quiz questions, `ch` (number of choices, worded in the locale file).
-export const choiceIds = q => q.opts ? Object.keys(q.opts) : q.c ? Object.keys(q.c) : q.ch ? 'abcd'.slice(0, q.ch).split('') : [];
+export const choiceIds = q => q.sides ? Object.keys(q.sides) : q.opts ? Object.keys(q.opts) : q.c ? Object.keys(q.c) : q.ch ? 'abcd'.slice(0, q.ch).split('') : [];
 
 /** Drop answers that no longer match the content (renamed question/choice ids). */
 export function sanitizeAnswers(test, raw) {
   const out = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
-  for (const q of test.questions) {
+  for (const q of relationshipRoute(test, raw).questions) {
     const v = raw[q.id];
     if (typeof v === 'string' && choiceIds(q).includes(v)) out[q.id] = v;
   }
@@ -41,6 +43,11 @@ export function tierFor(test, count) {
  */
 export function score(test, answers) {
   if (!isComplete(test, answers)) throw new Error('Incomplete answers for ' + test.id);
+  if (test.axes) {
+    const votes = relationshipVotes(test.questions, answers);
+    const index = votes.reduce((value, [left, right]) => 2 * value + Number(right > left), 0);
+    return { resultId: test.results[index].id, votes, evidence: [] };
+  }
   if (test.kind === 'quiz') {
     const areas = {}; let count = 0; const wrong = [];
     for (const q of test.questions) {
@@ -79,7 +86,7 @@ export function hudState(test, answers, uptoIndex) {
 const ID_RE = /^[a-z0-9-]{1,32}$/;
 export function validShared(test, rid, s) {
   if (!test || typeof rid !== 'string' || !ID_RE.test(rid)) return null;
-  const r = test.results.find(x => x.id === rid);
+  const r = outcomes(test).find(x => x.id === rid);
   if (!r) return null;
   if (test.kind === 'quiz') {
     if (s == null || s === '') return { resultId: rid, score: null };

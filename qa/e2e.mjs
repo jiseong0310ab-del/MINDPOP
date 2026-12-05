@@ -24,11 +24,11 @@ try {
       const page=await context.newPage();
       page.on('pageerror',e=>errors.push(name+': '+e.message));
       const ready=async()=>{await page.locator('#main .page').waitFor({state:'visible'});await page.waitForFunction(()=>!document.documentElement.classList.contains('booting'));};
-      const visit=async(p)=>{const res=await page.goto(origin+p);assert.equal(res.status(),200,p);await ready();};
+      const visit=async(p)=>{const res=await page.goto(origin+p,{waitUntil:'domcontentloaded',timeout:60000});assert.equal(res.status(),200,p);await ready();};
       const noOverflow=async()=>{assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow at '+page.url());};
       // Cards side by side must have artwork of the same height.
       const evenRows=async(where)=>{const uneven=await page.evaluate(()=>[...document.querySelectorAll('.discovery-grid')].some(g=>{const rows={};for(const c of g.querySelectorAll(':scope>.tcard')){const a=c.querySelector('.tcard-art').getBoundingClientRect();(rows[Math.round(a.top)]??=new Set()).add(Math.round(a.height));}return Object.values(rows).some(s=>s.size>1);}));assert.ok(!uneven,'Card artwork heights differ within a row at '+where);};
-      for(const width of [375,390,430,1280]){
+      for(const width of [320,375,390,430,1280]){
         await page.setViewportSize({width,height:844});
         for(const lang of LANG_CODES){await visit('/'+lang+'/');await noOverflow();await evenRows(width+' '+lang);assert.equal(await page.locator('.lead-feature').count(),1);assert.ok(await page.locator('.tcard').count()>=ids.length-1);}
       }
@@ -49,6 +49,24 @@ try {
       }
       await page.setViewportSize({width:390,height:844});
       await visit('/ko/');await page.screenshot({path:'qa/screenshots/'+name+'-home.png',fullPage:true});
+      // Exercise profile navigation in a separate tab, including real browser Back.
+      // Keep the long-running completion suite on its own page (WebKit can stall on a
+      // cross-document navigation immediately after restoring a history entry).
+      const profilePage=await context.newPage();
+      profilePage.on('pageerror',e=>errors.push(name+': '+e.message));
+      try {
+        const response=await profilePage.goto(origin+'/ko/profiles/',{waitUntil:'domcontentloaded',timeout:60000});
+        assert.equal(response.status(),200);
+        await profilePage.locator('.topic-links a[href$="topic=love"]').click();
+        await profilePage.locator('.topic-grid .topic-card').first().waitFor();
+        assert.equal(await profilePage.locator('.topic-grid .topic-card').count(),13);
+        await profilePage.locator('.topic-grid .topic-card').first().click();
+        await profilePage.locator('.profile-title').waitFor();
+        assert.ok((await profilePage.locator('.page-head .btn-primary').getAttribute('href')).endsWith('/love/play'));
+        await profilePage.goBack({waitUntil:'commit'});
+        await profilePage.locator('.topic-grid').first().waitFor();
+        assert.ok(profilePage.url().endsWith('/profiles/?topic=love'));
+      } finally { await profilePage.close(); }
       // Resume exactly the same question after refresh and changing language.
       await visit('/ko/tests/brain/play');
       await page.locator('.choice').first().click();
@@ -69,7 +87,7 @@ try {
       // Complete every catalog test and verify actual PNG decoding in both ratios.
       for(const {id, questions} of TESTS){
         await visit('/ko/tests/'+id+'/play');
-        for(let i=0;i<questions.length;i++){
+        for(let i=0;i<questions.length+(id==='love'?3:0);i++){
           const q=page.locator('.play-main[data-q]');
           if(!await q.count())break;
           const before=await q.getAttribute('data-q');
@@ -131,8 +149,9 @@ try {
         finally{await own.close();}
       }
 
-      await visit('/ko/collection/');assert.equal(await page.locator('.slot.is-got').count(),ids.length);await noOverflow();
+      await visit('/ko/collection/');assert.equal(await page.locator('.result-record').count(),ids.length);await noOverflow();
       await page.screenshot({path:'qa/screenshots/'+name+'-collection.png',fullPage:true});
+      await page.locator(".page-collection details > summary").click();
       await page.locator('[data-action="save-profile"]').click();
       await page.locator('.modal-img').evaluate(img => img.decode());
       await page.locator('[data-action="close-modal"]').click();
@@ -198,7 +217,7 @@ try {
       page.once('dialog', dialog => dialog.accept());
       await page.locator('[data-action="clear-data"]').click();
       await visit('/ko/collection/');
-      assert.equal(await page.locator('.slot.is-got').count(), 0);
+      assert.equal(await page.locator('.result-record').count(), 0);
       assert.deepEqual(errors,[]);
       await context.close();
       console.log(name+': mobile layouts, '+LANG_CODES.length+' locales, '+ids.length+' tests, resume, PNGs, sharing and collection passed');

@@ -94,6 +94,36 @@ export const LOVE_MESSAGE_IDS = new Set(['profile2', 'profile3', 'profile8', 'pr
 function loveBubble(sender, message, mine = false) {
   return `<p class="love-bubble ${mine ? 'love-out' : 'love-in'}"><span class="love-sender">${esc(sender)}</span><span>${esc(message)}</span></p>`;
 }
+
+/* Visual moods are language-neutral and tied to stable IDs, never to answer sides.
+ * A cover cameo introduces the test once; the other episodes use neutral scene props.
+ * Do not use result artwork here or visually suggest either answer. */
+const LOVE_SITUATIONS = {
+  profile1:  { mood:'afterglow', icon:'moon-star', detail:'sparkles', cover:true },
+  profile4:  { mood:'weekend', icon:'calendar', detail:'clock' },
+  profile5:  { mood:'concert', icon:'ticket', detail:'keyboard-music' },
+  profile6:  { mood:'walk', icon:'footprints', detail:'moon' },
+  profile7:  { mood:'celebrate', icon:'party-popper', detail:'sparkles' },
+  profile10: { mood:'distance', icon:'globe', detail:'clock' },
+  profile13: { mood:'tomorrow', icon:'sunrise', detail:'calendar' },
+  profile14: { mood:'moving', icon:'map', detail:'house' },
+  profile15: { mood:'photos', icon:'camera', detail:'lock' },
+};
+function loveSituation(q, scene) {
+  const v = LOVE_SITUATIONS[q.id];
+  if (!v) return `<div class="love-scene love-situation">${scene}</div>`;
+  const cameo = v.cover ? '<img class="love-scene-cameo" src="/art/love/cover.webp" alt="" decoding="async">' : '';
+  return `<div class="love-scene love-situation" data-mood="${v.mood}">
+    <div class="love-scene-visual${v.cover ? ' has-cameo' : ''}" aria-hidden="true">
+      <span class="love-scene-orbit"></span>
+      <span class="love-scene-prop" data-prop="${v.icon}">${icon(v.icon)}</span>
+      <span class="love-scene-detail">${icon(v.detail)}</span>
+      ${cameo}
+    </div>
+    ${scene}
+  </div>`;
+}
+
 function loveScene(ctx, q, Q, prompt) {
   const labels = { me: ctx.t('play.loveMe'), peer: ctx.t('play.lovePeer'), friend: ctx.t('play.loveFriend') };
   // lead (play only) replaces the scene line when the bubbles already carry its quote.
@@ -106,7 +136,7 @@ function loveScene(ctx, q, Q, prompt) {
   const scene = context ? `<p class="love-context">${rich(context)}</p>` : '';
   const surface = message
     ? `<div class="love-scene love-message" data-me="${esc(labels.me)}">${scene}${Q.mine || incoming ? `<div class="love-log">${Q.mine ? loveBubble(labels.me, Q.mine, true) : ''}${incoming ? loveBubble(sender, incoming) : ''}</div>` : ''}</div>`
-    : `<div class="love-scene love-situation"><div class="love-cover" aria-hidden="true"></div>${scene}</div>`;
+    : loveSituation(q, scene);
   return surface + prompt;
 }
 

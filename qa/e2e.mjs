@@ -72,6 +72,22 @@ try {
               assert.equal(bounds.font,'16px');
               assert.equal(await lp.locator('.love-choices .choice').count(),2);
               assert.equal(await lp.locator('.love-message').count(),[2,3,8,9,11,12].includes(i)?1:0);
+              const situationMoods={1:'afterglow',4:'weekend',5:'concert',6:'walk',7:'celebrate',10:'distance',13:'tomorrow',14:'moving',15:'photos'};
+              if(situationMoods[i]) {
+                const situation=lp.locator('.love-situation');
+                assert.equal(await situation.getAttribute('data-mood'),situationMoods[i]);
+                assert.ok(await situation.locator('.love-scene-prop svg').isVisible(),'Missing scene prop '+qid);
+                assert.equal(await situation.locator('img').count(),i===1?1:0);
+                if(i===1) {
+                  const cameo=situation.locator('img');
+                  assert.equal(await cameo.getAttribute('src'),'/art/love/cover.webp');
+                  assert.equal(await cameo.evaluate(e=>getComputedStyle(e).objectFit),'contain');
+                  if(h>600) assert.ok(await cameo.evaluate(async e=>{await e.decode();return e.naturalWidth>0;}));
+                }
+                if(lang==='ko'&&w===390&&h===844) await lp.screenshot({path:'qa/screenshots/'+name+'-love-situation-'+qid+'.png'});
+                if(lang==='ko'&&w===375&&h===553&&i===15) await lp.screenshot({path:'qa/screenshots/'+name+'-love-situation-compact.png'});
+              }
+              assert.equal(await lp.locator('.play-main img[src*="pair-"]').count(),0);
               if(i>12) assert.ok((await lp.locator('.pcount').textContent()).includes('/3'));
               if(lang==='ko'&&w===390&&h===844&&[1,3,13].includes(i)) await lp.screenshot({path:'qa/screenshots/'+name+'-love-'+qid+'.png'});
               if(lang==='ko'&&w===375&&i===3) await lp.screenshot({path:'qa/screenshots/'+name+'-love-compact.png'});

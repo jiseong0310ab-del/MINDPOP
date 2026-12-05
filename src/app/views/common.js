@@ -59,7 +59,7 @@ export function testCard(ctx, t, variant = '') {
   <div class="tcard-body">
     <div class="tcard-top"><span class="poster-category">${esc(ctx.t('topics.'+topicOf(t.id)))}</span>${status}</div>
     <h3 class="tcard-title">${esc(T.title)}</h3>
-    ${compact?'':`<p class="tcard-hook">${esc(T.hook)}</p>`}
+    ${compact?'':`<p class="tcard-hook">${esc(T.siteHook || T.hook)}</p>`}
     <div class="poster-bottom"><p class="tcard-meta">${icon('clock')}${esc(ctx.t('card.min',{n:t.minutes}))}</p><span class="poster-arrow" aria-hidden="true">${icon('arrow-up-right')}</span></div>
   </div>
 </a>`;

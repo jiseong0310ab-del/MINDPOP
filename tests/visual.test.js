@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
 import { home, testsPage, intro } from '../src/app/views/pages.js';
 import { collection } from '../src/app/views/collection.js';
-import { resultCard, result, reveal } from '../src/app/views/result.js';
+import { resultCard, result, reveal, editorialEvidence } from '../src/app/views/result.js';
 import { makeT, header, esc } from '../src/app/views/common.js';
 import { empty } from '../src/app/store.js';
 import { characterSVG } from '../src/app/character.js';
@@ -159,4 +159,27 @@ test('my results export is available after one test without invented aggregate t
   const t=TESTS.find(t=>t.id==='brain');const ctx={lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{brain:{r:t.results[0].id,s:0,a:{},t:1}}},route:{name:'collection',query:{}}};
   const h=collection(ctx);assert.ok(h.includes('data-action="save-profile"') && h.includes('result-record'));assert.ok(!h.includes('profile-locked')&&!h.includes('tbars')&&!h.includes('me.note'),lang);
  }
+});
+
+test('each test has a distinct visible hook and editorial note in all five locales',()=>{
+ for (const [lang,L] of Object.entries(LOCALES)){
+  assert.equal(new Set(TESTS.map(t=>L.tests[t.id].siteHook)).size,TESTS.length,lang);
+  for(const t of TESTS){
+   assert.ok(L.tests[t.id].editorialReview, lang+'/'+t.id);
+   const context={lang,L,t:makeT(L.ui),tests:TESTS,state:empty(),route:{name:'intro',testId:t.id,query:{}}};
+   assert.ok(intro(context,null).includes(esc(L.tests[t.id].siteHook)),lang+'/'+t.id);
+  }
+  assert.match(L.tests.brain.q.q3.exp,/1\/3/);
+  assert.ok(L.tests.love.q.profile12.prompt);
+ }
+});
+test('editorial evidence quotes only submitted answers and leaves old incomplete data alone',()=>{
+ const shadow=TESTS.find(t=>t.id==='shadow');
+ const q=shadow.questions[0], c=Object.keys(q.c)[0], entry={r:q.c[c],a:{[q.id]:c}};
+ assert.deepEqual(editorialEvidence(shadow,entry,null),[]);
+ assert.deepEqual(editorialEvidence(shadow,entry,{totals:{[entry.r]:1}}),[q]);
+ assert.deepEqual(editorialEvidence(shadow,{...entry,a:{}},{totals:{[entry.r]:1}}),[]);
+ const story=TESTS.find(t=>t.id==='novel');
+ const ends=[story.questions[0],story.questions.at(-1)];
+ assert.deepEqual(editorialEvidence(story,{a:Object.fromEntries(ends.map(x=>[x.id,Object.keys(x.c)[0]]))},{totals:{}}),ends);
 });

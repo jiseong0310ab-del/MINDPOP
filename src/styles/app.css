@@ -1634,3 +1634,12 @@ body[data-route="play"]:has(#mindpop-play-ad [data-ad]) .toast { bottom:calc(110
   .page-play .choices:is(.choices-list,.choices-grid,.love-choices) .choice { min-height:44px; padding:7px 10px; }
   .page-play .autosave { visibility:hidden; }
 }
+
+/* Editorial notes are secondary to the result card and one-tap share. */
+.editorial-result .evidence { margin:8px 0 10px; }
+.editorial-result .editorial-note { margin:6px 0 0; line-height:1.65; }
+.editorial-question { margin:8px 0 0; font-weight:650; }
+.editorial-memory { display:flex; flex-wrap:wrap; gap:12px; margin:12px 0; }
+.editorial-memory > div { flex:1 1 145px; min-width:0; }
+.editorial-memory > div > b { display:block; font-size:.875rem; margin-bottom:5px; }
+.editorial-memory .board { max-width:100%; }

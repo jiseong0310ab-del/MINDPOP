@@ -1719,3 +1719,40 @@ body[data-route="play"]:has(#mindpop-play-ad [data-ad]) .toast { bottom:calc(110
 @media(prefers-reduced-motion:reduce) {
   .home-mood a, .manual-pin, .result-more > summary .i { transition:none !important; }
 }
+
+/* v0.19 readability pass — contrast. Every text/background pair below measured under 3:1 on mobile. */
+.reveal-front .rcard-score { color:#fff; }
+.page-intro.is-dark .possible-note { color:#cfc6ef; }
+.page-intro.is-dark .profile-options .possible-teaser > a { color:#d9ccff; }
+.page-play.is-dark .pcount small { color:#c9c0ea; }
+.home-personality .lead-time { color:var(--ink-2); opacity:1; }
+.chapter { color:#76582f; }
+
+/* v0.19 readability pass — mobile type scale. Reading text 15px; headlines sized to their length. */
+@media (max-width: 599px) {
+  :is(.doc, .rsec, .intro-body, .ex-body, .result-more-body, .page-doc) :is(p, li, dd, dt):not(.eyebrow):not(.fine):not(.q-kicker) { font-size:15px; line-height:1.68; }
+  .intro-desc { font-size:15px; line-height:1.68; }
+  .page-head p.lead, .intro-hook { font-size:16px; line-height:1.55; }
+  .profile-title { font-size:24px; }
+  .intro-copy h1 { font-size:26px; }
+  .rsec h2 { font-size:18px; }
+  .doc h2 { font-size:17px; }
+  .rsec h3 { font-size:16px; }
+  .page-play .q-prompt { font-size:clamp(20px, 5.4vw, 25px); line-height:1.4; }
+  .page-play .q-prompt.is-long { font-size:18px; line-height:1.55; font-weight:700; letter-spacing:-.01em; }
+  .page-play :is(.puzzle-ctx, .scene-ctx) { font-size:15.5px; line-height:1.68; }
+  .page-play .story-text { font-size:16px; line-height:1.7; }
+  .choice { font-size:15px; }
+  /* Paragraphs split from one long block keep a visible but short gap. */
+  :is(.doc, .rsec, .intro-body) p + p { margin-top:10px; }
+}
+
+/* v0.19 readability pass — profile pages: one-line breadcrumb, left-aligned title, styled comparison. */
+.page-doc .page-head .crumbs { margin-bottom:12px; }
+.page-doc .profile-title { justify-content:flex-start; text-align:left; margin-top:0; }
+.page-doc .profile-title .profile-icon { width:clamp(3.5rem, 10vw, 5rem); }
+.page-doc .doc dl { display:grid; gap:8px; margin-top:12px; }
+.page-doc .doc dt { margin-top:4px; font-size:13px; font-weight:750; color:var(--cdeep, var(--brand-600)); }
+.page-doc .doc dt a { text-decoration:underline; text-underline-offset:3px; }
+.page-doc .doc dd { margin:0; padding:10px 12px; border-radius:12px; background:var(--surface-2); color:var(--ink); line-height:1.6; }
+.page-doc .doc > h2 { margin-top:8px; }

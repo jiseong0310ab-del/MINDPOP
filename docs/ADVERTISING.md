@@ -2,7 +2,7 @@
 
 Ordinary visits request configured Adsterra display units automatically. The operator manages creative category filters, including adult advertising, in the network dashboard. The site sends no test answers to the provider.
 
-The home and test listing use native ads, as do introductions and result recommendations. Results also use a 300×250 banner. The play footer uses a 320×50 or 728×90 banner according to the available width. The Social Bar and interstitials are disabled.
+The home and test listing use two native ads each (top and lower). Introductions, result recommendations, the type library (after the second and sixth sections), each type page (after the summary) and My results (when it has results) use one native ad. Results also use a 300×250 banner, plus a second one inside the folded analysis that is requested only when the reader opens it. The play footer uses a 320×50 or 728×90 banner according to the available width. The Social Bar and interstitials are disabled.
 
 Use `?ads=preview` for local layout placeholders or `?ads=off` to suppress ads on that URL. Automated browsers and QA sessions do not request live ads. The play footer can make one more request on a new question after a failed load, or after 30 seconds with only an opaque supplier frame. This also applies when a filled cross-origin frame cannot report its contents. Waiting on a question does not refresh ads. On a question URL, `?ads=diagnose` shows the footer’s measured-width or delivery stage on the page without bypassing normal ad rules. A provider frame is not a verified creative. Standard banner frame URLs are internal resources and stay inert until the parent page starts them.
 

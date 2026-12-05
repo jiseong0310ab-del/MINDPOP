@@ -38,8 +38,10 @@ test('home: topic discovery, compact lead, no collection rewards, separate resum
   for(const key of ['personality','love','relations','values','thinking']){
    assert.ok(h.includes('id="topic-'+key+'"') && h.includes(esc(L.ui.topics[key])),lang);
   }
+  // The mood shortcuts (#38) repeat a few tests on purpose; every test still has exactly one card.
+  const cards=h.replace(/<nav class="home-mood"[\s\S]*?<\/nav>/,'');
   for(const t of TESTS){
-   const n=(h.match(new RegExp('href="/'+lang+'/tests/'+t.id+'/"','g'))||[]).length+(h.includes('data-test="'+t.id+'"')?1:0);
+   const n=(cards.match(new RegExp('href="/'+lang+'/tests/'+t.id+'/"','g'))||[]).length+(cards.includes('data-test="'+t.id+'"')?1:0);
    assert.equal(n,1,lang+' '+t.id);
   }
   const t=TESTS.find(t=>t.id==='shadow');

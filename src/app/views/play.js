@@ -158,7 +158,9 @@ export function play(ctx, s) {
   const pct = Math.round(s.i / n * 100);
   let stage = '', choices = choicesHTML(ctx, t, q, Q, sel);
   const kicker = (txt, ic) => `<p class="q-kicker">${ic ? icon(ic) : ''}${esc(txt)}</p>`;
-  const prompt = Q.prompt ? `<h1 class="q-prompt" id="q-prompt">${rich(Q.prompt)}</h1>` : '';
+  // Long questions read as text, not as a headline: CJK characters count about twice a Latin letter.
+  const promptLength = Q.prompt ? [...Q.prompt].reduce((n, ch) => n + (/[\u1100-\uffdc]/.test(ch) ? 1 : 0.55), 0) : 0;
+  const prompt = Q.prompt ? `<h1 class="q-prompt${promptLength > 48 ? ' is-long' : ''}" id="q-prompt">${rich(Q.prompt)}</h1>` : '';
 
   const loveEdition = t.id === 'love' && t.play === 'scene' && t.axes;
   if (loveEdition) {

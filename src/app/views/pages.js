@@ -1,4 +1,4 @@
-import { esc, rich, icon, href, tt, rt, catVars, testCard, coverArt, resultArt, testStatus, getTest } from './common.js';
+import { esc, rich, paras, icon, href, tt, rt, catVars, testCard, coverArt, resultArt, testStatus, getTest } from './common.js';
 import { CATS, TOPICS, TOPIC_ORDER, TOPIC_CAT, TOPIC_ICON, CAT_TO_TOPIC, topicOf } from '../config.js';
 import { adSlot } from '../ads.js';
 import { socialText } from '../social.js';
@@ -18,7 +18,8 @@ function testGrid(ctx, topic, withAd) {
   const ids = topic === 'all' ? TOPIC_ORDER.flatMap(k => TOPICS[k]) : TOPICS[topic] || [];
   const list = ids.map(id => getTest(ctx, id)).filter(Boolean);
   const ad = withAd ? adSlot('home-native', ctx.t('ads.label')) : '';
-  return `<div class="tgrid" data-grid>${list.map((t, i) => testCard(ctx, t) + (ad && i === Math.min(3, list.length - 1) ? ad : '')).join('')}</div>`;
+  const lower = withAd && list.length > 10 ? adSlot('lower-native', ctx.t('ads.label')) : '';
+  return `<div class="tgrid" data-grid>${list.map((t, i) => testCard(ctx, t) + (ad && i === Math.min(3, list.length - 1) ? ad : '') + (lower && i === 11 ? lower : '')).join('')}</div>`;
 }
 
 function topicIntro(ctx, topic) {
@@ -72,6 +73,7 @@ ${adSlot('home-native',ctx.t('ads.label'))}
 ${section('love',homeTopics.love)}
 ${section('personality',homeTopics.personality)}
 ${section('relations',homeTopics.relations)}
+${adSlot('lower-native',ctx.t('ads.label'))}
 ${section('values',homeTopics.values)}
 ${section('thinking',homeTopics.thinking)}
 <section class="section home-explore"><a class="btn btn-tonal btn-block" href="${href(ctx.lang,'/tests/')}" data-link>${esc(ctx.t('tests.title'))}${icon('arrow-right')}</a></section>
@@ -114,10 +116,10 @@ export function profileDetail(ctx, t, rid) {
   const compare = other ? `<section class="rsec"><h2>${esc(ctx.t('discovery.compare'))}</h2><p>${rich(scene[0])}</p><dl><dt>${esc(R.name)}</dt><dd>${esc(scene[1])}</dd><dt><a data-link href="${href(ctx.lang,'/profiles/'+t.id+'/'+other.id+'/')}">${esc(T.r[other.id].name)}</a></dt><dd>${esc(scene[2])}</dd></dl></section>` : '';
   const topic = topicOf(t.id);
   const draft = testStatus(ctx,t).kind === 'draft';
-  return `<article class="page page-doc" style="${catVars(t.cat)}"><header class="page-head"><a data-link href="${href(ctx.lang,'/profiles/?topic='+topic)}">${esc(ctx.t('discovery.browse'))}</a><p>${esc(T.short)}</p><h1 class="profile-title">${profileIcon(t, rid)}<span>${esc(R.name)}</span></h1><p class="lead">${esc(R.line)}</p>
+  return `<article class="page page-doc" style="${catVars(t.cat)}"><header class="page-head"><nav class="crumbs" aria-label="${esc(ctx.t('nav.breadcrumb'))}"><a data-link href="${href(ctx.lang,'/profiles/?topic='+topic)}">${esc(ctx.t('discovery.browse'))}</a>${icon('chevron-right')}<a data-link href="${href(ctx.lang,'/tests/'+t.id+'/')}">${esc(T.short)}</a></nav><h1 class="profile-title">${profileIcon(t, rid)}<span>${esc(R.name)}</span></h1><p class="lead">${esc(R.line)}</p>
     <a class="btn btn-primary" data-link href="${href(ctx.lang,'/tests/'+t.id+'/play')}">${esc(ctx.t(draft ? 'home.continue' : 'discovery.start'))}</a></header>
-    <div class="doc"><p>${rich(R.summary)}</p>${compare}
-    ${['strengths', 'snags'].map(key => R[key]?.length ? `<h2>${esc(ctx.t('result.'+key))}</h2><p>${esc(R[key][0])}</p>` : '').join('')}${R.tip ? `<h2>${esc(ctx.t('result.tip'))}</h2><p>${rich(R.tip)}</p>` : ''}</div></article>`;
+    <div class="doc">${paras(R.summary)}${compare}${adSlot('article-native', ctx.t('ads.label'))}
+    ${['strengths', 'snags'].map(key => R[key]?.length ? `<h2>${esc(ctx.t('result.'+key))}</h2><p>${esc(R[key][0])}</p>` : '').join('')}${R.tip ? `<h2>${esc(ctx.t('result.tip'))}</h2>${paras(R.tip)}` : ''}</div></article>`;
 
 }
 
@@ -125,12 +127,12 @@ export function profiles(ctx) {
   const topic = ctx.route.query.topic;
   const active = Object.hasOwn(topics, topic) ? topic : 'all';
   const ids = active === 'all' ? Object.values(topics).flat() : topics[active];
-  return `<div class="page"><header class="page-head"><h1>${esc(ctx.t('discovery.browse'))}</h1></header>${exploreTabs(ctx,true)}${topicLinks(ctx,active)}${ids.map(id => {
+  return `<div class="page"><header class="page-head"><h1>${esc(ctx.t('discovery.browse'))}</h1></header>${exploreTabs(ctx,true)}${topicLinks(ctx,active)}${ids.map((id, n) => {
     const t = getTest(ctx,id);
     return `<section class="section"><h2>${esc(tt(ctx,id).short)}</h2><ul class="topic-grid">${(t.relationship?.results || t.results).map(r => {
       const R = rt(ctx,id,r.id);
       return `<li><a class="topic-card" data-link href="${href(ctx.lang,'/profiles/'+id+'/'+r.id+'/')}">${profileIcon(t,r.id)}<span><strong>${esc(R.name)}</strong><small>${rich(R.line)}</small></span></a></li>`;
-    }).join('')}</ul></section>`;
+    }).join('')}</ul></section>` + ((n === 1 || n === 5) && n < ids.length - 1 ? adSlot('list-native', ctx.t('ads.label')) : '');
   }).join('')}</div>`;
 }
 
@@ -201,7 +203,7 @@ ${sharedHTML}
 </div>
 <div class="intro-body">
   ${fromFriend ? `<p class="fine shared-note">${icon('lock')}${esc(ctx.t('intro.sharedNote'))}</p>` : ''}
-  <p class="intro-desc">${rich(T.intro)}</p>
+  ${paras(T.intro, 'intro-desc')}
   <section class="possible" aria-labelledby="h-poss">
     <div class="possible-heading">${t.play === 'story' ? '<span class="possible-prop" aria-hidden="true">'+icon('book-open')+'</span>' : ''}<h2 id="h-poss">${esc(ctx.t(t.kind === 'quiz' ? 'result.areas' : t.play === 'story' ? 'intro.storyTeasers' : 'intro.possibleTypes'))}</h2></div>
     ${plainOptions ? '' : `<p class="possible-note">${esc(socialText(ctx.lang,'spoilerNote'))}</p>`}

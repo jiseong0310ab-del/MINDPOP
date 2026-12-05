@@ -8,13 +8,13 @@ export default {
   q: {
     q1: { ctx: 'The elevator in your new building is odd. Ride up from the ground floor and it stops on its own at the floors below, though nobody pressed them. The building manager only says, “It’s not broken. It follows a rule.”', prompt: 'If it follows the rule, which floor does it stop at next?', exp: 'The gaps between stops grow by 2: 4, 6, 8, 10 floors. The next gap is 12, so 30 + 12 = *floor 42*. You can also read it as n×(n+1): 1×2, 2×3, 3×4…' },
     q2: {
-      prompt: '“Every regular at Café A is a morning person. Some morning people work out every day.” What can you say for sure?',
+      ctx: '“Every regular at Café A is a morning person. Some morning people work out every day.”', prompt: 'From these two lines, what can you say for sure?',
       a: 'From this alone, you can’t tell whether any regulars work out', b: 'Some regulars definitely work out every day', c: 'Everyone who works out daily is a morning person', d: 'No regular works out',
       exp: 'Nothing tells you whether the “some” who work out overlap with the regulars. They might, they might not. So the answer is *you can’t tell*. The word “some” hides a lot of traps.',
     },
-    q3: { prompt: 'Two fair coins are tossed independently. Consider only outcomes with at least one head. What fraction of those outcomes have two heads?', exp: 'There are four outcomes: HH, HT, TH, TT. “At least one heads” only removes TT, leaving three. One of those is HH, so the answer is *1/3*. Your gut usually whispers 1/2.' },
+    q3: { ctx: 'Two fair coins are tossed independently. Consider only outcomes with at least one head.', prompt: 'What fraction of those outcomes have two heads?', exp: 'There are four outcomes: HH, HT, TH, TT. “At least one heads” only removes TT, leaving three. One of those is HH, so the answer is *1/3*. Your gut usually whispers 1/2.' },
     q4: {
-      prompt: 'Each card has a letter on one side and a number on the other. Rule: “If a card shows a vowel, the other side is even.” Which cards must you flip to test the rule?',
+      ctx: 'Each card has a letter on one side and a number on the other. Rule: “If a card shows a vowel, the other side is even.”', prompt: 'Which cards must you flip to test the rule?',
       a: 'A and 4', b: 'A and 7', c: 'A only', d: 'A, 4 and 7',
       exp: 'An odd number behind A breaks the rule, so flip A. A vowel behind 7 also breaks it, so flip 7. Nothing behind 4 can break the rule. Most people pick 4, but that only *confirms*. It doesn’t *test*.',
     },
@@ -26,13 +26,13 @@ export default {
       d: "Two blue squares",
       prompt: 'Which tile fills the gap?', exp: 'Every row and column uses each shape and each colour once. And each shape has a fixed count: circle 1, square 2, triangle 3. The bottom row is missing the square and the blue, so it is *two blue squares*.' },
     q6: {
-      prompt: 'Exactly one of three friends ate the last slice of cake alone. *Exactly one* is telling the truth. Max: “Sara ate it.” Sara: “I didn’t.” Leo: “I didn’t.” Who ate it?',
+      ctx: 'Exactly one of three friends ate the last slice of cake alone. *Exactly one* is telling the truth.\nMax: “Sara ate it.”\nSara: “I didn’t.”\nLeo: “I didn’t.”', prompt: 'Who ate it?',
       a: 'Leo', b: 'Max', c: 'Sara', d: 'Impossible to say',
       exp: 'If Max tells the truth, Sara ate it, but then Leo is lying too, so Leo also ate it. That is two culprits, which is impossible. If Leo tells the truth, Sara is lying and ate it, which makes Max truthful as well, a contradiction. Only Sara telling the truth works. Then Leo is lying, so *Leo ate it*.',
     },
     q7: { ctx: 'A capsule machine has exactly 5 capsules left: *3 limited-edition keyrings and 2 regular ones*. Each capsule comes out completely at random, and nothing goes back in. You and a friend get one turn each. Your friend is sure: “There are more limited ones, so the chance we both get one is over half.”', prompt: 'What is the chance you both get a limited-edition keyring?', exp: 'The first turn gives a limited keyring 3/5 of the time. That leaves 2 limited out of 4, so the second turn is 2/4. 3/5 × 2/4 = *3/10*, well short of half (5/10). Once one limited capsule is gone, the next chance drops too. 9/25 is the answer if capsules went back in.' },
     q8: {
-      prompt: '“If it rains, the match is cancelled.” Today’s match was cancelled. What do you know for sure?',
+      ctx: '“If it rains, the match is cancelled.”', prompt: 'Today’s match was cancelled. What do you know for sure?',
       a: 'It rained', b: 'It didn’t rain', c: 'You can’t tell whether it rained', d: 'The rule was broken',
       exp: 'The rule only says rain → cancellation. A power cut or an injury could cancel it too. Concluding the cause from the result is a classic fallacy called *affirming the consequent*.',
     },
@@ -50,12 +50,12 @@ export default {
       exp: 'With Theo 1st and Hana 5th, Mina, Sora and June fill legs 2 to 4. Treat the Sora-to-June handoff as one block. Mina must run before June, so the only order is Mina, Sora, June. The third runner is *Sora*.',
     },
     q11: {
-      prompt: 'Every taxi has the same chance of being involved in an accident. 85% are green, 15% blue. A witness identifies each colour correctly 80% of the time and reports blue. Which actual colour is more likely?',
+      ctx: 'Every taxi has the same chance of being involved in an accident. 85% are green, 15% blue. A witness identifies each colour correctly 80% of the time and reports blue.', prompt: 'Which actual colour is more likely?',
       a: 'Blue, with about 80% certainty', b: 'Exactly 50/50', c: 'Green is more likely', d: 'There isn’t enough information',
       exp: 'Picture 100 taxis. Of the 15 blue ones, the witness correctly says “blue” for 12. Of the 85 green ones, the witness wrongly says “blue” for 17. Out of 29 “blue” reports, only 12 are truly blue, so *green is about 59% likely*. Forgetting the base rate is the trap.',
     },
     q12: {
-      prompt: '“Gold card members can always enter the lounge.” The rule has no exceptions. Today, Jess was refused entry. What is certain?',
+      ctx: '“Gold card members can always enter the lounge.” The rule has no exceptions.', prompt: 'Today, Jess was refused entry. What is certain?',
       a: 'Jess has a gold card but lost it', b: 'Jess might still be a gold member', c: 'The lounge was full', d: 'Jess is not a gold card member',
       exp: 'If gold card → entry is always true, then no entry → no gold card must also be true. This is the contrapositive. A lost card or a full lounge is a story the puzzle never told you.',
     },

@@ -1,4 +1,4 @@
-import { esc, rich, icon, href, tt, rt, catVars, resultArt, testCard, topicChip } from './common.js';
+import { esc, rich, paras, icon, href, tt, rt, catVars, resultArt, testCard, topicChip } from './common.js';
 import { CATS } from '../config.js';
 import { adSlot } from '../ads.js';
 import { recommend } from '../profile.js';
@@ -49,7 +49,7 @@ function quizDetail(ctx, t, entry, res) {
       : '';
     return `<details ${q.id === reviewId ? 'open' : ''} class="explain ${ok ? 'is-ok' : 'is-bad'}"><summary><span class="ex-mark">${icon(ok ? 'circle-check' : 'circle-x')}</span><span class="ex-q">${i + 1}. ${esc((Q.prompt || '').replace(/\*/g, ''))}</span>${icon('chevron-down', 'ex-caret')}</summary>
 <div class="ex-body">${review}${Q.card && typeof Q.card.body === 'string' ? `<p class="ex-context"><strong>${esc(Q.card.title || Q.card.user || '')}</strong> — ${esc(Q.card.body)}</p>` : Q.ctx ? `<p class="ex-context">${esc(Q.ctx.replace(/\*/g, ''))}</p>` : ''}<p><span class="ex-k">${esc(ctx.t('result.yourAnswer'))}</span>${mine ? cellOrText(mine) : '—'}</p>${ok ? '' : `<p><span class="ex-k">${esc(ctx.t('result.correct'))}</span>${cellOrText(q.correct)}</p>`}<p class="ex-why">${rich(Q.exp || '')}</p></div></details>`;
-  }).join('');
+  }).map((row, i) => row + (i === 5 ? adSlot('detail-banner', ctx.t('ads.label')) : '')).join('');
   return `<section class="rsec"><h2>${icon('chart-column')}${esc(ctx.t('result.areas'))}</h2><ul class="areas">${areas}</ul><p class="fine">${esc(ctx.t('result.notIQ'))}</p></section>
 <section class="rsec"><h2>${icon('book-open')}${esc(ctx.t('result.answers'))}</h2><div class="explains">${rows}</div></section>`;
 }
@@ -126,7 +126,7 @@ export function result(ctx, t, entry, res) {
     const other = t.results.filter(r => r.id !== winner).sort((a,b) => res.totals[b.id] - res.totals[a.id])[0];
     const picks = t.questions.filter(q => q.c[entry.a[q.id]] === winner);
     const rows = picks.filter(q=>!featured.includes(q)).slice(0,2).map(q=>row(q,ctx.t('discovery.chosen'))).join('');
-    evidence = section('result.why', `${rows?'<ul class="evidence">'+rows+'</ul>':''}${R.pattern?'<p>'+rich(R.pattern)+'</p>':''}`);
+    evidence = section('result.why', `${rows?'<ul class="evidence">'+rows+'</ul>':''}${R.pattern?paras(R.pattern):''}`);
     if (other && res.totals[other.id]) {
       const O = T.r[other.id];
       const q = t.questions.find(q => q.c[entry.a[q.id]] === other.id);
@@ -168,16 +168,17 @@ export function result(ctx, t, entry, res) {
   </div>
   <div class="result-body">
     ${compare}
-    <section class="rsec rsec-summary"><h2>${icon('sparkles')}${esc(ctx.t('result.summary'))}</h2>${t.kind === 'quiz' && res ? `<p class="rsec-score">${esc(ctx.t('result.score',{n: res.count,total: res.total}))}</p>` : ''}<p>${rich(R.summary)}</p></section>
+    <section class="rsec rsec-summary"><h2>${icon('sparkles')}${esc(ctx.t('result.summary'))}</h2>${t.kind === 'quiz' && res ? `<p class="rsec-score">${esc(ctx.t('result.score',{n: res.count,total: res.total}))}</p>` : ''}${paras(R.summary)}</section>
     ${editorial}
     ${answerPattern}
     <details class="result-more"><summary>${esc(socialText(ctx.lang,'moreDetail'))}${icon('chevron-down')}</summary><div class="result-more-body">
     ${evidence || (t.kind === 'quiz' ? '' : example)}
+    ${t.kind === 'quiz' ? '' : adSlot('detail-banner', ctx.t('ads.label'))}
     ${t.kind === 'quiz' || !R.strengths?.length ? '' : `<div class="rsec-pair">
       <section class="rsec rsec-good"><h3>${icon('star')}${esc(ctx.t('result.strengths'))}</h3><ul>${(R.strengths || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></section>
       <section class="rsec rsec-snag"><h3>${icon('zap')}${esc(ctx.t('result.snags'))}</h3><ul>${(R.snags || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></section>
     </div>`}
-    ${R.tip ? `<section class="rsec rsec-tip"><h3>${icon(t.cat === 'ambition' ? 'flask-conical' : 'lightbulb')}${esc(ctx.t(t.id === 'startup' ? 'result.experiment' : 'result.tip'))}</h3><p>${rich(R.tip)}</p></section>` : ''}
+    ${R.tip ? `<section class="rsec rsec-tip"><h3>${icon(t.cat === 'ambition' ? 'flask-conical' : 'lightbulb')}${esc(ctx.t(t.id === 'startup' ? 'result.experiment' : 'result.tip'))}</h3>${paras(R.tip)}</section>` : ''}
     ${t.kind === 'quiz' && res ? quizDetail(ctx, t, entry, res) : ''}
     </div></details>
     <section class="rsec result-sharing" aria-label="${esc(ctx.t('result.shareGroup'))}">

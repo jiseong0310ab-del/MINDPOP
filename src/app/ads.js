@@ -16,6 +16,9 @@ function preview() {
 // are not enrolled. This does not assert that provider integration is approved.
 const REVIEW_KEY = 'mindpop:ads-live-review-until';
 let reviewPrompted = false;
+function reviewActive() {
+  try { return Number(sessionStorage.getItem(REVIEW_KEY) || 0) > Date.now(); } catch { return false; }
+}
 function liveReviewAllowed() {
   if (typeof location === 'undefined' || typeof document === 'undefined') return false;
   try {
@@ -33,7 +36,7 @@ function liveReviewAllowed() {
         sessionStorage.setItem(REVIEW_KEY, String(Date.now() + 15 * 60 * 1000));
       }
     }
-    return Number(sessionStorage.getItem(REVIEW_KEY) || 0) > Date.now();
+    return reviewActive();
   } catch { return false; }
 }
 function liveAllowed() {
@@ -71,7 +74,7 @@ export function adsterraDocument(unit) {
   const body = native
     ? '<div id="container-' + unit.key + '"></div><script async fetchpriority="high" data-cfasync="false" src="' + unit.src + '"><' + '/script>'
     : '<script>var atOptions=' + JSON.stringify({key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}}) + ';<' + '/script><script data-cfasync="false" src="' + unit.src + '"><' + '/script>';
-  return '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><style>html,body{margin:0;padding:0;overflow:hidden}body{font:14px system-ui}</style><script>addEventListener("error",function(e){if(e.target&&e.target.tagName==="SCRIPT")parent.postMessage("mindpop-ad-error","*")},true);<' + '/script></head><body>' + body + '</body></html>';
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="origin"><style>html,body{margin:0;padding:0;overflow:hidden}body{font:14px system-ui}</style><script>addEventListener("error",function(e){if(e.target&&e.target.tagName==="SCRIPT")parent.postMessage("mindpop-ad-error","*")},true);addEventListener("load",function(e){if(e.target&&e.target.tagName==="SCRIPT"&&e.target.src)parent.postMessage("mindpop-ad-script-loaded","*")},true);<' + '/script></head><body>' + body + '</body></html>';
 }
 function mountAdsterra(el, id) {
   const width = Math.floor(el.clientWidth);
@@ -80,16 +83,47 @@ function mountAdsterra(el, id) {
   const frame = document.createElement('iframe');
   frame.title = el.getAttribute('aria-label') || 'Advertisement';
   frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
-  frame.referrerPolicy = 'no-referrer';
+  frame.referrerPolicy = 'origin';
   frame.width = unit.width || width;
   frame.height = unit.height || 250;
   frame.style.cssText = 'display:block;border:0;max-width:100%;margin:20px auto 0;';
-  const onMessage = e => { if (e.source === frame.contentWindow && e.data === 'mindpop-ad-error') { el.remove(); window.removeEventListener('message',onMessage); } };
+  const reviewing = reviewActive();
+  if (reviewing) {
+    try {
+      const remaining = Number(sessionStorage.getItem(REVIEW_KEY)) - Date.now();
+      setTimeout(() => { if (!reviewActive()) el.remove(); }, Math.max(0,remaining)+50);
+    } catch {}
+  }
+  let loaded = false;
+  let status = null;
+  if (reviewing) {
+    status = document.createElement('small');
+    status.style.cssText = 'display:block;padding:4px 8px;font-size:11px;text-align:center;color:var(--ink-3);';
+    status.textContent = '광고 스크립트 연결 중… (' + id + ')';
+  }
+  const onMessage = e => {
+    if (e.source !== frame.contentWindow) return;
+    if (e.data === 'mindpop-ad-script-loaded') {
+      loaded = true;
+      if (status) status.textContent = '광고 스크립트 로드 성공 · 광고가 비어 있으면 미송출 또는 차단 가능';
+    }
+    if (e.data === 'mindpop-ad-error') {
+      if (status) { status.textContent = '광고 스크립트 로드 실패 · 브라우저 또는 네트워크 차단 가능'; frame.remove(); }
+      else el.remove();
+      window.removeEventListener('message',onMessage);
+    }
+  };
   window.addEventListener('message',onMessage);
-  // Bound listener lifetime; a provider may still return an empty ad without an error.
-  setTimeout(() => window.removeEventListener('message',onMessage), 20000);
+  setTimeout(() => {
+    window.removeEventListener('message',onMessage);
+    if (!loaded && frame.isConnected) {
+      if (status) { status.textContent = '광고 스크립트 응답 없음 · 연결 또는 차단 확인 필요'; frame.remove(); }
+      else el.remove();
+    }
+  }, 15000);
   frame.srcdoc = adsterraDocument(unit);
   el.appendChild(frame);
+  if (status) el.appendChild(status);
 }
 let adsenseLoaded = false;
 function mountAdsense(el,id) {

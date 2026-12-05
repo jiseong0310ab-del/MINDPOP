@@ -28,10 +28,10 @@ export function addRelationshipEdition(test, translations) {
       T.q[q.id] = { prompt: parts?.[2] || prompt, ctx: parts?.[1] || '', s: prompt, a: choices[q.sides.a], b: choices[q.sides.b] };
     });
     results.forEach((r, i) => {
-      const labels = data.axes.map((axis, j) => axis[(i >> (2 - j)) & 1]);
-      T.r[r.id] = { name: data.names[i], line: labels.join(' · '), summary: data.summaries[i],
-        strengths: [data.feedback[0][i >> 2], data.feedback[1][(i >> 1) & 1]],
-        snags: [data.misunderstandings[i & 1]], tip: data.feedback[2][i & 1] };
+      const type = data.types[i];
+      T.r[r.id] = { name: type.name, line: type.line, summary: type.summary,
+        strengths: type.strengths, snags: type.snags, tip: type.tip,
+        axes: data.axes.map((axis, j) => axis[(i >> (2 - j)) & 1]).join(' · ') };
     });
   }
 }

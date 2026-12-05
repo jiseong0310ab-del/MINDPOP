@@ -1,13 +1,13 @@
 import { outcomes, relationshipRoute } from './love-edition.js';
 // MindPop browser controller: routing, play loop, autosave, sharing, collection.
 import { TESTS } from './catalog.js';
-import { LANG_CODES, LANGS, SITE, matchLang } from './config.js';
+import { LANG_CODES, LANGS, SITE, matchLang, topicOf, MANUAL_ORDER } from './config.js';
 import { score, sanitizeAnswers, firstUnanswered, validShared, sharePath, isComplete } from './engine.js';
 import * as store from './store.js';
 import { track } from './analytics.js';
 import { mountAds, maybeInterstitial } from './ads.js';
 import { makeT, header, tabbar, footer, esc, icon, tt, rt, getTest, resultArt } from './views/common.js';
-import { home, profiles, profileDetail, hasProfiles, testsPage, intro, privacy, notFound, catIntro, testGrid } from './views/pages.js';
+import { home, profiles, profileDetail, hasProfiles, testsPage, intro, privacy, notFound, topicIntro, testGrid } from './views/pages.js';
 import { play as playView } from './views/play.js';
 import { result as resultView, reveal as revealView } from './views/result.js';
 import { collection as collectionView } from './views/collection.js';
@@ -178,7 +178,7 @@ function render(opts = {}) {
         shared = v ? { ok: true, ...v } : { invalid: true };
         if (v && !opts.keepShare) { arrive('shared', 'intro'); session.set('fromShare', t.id); track('shared_link_open', { test: t.id, lang: ctx.lang, source: 'shared', visitor: visitor() }); }
       }
-      html = intro(ctx, shared); title = fmtTitle(tt(ctx, t.id).title); desc = tt(ctx, t.id).seo; break;
+      html = intro(ctx, shared); title = ctx.t('meta.testTitleFmt', { title: tt(ctx, t.id).title, kw: ctx.t('seo.' + topicOf(t.id)) }); desc = tt(ctx, t.id).seo; break;
     }
     case 'result': {
       const entry = state.results[t.id];
@@ -335,7 +335,7 @@ function closeOverlay() {
 }
 
 // ---------- share ----------
-function shareURL(t, entry) { const url=new URL(sharePath(ctx.lang,t.id,entry.r,t.kind==='quiz'?entry.s:null),SITE_ORIGIN()); if(entry.edition===2 && ctx.L.legacy?.[t.id])url.searchParams.set('v','2'); return url.href; }
+function shareURL(t, entry) { const url=new URL(sharePath(ctx.lang,t.id,entry.r,t.kind==='quiz'?entry.s:null),SITE_ORIGIN()); return url.href; }
 const SITE_ORIGIN = () => (location.origin && location.origin !== 'null' ? location.origin : SITE.url);
 const host = () => new URL(SITE_ORIGIN()).host;
 
@@ -387,7 +387,7 @@ async function onSaveImage(format) {
     const def = outcomes(t).find(r => r.id === entry.r);
     const cv = await drawResultCard({
       lang: ctx.lang, cat: t.cat, format, svg: characterSVG(def.art, { uid: 'png', forceVector: true }), imagePath: def.art.image, box: def.art.box,
-      testTitle: tt(ctx, t.id).title, catName: ctx.t('cat.' + t.cat + '.name'), name: R.name, line: R.line,
+      testTitle: tt(ctx, t.id).title, catName: ctx.t('topics.' + topicOf(t.id)), name: R.name, line: R.line,
       score: t.kind === 'quiz' ? ctx.t('result.score', { n: entry.s, total: t.questions.length }) : '',
       tagline: ctx.t('brand.tagline'), host: host(), cta: ctx.t('result.cardCta'),
     });
@@ -398,16 +398,20 @@ async function onSaveImage(format) {
 }
 
 async function onSaveProfile() {
-  const rows = TESTS.filter(t => state.results[t.id]).map(t => {
+  const rows = MANUAL_ORDER.map(id => getTest(ctx, id)).filter(t => t && state.results[t.id]).map(t => {
     const entry = state.results[t.id], R = rt(ctx,t.id,entry.r);
-    return { test:tt(ctx,t.id).short, result:R.name, score:t.kind==='quiz' && entry.s!=null ? entry.s+'/'+t.questions.length : '' };
+    const def = outcomes(t).find(r => r.id === entry.r);
+    return { test:tt(ctx,t.id).short, result:R.name, line:R.line || '', score:t.kind==='quiz' && entry.s!=null ? entry.s+'/'+t.questions.length : '',
+      svg: characterSVG(def.art, { uid: 'me' + t.id, forceVector: true }), imagePath: def.art.image, box: def.art.box };
   });
   if (!rows.length) return;
   track('share_click', { lang: ctx.lang, method: 'profile' });
+  status(ctx.t('result.making'));
   try {
     const { drawHistoryCard, canvasToBlob } = await import('./card.js');
-    const cv = await drawHistoryCard({lang:ctx.lang,title:ctx.t('discovery.history'),note:ctx.t('history.exportNote'),rows,host:host()});
-    openImageModal(await canvasToBlob(cv), 'mindpop-results.png');
+    const cv = await drawHistoryCard({lang:ctx.lang,eyebrow:ctx.t('me.eyebrow'),title:ctx.t('me.title'),sub:ctx.t('me.sub',{n:rows.length}),note:ctx.t('me.note'),rows,host:host()});
+    openImageModal(await canvasToBlob(cv), 'mindpop-user-manual.png');
+    status('');
   } catch (e) { console.warn(e); status(ctx.t('result.imageFail')); }
 }
 
@@ -458,7 +462,7 @@ function onClick(e) {
   const filter = e.target.closest('[data-filter]');
   if (filter) {
     e.preventDefault();
-    const cat = filter.dataset.filter;
+    const topic = filter.dataset.filter;
     const sec = filter.closest('.section, .page');
     sec.querySelectorAll('[data-filter]').forEach(f => {
       f.classList.toggle('is-on', f === filter);
@@ -466,9 +470,9 @@ function onClick(e) {
       if (f === filter) f.setAttribute('aria-current', 'true'); else f.removeAttribute('aria-current');
     });
     const grid = sec.querySelector('[data-grid]');
-    grid.outerHTML = testGrid(ctx, cat, cat === 'all');
-    sec.querySelector('[data-cat-intro]').innerHTML = catIntro(ctx, cat);
-    if (ctx.route.name === 'tests') history.replaceState(history.state, '', `/${ctx.lang}/tests/${cat === 'all' ? '' : '?cat=' + cat}`);
+    grid.outerHTML = testGrid(ctx, topic, topic === 'all');
+    sec.querySelector('[data-cat-intro]').innerHTML = topicIntro(ctx, topic);
+    if (ctx.route.name === 'tests') history.replaceState(history.state, '', `/${ctx.lang}/tests/${topic === 'all' ? '' : '?topic=' + topic}`);
     mountAds(sec);
     return;
   }

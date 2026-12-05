@@ -20,6 +20,7 @@ export default {
   },
   r: {
     king: {
+      teaser: 'The crown fits perfectly. So why won’t they wear it?',
       name: 'The Monarch Who Said No', line: 'The crown fit. I just didn’t want it.',
       summary: 'Your character is offered *power and turns it down*, not out of fear but because you know exactly what it would cost. People trust you precisely because you don’t want to rule them. In every chapter, someone tries to hand you the crown. You keep finding the right head for it.',
       pattern: 'In both chapters you refused the bigger role and still took responsibility. Saying no to power was your way of protecting what mattered.',
@@ -28,6 +29,7 @@ export default {
       tip: 'Next time you turn down a role, name who should take it instead. A good “no” comes with a recommendation.',
     },
     rebel: {
+      teaser: 'Who flips the whole board with a smile?',
       name: 'The Smiling Rebel', line: 'Laughing isn’t giving up. It’s strategy.',
       summary: 'Your character fights *with a grin*. You break rules out loud, mock the powerful to their faces and somehow make rebellion look like fun. People follow you not because you’re angry but because you make courage contagious.',
       pattern: 'In both chapters you chose the loudest, cheekiest defiance on offer. Humour is your weapon and your armour.',
@@ -36,6 +38,7 @@ export default {
       tip: 'For your next fight, pair the grin with one quiet ally who plans the details. The best rebels have a stagehand.',
     },
     hero: {
+      teaser: 'Saves the world, skips the award ceremony?',
       name: 'The Hero Nobody Wrote Down', line: 'Saved the day. Skipped the ceremony.',
       summary: 'Your character does *the real work and leaves before the applause*. You run into the fire, carry people out of the flood and are gone before anyone thinks to ask your name. History remembers the kings. The villagers remember you.',
       pattern: 'In both chapters you chose to help the people right in front of you over any recognition. For you, saving someone is the whole reward.',
@@ -44,6 +47,7 @@ export default {
       tip: 'Let someone thank you this week without brushing it off. Accepting thanks is part of letting people care for you back.',
     },
     stranger: {
+      teaser: 'What if not knowing the rules is the superpower?',
       name: 'The Outsider Who Rewrote Fate', line: 'I don’t know how things work here. Good.',
       summary: 'Your character is *the one from somewhere else*. You don’t know the old rules, so you don’t obey them, and you bring ideas no local ever thought to try. You arrive as a visitor and leave the city changed for good.',
       pattern: 'In both chapters you brought an outside view into a stuck situation. Not belonging was your superpower, not your weakness.',
@@ -52,6 +56,7 @@ export default {
       tip: 'Before changing a rule somewhere new, ask one local why it exists. Then change it with them, not to them.',
     },
     witness: {
+      teaser: 'Not the main character, but the reason the story survives?',
       name: 'The Last One Watching', line: 'I’m not the hero. I’m why the story exists.',
       summary: 'Your character is *the one who watches, remembers and writes it down*. While others fight over the throne, you notice who whispered to whom, which promises were broken and how it all really happened. Without you, nobody would know this story.',
       pattern: 'In both chapters you chose to observe and record rather than step into the spotlight. Your power is understanding what really happened.',

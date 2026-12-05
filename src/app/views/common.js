@@ -3,7 +3,7 @@ import { outcomes, relationshipRoute } from '../love-edition.js';
 // static build can pre-render the same markup the browser renders.
 import { icon } from '../icons.js';
 import { characterSVG } from '../character.js';
-import { CATS, LANGS, CAT_ORDER } from '../config.js';
+import { CATS, LANGS, CAT_ORDER, TOPIC_CAT, TOPIC_ICON, topicOf } from '../config.js';
 
 export { icon };
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -20,17 +20,8 @@ export function makeT(ui) {
 }
 
 export const href = (lang, p = '/') => `/${lang}${p}`;
-export function tt(ctx, id) {
-  const legacy = ctx.L.legacy?.[id];
-  if (legacy && ctx.route?.testId === id) {
-    const { name, query } = ctx.route;
-    if (name === 'play' && ctx.state.drafts[id]?.edition === 1 ||
-        name === 'result' && ctx.state.results[id]?.edition === 1 ||
-        name === 'intro' && query.r && !query.v && legacy.r[query.r]) return legacy;
-  }
-  return ctx.L.tests[id];
-}
-export const rt = (ctx, testId, rid) => tt(ctx, testId).r[rid] || ctx.L.tests[testId].r[rid];
+export const tt = (ctx, id) => ctx.L.tests[id];
+export const rt = (ctx, testId, rid) => ctx.L.tests[testId].r[rid];
 export const getTest = (ctx, id) => ctx.tests.find(t => t.id === id);
 export const catVars = cat => { const c = CATS[cat]; return `--c1:${c.c1};--c2:${c.c2};--cbg:${c.bg};--cink:${c.ink};--cdeep:${c.deep}`; };
 
@@ -43,8 +34,10 @@ export function coverArt(test, opt = {}) {
   return characterSVG(test.cover, { uid: 'c' + test.id + (++uid), ...opt });
 }
 
-export function catChip(ctx, cat, cls = '') {
-  return `<span class="chip chip-cat ${cls}" style="${catVars(cat)}">${icon(CATS[cat].icon)}${esc(ctx.t('cat.' + cat + '.name'))}</span>`;
+/** The visible label of a test: its topic (성격, 연애, 인간관계, 가치관, 사고방식·두뇌). */
+export function topicChip(ctx, testId, cls = '') {
+  const topic = topicOf(testId);
+  return `<span class="chip chip-cat ${cls}" style="${catVars(TOPIC_CAT[topic])}">${icon(TOPIC_ICON[topic])}${esc(ctx.t('topics.' + topic))}</span>`;
 }
 
 /** Status of a test for the current visitor. */
@@ -64,7 +57,7 @@ export function testCard(ctx, t, variant = '') {
   return `<a class="tcard ${variant} ${CATS[t.cat].dark?'is-dark':''}" data-cat="${t.cat}" style="${catVars(t.cat)}" href="${href(ctx.lang,'/tests/'+t.id+'/')}" data-link>
   <div class="tcard-art" aria-hidden="true">${coverArt(t,{pedestal:false,thumbnail:compact?'small':true})}</div>
   <div class="tcard-body">
-    <div class="tcard-top"><span class="poster-category">${esc(ctx.t('cat.'+t.cat+'.name'))}</span>${status}</div>
+    <div class="tcard-top"><span class="poster-category">${esc(ctx.t('topics.'+topicOf(t.id)))}</span>${status}</div>
     <h3 class="tcard-title">${esc(T.title)}</h3>
     ${compact?'':`<p class="tcard-hook">${esc(T.hook)}</p>`}
     <div class="poster-bottom"><p class="tcard-meta">${icon('clock')}${esc(ctx.t('card.min',{n:t.minutes}))}</p><span class="poster-arrow" aria-hidden="true">${icon('arrow-up-right')}</span></div>

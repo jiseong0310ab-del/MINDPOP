@@ -145,3 +145,18 @@ The first screen of each phone page now holds a single job, with its button abov
 
 Nothing new was added: no comparison feature, ads or analytics.
 
+
+## v0.17: youth voice, one taxonomy and the user manual
+
+Between v0.16 and this version, PRs #21–#24 reoriented the site around self-discovery. Along the way a `content/revisions` overlay rewrote titles, hooks, result names and questions into a neutral, counselling tone in all five languages (for example 침묵의 심판자 → 기준을 되짚는 사람, 당신 안에 숨어 있는 어두운 자아는? → 마음이 불편할 때 나는 어떻게 반응할까?). No commit or PR gave a reason. The result pages mixed both tones, and every visitor downloaded both versions. The collection was removed, but so was any way to see one's results together.
+
+- **Voice.** [BRAND_VOICE.md](BRAND_VOICE.md) sets the tone for a young audience. `CLAUDE.md` and `AGENTS.md` point every agent to it.
+- **Original copy restored.** The overlay is gone; the original locale files are the only copy. Locale JSON shrank by about 45% (ko 359 KB → 196 KB). Old share links show the same names as new ones.
+- **Love test.** The 8-type structure stays. Each type now has its own name, one-liner, summary, strengths, snags and tip in five languages, and the scenes are livelier. Axis sides and scoring are unchanged.
+- **Topics.** 성격, 연애, 인간관계, 가치관, 사고방식·두뇌 are the only visible labels (cards, filters, result card, home). `?cat=` links land on the closest topic. Test pages keep a playful `<h1>` and add a search keyword to `<title>` (`ui.seo`).
+- **나 사용설명서.** My results shows a cover with three headline results, every completed test by topic with its one-liner, and exports an image with art. Only real results; no composite label, no unlocks. The unused profile levels, traits, milestones and dex copy were removed.
+- **Sharing.** A send button sits right under the result card; the full share panel still follows the analysis. Quiz results show their witty summary next to the score.
+- **Share previews.** 460 previews regenerated for the restored copy.
+- **Housekeeping.** Removed the one-off `social-previews.yml` workflow.
+
+Native review is needed for all non-Korean copy written in this version (love types, UI voice pass, user manual strings).

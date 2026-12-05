@@ -3,7 +3,7 @@ import { outcomes, relationshipRoute } from './love-edition.js';
 // Schema v2:
 // { v:2, lang, drafts:{[testId]:{a:{qid:cid}, i:index, t:ms}},
 //   results:{[testId]:{r:resultId, s?:score, a:{qid:cid}, t:ms, n:times, prev:[{r,s,t}]}},
-//   seen:{[testId]:resultId}, milestones:{5?:ms,10?:ms,15?:ms} }
+//   seen:{[testId]:resultId} }
 import { sanitizeAnswers, tierFor } from './engine.js';
 
 export const KEY = 'mindpop:v2';
@@ -16,7 +16,7 @@ function rawGet(k) { try { return localStorage.getItem(k); } catch { return memo
 function rawSet(k, v) { try { localStorage.setItem(k, v); return true; } catch { if (k === KEY) memory = v; return false; } }
 function rawDel(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
 
-export const empty = () => ({ v: 2, lang: null, drafts: {}, results: {}, seen: {}, milestones: {} });
+export const empty = () => ({ v: 2, lang: null, drafts: {}, results: {}, seen: {} });
 
 /** Validate and repair a parsed object against the current catalog. */
 export function normalize(data, tests) {
@@ -40,7 +40,6 @@ export function normalize(data, tests) {
     s.results[id] = entry;
   }
   for (const [id, r] of Object.entries(data.seen || {})) if (byId[id] && typeof r === 'string') s.seen[id] = r;
-  for (const k of ['5', '10', '15']) if (data.milestones && Number(data.milestones[k])) s.milestones[k] = Number(data.milestones[k]);
   return s;
 }
 

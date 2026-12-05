@@ -8,7 +8,7 @@ import { resultCard, result, reveal } from '../src/app/views/result.js';
 import { makeT, header, esc } from '../src/app/views/common.js';
 import { empty } from '../src/app/store.js';
 import { characterSVG } from '../src/app/character.js';
-import { drawResultCard, drawProfileCard } from '../src/app/card.js';
+import { drawResultCard, drawHistoryCard } from '../src/app/card.js';
 const { TESTS, LOCALES } = await loadContent(fileURLToPath(new URL('../', import.meta.url)));
 for (const [lang, L] of Object.entries(LOCALES)) {
  const ctx = {lang,L,t:makeT(L.ui),tests:TESTS,state:empty(),route:{name:'home',query:{}}};
@@ -21,7 +21,7 @@ for (const [lang, L] of Object.entries(LOCALES)) {
   }
   assert.ok(testsPage(ctx).includes('data-grid'));
   const d=collection(ctx);
-  assert.ok(d.includes(L.ui.collection.empty));
+  assert.ok(d.includes(L.ui.me.empty));
   assert.ok(!d.includes('result-record') && !d.includes('profile-locked'));
   for(const t of TESTS) for(const r of t.results) {
    const html=resultCard(ctx,t,r.id,t.kind==='quiz'?r.min:null);
@@ -63,14 +63,15 @@ test('intro: the start button comes before the details; a shared link leads with
   assert.ok(shared.includes(L.ui.intro.sharedCta) && !shared.includes('class="intro-art"'), lang);
  }
 });
-test('result: explanation precedes optional sharing and image export',()=>{
+test('result: send button on the first screen, analysis before export options',()=>{
  for (const [lang, L] of Object.entries(LOCALES)) {
   const t = TESTS.find(x => x.id === 'shadow'), r = t.results[0].id;
   const ctx = {lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{shadow:{r,a:{},t:1}}},route:{name:'result',testId:'shadow',query:{}}};
   const h = result(ctx, t, ctx.state.results.shadow, null);
-  const card = h.indexOf('class="rcard'), send = h.indexOf('data-action="native-share"'), save = h.indexOf('data-action="save-image"');
-  const summary = h.indexOf('class="rsec rsec-summary"');
-  assert.ok(card > 0 && card < summary && summary < send && send < save, lang);
+  const card = h.indexOf('class="rcard'), quick = h.indexOf('hero-send'), save = h.indexOf('data-action="save-image"');
+  const summary = h.indexOf('class="rsec rsec-summary"'), panel = h.indexOf('share-main');
+  // One tap to send from the first screen; the full analysis still comes before the export options.
+  assert.ok(card > 0 && card < quick && quick < summary && summary < panel && panel < save, lang);
   assert.ok(h.includes(L.ui.result.sendFriend), lang);
  }
 });
@@ -106,14 +107,14 @@ test('all result cards: simulated canvas bounds in both formats and five languag
  try {
   for(const [lang,L] of Object.entries(LOCALES)) for(const t of TESTS) for(const r of t.results) for(const format of ['feed','story']){
    draws.length=0;const T=L.tests[t.id],R=T.r[r.id];
-   const cv=await drawResultCard({lang,cat:t.cat,format,svg:characterSVG(r.art),testTitle:T.title,catName:L.ui.cat[t.cat].name,name:R.name,line:R.line,score:t.kind==='quiz'?'12 / 12':null,tagline:'Meet your other self.',host:'mindpop.pages.dev',cta:'MindPop'});
+   const cv=await drawResultCard({lang,cat:t.cat,format,svg:characterSVG(r.art),testTitle:T.title,catName:L.ui.topics.personality,name:R.name,line:R.line,score:t.kind==='quiz'?'12 / 12':null,tagline:'Meet your other self.',host:'mindpop.pages.dev',cta:'MindPop'});
    assert.equal(cv.width,1080);
    assert.equal(cv.height,format==='feed'?1350:1920);
    for(const d of draws) assert.ok(d.y<=cv.height-25 && d.y>=0,`${lang} ${t.id} ${r.id}: ${d.s} out of canvas at ${d.y}`);
   }
  } finally {globalThis.document=originalDoc;globalThis.Image=originalImg}
 });
-test('profile card: 15 characters stay clear of the count line even with the longest text',async()=>{
+test('user manual image: 15 rows of art and text stay inside the canvas, even with the longest text',async()=>{
  const originalDoc=globalThis.document, originalImg=globalThis.Image;
  const texts=[], images=[];
  const g={addColorStop(){}};
@@ -125,20 +126,17 @@ test('profile card: 15 characters stay clear of the count line even with the lon
  globalThis.Image=class {naturalWidth=200;naturalHeight=220;set src(v){queueMicrotask(()=>this.onload())}};
  try {
   const svg=characterSVG(TESTS[0].results[0].art);
-  for(const [title,sub] of [['Short','One line.'],['水'.repeat(30),'字'.repeat(200)]]){
+  for(const [name,line] of [['Short','One line.'],['水'.repeat(40),'字'.repeat(120)]]){
    texts.length=0;images.length=0;
-   const cv=await drawProfileCard({lang:'ja',title,level:'Level',sub,kws:['a','b','c'],svgs:Array(15).fill(svg),host:'mindpop.pages.dev',tagline:'Meet your other self.',n:15,total:15});
+   const rows=Array.from({length:15},(_,i)=>({test:'Test '+i,result:name,line,score:i%3?'':'7/12',svg}));
+   const cv=await drawHistoryCard({lang:'ja',eyebrow:'取扱注意',title:'わたしの取扱説明書',sub:'15個のテストでわかった、わたしの扱い方。',note:'Only real results.',rows,host:'mindpop.pages.dev'});
    assert.equal(images.length,15);
-   const count=texts.find(t=>t.s==='15 / 15');
-   assert.ok(count,'count line drawn');
-   for(const im of images){
-    assert.ok(im.x>=0 && im.x+im.w<=cv.width,'character inside the card horizontally');
-    assert.ok(im.y+im.h<=count.y-30,`character bottom ${Math.round(im.y+im.h)} overlaps the count line at ${count.y}`);
-   }
+   for(const im of images) assert.ok(im.x>=0 && im.x+im.w<=cv.width && im.y>=0 && im.y+im.h<=cv.height,'art inside the canvas');
+   for(const t of texts) assert.ok(t.y>0 && t.y<=cv.height-25,`${t.s.slice(0,12)} out of canvas at ${t.y}`);
+   assert.ok(texts.some(t=>t.s===line)||texts.some(t=>t.s.endsWith('…')),'one-liner drawn');
   }
  } finally {globalThis.document=originalDoc;globalThis.Image=originalImg}
 });
-
 test('existing personality outcomes show actual answer counts without changing the score',()=>{
  for(const [lang,L] of Object.entries(LOCALES)){
   const t=TESTS.find(t=>t.id==='shadow'),rid=t.results[0].id;
@@ -158,6 +156,6 @@ test('existing personality outcomes show actual answer counts without changing t
 test('my results export is available after one test without invented aggregate traits',()=>{
  for(const [lang,L] of Object.entries(LOCALES)){
   const t=TESTS.find(t=>t.id==='brain');const ctx={lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{brain:{r:t.results[0].id,s:0,a:{},t:1}}},route:{name:'collection',query:{}}};
-  const h=collection(ctx);assert.ok(h.includes('data-action="save-profile"') && h.includes('result-record'));assert.ok(!h.includes('profile-locked')&&!h.includes('tbars')&&!h.includes('history.exportNote'),lang);
+  const h=collection(ctx);assert.ok(h.includes('data-action="save-profile"') && h.includes('result-record'));assert.ok(!h.includes('profile-locked')&&!h.includes('tbars')&&!h.includes('me.note'),lang);
  }
 });

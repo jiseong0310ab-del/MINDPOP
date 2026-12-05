@@ -1,5 +1,5 @@
 # MindPop visual system
-Design intent: clean editorial mobile shell, dimensional collectible content, original art rather than generic decorative icons. The v0.8 layouts use 29 local 512×512 WebPs (5 covers and 24 result characters). The vector renderer supplies locked silhouettes and fallback art.
+Design intent: clean editorial mobile shell, dimensional character art for results, original art rather than generic decorative icons. The v0.8 layouts use 29 local 512×512 WebPs (5 covers and 24 result characters). The vector renderer supplies locked silhouettes and fallback art.
 
 - Warm near-white neutral surfaces; dark aubergine ink; purple brand accent; independent category hues.
 - Mobile home opens with the next test to take (the shadow test on a first visit) and one start button. Signature tests and the other tests follow in separate grids. Large screens use the responsive grid.
@@ -31,7 +31,7 @@ Each phone screen opens on one job, and its main button sits above the tab bar w
 
 Reading text stays at 16px and titles keep their size.
 
-**Reward after the action.** First-time visitors don't get a collection explainer. The header counter and the collection strip on home appear after the first result. The first reveal says "Your first character!" and adds one line on how the collection grows.
+**Reward after the action.** First-time visitors get no explainer. The first reveal says "첫 결과 등장!" and adds one line saying results become pages of the user manual (나 사용설명서). There is no counter, progress ring or "collect them all" prompt: the other types of a test are not something to collect (v0.17).
 
 **Art: group the styles, share the frame.** There are two art families. The five signature tests (brain, gullible, love, shadow, startup) use glossy character covers. The other ten use resin-figure dioramas, mostly objects. Home shows each family in its own grid, so they never share a row. Where both families do meet (catalog, collection, recommendations, share cards), the frame matches:
 

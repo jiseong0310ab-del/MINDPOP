@@ -1,7 +1,6 @@
 export default {
-  history: {export: "保存我的测试结果", exportNote: "这是已完成测试的结果记录，并非综合性格诊断。"},
-  topics: {
-    personality: "性格",
+  "topics": {
+    "personality": "性格",
     "heading": "想了解自己的哪一面？",
     "love": "恋爱",
     "relations": "人际关系",
@@ -15,105 +14,285 @@ export default {
     "receiving": "我喜欢收到的关心",
     "archive": "全部记录",
     "recent": "最近结果"
-},
-  discovery: {answerPattern: "回答中体现的倾向", answerCounts: "图表显示本次测试中与各倾向对应的选择次数，并非准确率或人群排名。", tieNote: "类型得分相同时，以最先选中的并列倾向作为代表结果。", "start": "了解我的倾向", "browse": "探索类型", "history": "我的结果", "chosen": "我选过的场景", "other": "回答中的其他倾向", "compare": "比较相近类型", "mixed": "两种方式你都常选。", "early": "初次见面", "late": "熟悉以后", "revisit": "回顾我的选择", "original": "原始场景", "first": "在这个场景中先做什么"},
-  brand: { tagline: 'Meet your other self.' },
-  meta: {
-    titleFmt: '{title} | MindPop',
-    homeTitle: "MindPop — 免费性格与恋爱类型测试",
-    homeDesc: "通过免费性格、恋爱、人际关系测试了解自己。",
-    testsDesc: "免费探索推理力、性格、恋爱、创业与信息判断力挑战。",
-    collectionDesc: "保存在此设备上的测试结果。",
   },
-  nav: { home: '首页', tests: '测试', collection: "我的结果", language: '语言', main: '主菜单', skip: '跳到正文', breadcrumb: '当前位置' },
-  cat: {
-    brain: { name: '头脑', tag: '用谜题和脑力游戏看看你的思考方式。这不是智商测试。' },
-    shadow: { name: '暗面', tag: '那些不会发朋友圈的真实反应。坦白、有点暗黑，但不刻薄。' },
-    love: { name: '恋爱', tag: '从第一条消息到“我们聊聊吧”，恋爱中的你。' },
-    ambition: { name: '野心', tag: '钱、成功、从头再来——真正驱动你的是什么。' },
-    identity: { name: '自我', tag: '别人眼中的你，和你脑海里的你，之间的距离。' },
+  "discovery": {
+    "answerPattern": "你的答案往哪边倒",
+    "answerCounts": "直接数你选的答案，不是和别人比较的排名。",
+    "tieNote": "类型得分相同时，以最先选中的并列倾向作为代表结果。",
+    "start": "了解我的倾向",
+    "browse": "探索类型",
+    "history": "我的结果",
+    "chosen": "我选过的场景",
+    "other": "回答中的其他倾向",
+    "compare": "比较相近类型",
+    "mixed": "两种方式你都常选。",
+    "early": "初次见面",
+    "late": "熟悉以后",
+    "revisit": "回顾我的选择",
+    "original": "原始场景"
   },
-  home: {
-    startNow: "马上开始",
-    heroTitle: "你是怎样的人？",
-    heroSub: "从性格、恋爱到人际关系，用免费测试了解自己。",
-    heroCta: '从暗黑人格测起',
-    heroCta2: '查看全部测试',
-    point1: '免费，无需注册', point2: '每个3~5分钟', point3: "收集发现的角色",
-    continue: '继续未完成的测试', continueAt: '共{total}题，已答{n}题',
-    featured: "推荐测试", featuredSub: "了解自己的偏好与行为方式",
-    dexEyebrow: '我的自我图鉴', dexTitle: '集齐每一个版本的你',
-    dexProgress: '已发现 {n}/{total}', dexNext: '再收集{n}个解锁新档案', dexEmpty: '完成任意一个测试，第一个角色就会收进图鉴。',
-    all: '全部测试', more: '更多测试', moreSub: '还有{n}个 · 按今天的心情挑一个', allCats: '全部',
-    privacyNote: '答案只保存在这个浏览器里，不会上传到任何地方。',
+  "brand": {
+    "tagline": "Meet your other self."
   },
-  tests: { eyebrow: '探索', title: '全部测试', sub: '从不同侧面照见你的{n}个免费测试。' },
-  card: { q: '{n}题', min: '{n}分钟', resume: '继续', done: "已完成" },
-  mode: { puzzle: '解谜', memory: '记忆游戏', detect: '找出套路', chat: '聊天模拟', scene: '情境卡片', sim: '模拟经营', story: '剧情选择' },
-  intro: {
-    start: '开始测试', resume: '继续（{n}/{total}）', restart: '从头开始', retake: '再测一次', viewResult: '查看我的结果',
-    sharedEyebrow: '朋友测出的结果', sharedNote: '只分享了结果，朋友的答案不会被分享。', sharedInvalid: '这个分享链接好像失效或过期了，不过你依然可以直接测试。', sharedCta: '测测我是哪一型',
-    possible: '可发现的角色 {n} 种', possibleQuiz: '可达到的等级 {n} 级',
-    note: '仅供娱乐和自我探索，不是心理诊断。', noteQuiz: '纯属好玩的解谜挑战。不是智商测试，也不会和别人比较。',
+  "meta": {
+    "titleFmt": "{title} | MindPop",
+    "homeTitle": "MindPop — 免费性格与恋爱类型测试",
+    "homeDesc": "暗黑自我、恋爱风格、隐藏魅力……免注册直接玩的免费性格与恋爱测试。",
+    "testsDesc": "免费探索推理力、性格、恋爱、创业与信息判断力挑战。",
+    "collectionDesc": "收录你测出的结果的“我的使用说明书”，只保存在这台设备上。",
+    "testTitleFmt": "{title} | {kw} - MindPop"
   },
-  play: {
-    close: '关闭', back: '上一题', toIntro: '退出', progress: '进度', qn: 'Q{n}',
-    memorize: '记住它', memorizeHint: '看仔细，马上就要消失了。', ready: '记住了', now: '现在变成了这样：',
-    case: '案例 {n}', online: '在线', status: '当前状态', chapter: '第{n}章', scene: 'SCENE {n}', choose: '请选择答案', saved: '已自动保存',
+  "nav": {
+    "home": "首页",
+    "tests": "测试",
+    "collection": "我的结果",
+    "language": "语言",
+    "main": "主菜单",
+    "skip": "跳到正文",
+    "breadcrumb": "当前位置"
   },
-  result: {
-    firstCharSub: "可在我的结果中随时查看。",
-    firstChar: "你的首个结果",
-    sendFriend: '发给朋友',
-    score: '{total}题答对{n}题', shareGroup: '分享结果', save: '保存图片', saveStory: '保存为竖版（9:16）', copy: '复制链接', share: '分享',
-    why: '为什么是这个结果', noEvidence: '再测一次，就能看到是哪些选择决定了结果。', summary: '一句话总结', strengths: '你的高光时刻', snags: '容易翻车的时候',
-    tip: '试试这样做', experiment: '零成本小实验', areas: '分项得分', notIQ: "本次题目的得分，不是智商、百分位或排名。", answers: '答案与解析', yourAnswer: '你的答案', correct: '正确答案',
-    next: '接下来发现的你', dex: '自我图鉴 {n}/{total}', dexNext: '再收集{n}个，解锁{m}个角色档案', dexDone: "已完成目前开放的全部测试。", retake: '再测一次', prev: '之前的结果：',
-    disclaimer: '根据你的选择得出的娱乐结果，不是心理诊断。', disclaimerQuiz: '娱乐性解谜得分，不是智商、百分位或诊断。',
-    reveal: '你的结果', newChar: "结果已生成", updated: "结果已更新", seeResult: '查看结果',
-    copied: '链接已复制，去哪里粘贴都行。', copyFail: '无法自动复制，请手动复制下面的链接：', shareText: '我在 MindPop 测出了“{name}”——{line}', shareFail: '此设备不支持分享，请使用复制链接。',
-    making: '正在生成图片…', imageFail: '此设备无法生成图片。', imageReady: '结果卡片已生成', imageAlt: 'MindPop 结果卡片', imageHint: '在 iPhone 上也可以长按图片保存到相册。',
-    shareImage: '分享 / 存到相册', download: '下载 PNG', cardCta: '去找另一个自己 →',
+  "home": {
+    "startNow": "马上开始",
+    "heroTitle": "今天要被测出*哪一面*的你？",
+    "heroSub": "从隐藏的暗面到恋爱习惯。免注册、免费，结果忍不住想截图。",
+    "continue": "继续未完成的测试",
+    "featured": "推荐测试",
+    "all": "全部测试",
+    "allCats": "全部",
+    "privacyNote": "答案只保存在这个浏览器里，不会上传到任何地方。"
   },
-  collection: {
-    eyebrow: 'SELF COLLECTION', title: "我的结果", sub: "已完成 {n} 项测试", empty: "还没有结果，从感兴趣的测试开始吧。",
-    progress: '已收集 {n}/{total}', start: '开始', local: "结果仅保存在此浏览器中。", manage: '数据管理',
+  "tests": {
+    "eyebrow": "探索",
+    "title": "全部测试",
+    "sub": "{n}个免费测试，想测哪一面就点哪个。"
   },
-  profile: {
-    eyebrow: "倾向总结", lockedTitle: '集齐5个解锁档案', lockedBody: '再收集{n}个角色就能看到迷你档案。已获得的结果随时都能回看。',
-    step5: '迷你档案', step10: '综合自我卡', step15: '完整档案',
-    level1: "倾向总结", level2: "倾向总结", level3: "倾向总结", nextAt: '再收集{n}个解锁第{m}个里程碑',
-    coreIs: '你的核心气质：{noun}', titleFmt: '{adj}{noun}', selfOf: '{cat}里的你', save: '保存档案图片',
+  "card": {
+    "q": "{n}题",
+    "min": "{n}分钟",
+    "resume": "继续",
+    "done": "已完成"
   },
-  traits: {
-    strategist: { noun: '军师', adj: '运筹帷幄的', desc: '先看清棋盘再落子的人。时机、筹码，再加上B计划和C计划，才让你安心。', mix: '底层一直运行着军师“多想两步”的习惯。' },
-    observer: { noun: '侦探', adj: '眼尖的', desc: '别人刷过去的东西你都看见了：语气的变化、漏掉的细节、没人说出口的话。', mix: '还有一双默默记下一切的侦探之眼。' },
-    spark: { noun: '捣蛋鬼', adj: '爱玩的', desc: '能改变整个房间气温的人。幽默是你的盾牌、撩人技能和解决问题的办法。', mix: '再加上一点不让气氛太沉重的调皮劲儿。' },
-    heart: { noun: '治愈系', adj: '暖心的', desc: '有你在，大家都会安心。你记得别人的感受，并且会付诸行动。', mix: '先照顾别人的治愈本能，让这份锋芒变得柔和。' },
-    bold: { noun: '先锋', adj: '敢冲的', desc: '先行动、后解释。比起犯错，你更心疼犹豫浪费的时间。', mix: '再叠加上先锋“先冲了再说”的推进力。' },
-    guardian: { noun: '守护者', adj: '有原则的', desc: '守住原则、边界和承诺的人。身边的人都依赖你的始终如一。', mix: '守护者对底线的敏感，让你始终站得很稳。' },
-    dreamer: { noun: '梦想家', adj: '爱幻想的', desc: '脑海里永远在放映全彩剧本，想象着别人没想到的续集和“如果”。', mix: '背景里一直运转着梦想家的想象力。' },
-    maverick: { noun: '叛逆者', adj: '不羁的', desc: '规则只是拿来试探的建议。与其打磨别人的路，不如重写自己的路。', mix: '还藏着一股拒绝走寻常路的叛逆劲儿。' },
+  "mode": {
+    "puzzle": "解谜",
+    "memory": "记忆游戏",
+    "detect": "找出套路",
+    "chat": "聊天模拟",
+    "scene": "情境卡片",
+    "sim": "模拟经营",
+    "story": "剧情选择"
   },
-  privacy: {
-    title: '隐私与数据', lead: 'MindPop 无需账号即可使用。你的答案不会离开浏览器。',
-    sections: [
-      { h: '我们保存什么', p: ['答案、进行中的测试、结果和语言设置只保存在浏览器的本地存储中，用于继续作答和图鉴功能，不会发送到任何服务器。'] },
-      { h: '分享链接', p: ['分享链接只包含测试名称和结果类型（解谜类为得分），绝不包含你的答案或任何个人信息。'] },
-      { h: '数据分析与广告', p: ['外部数据分析和广告目前均已关闭。未来如需开启，会先更新本页面，在需要时征得同意，并且仍然不会分享你的答案。'] },
-      { h: '仅供娱乐', p: ['结果仅供娱乐和自我探索，不是心理、医学或智力评估。'] },
+  "intro": {
+    "start": "开始测试",
+    "resume": "继续（{n}/{total}）",
+    "restart": "从头开始",
+    "retake": "再测一次",
+    "viewResult": "查看我的结果",
+    "sharedEyebrow": "朋友测出的结果",
+    "sharedNote": "只分享了结果，朋友的答案不会被分享。",
+    "sharedInvalid": "这个分享链接好像失效或过期了，不过你依然可以直接测试。",
+    "sharedCta": "我会测出什么？",
+    "note": "仅供娱乐和自我探索，不是心理诊断。",
+    "noteQuiz": "纯属好玩的解谜挑战。不是智商测试，也不会和别人比较。"
+  },
+  "play": {
+    "close": "关闭",
+    "back": "上一题",
+    "toIntro": "退出",
+    "progress": "进度",
+    "qn": "Q{n}",
+    "memorize": "记住它",
+    "memorizeHint": "看仔细，马上就要消失了。",
+    "ready": "记住了",
+    "now": "现在变成了这样：",
+    "case": "案例 {n}",
+    "online": "在线",
+    "status": "当前状态",
+    "chapter": "第{n}章",
+    "scene": "SCENE {n}",
+    "choose": "请选择答案",
+    "saved": "已自动保存"
+  },
+  "result": {
+    "firstCharSub": "结果会一页页存进“我的使用说明书”。",
+    "firstChar": "第一个结果出炉！",
+    "sendFriend": "发给朋友",
+    "score": "{total}题答对{n}题",
+    "shareGroup": "分享结果",
+    "save": "保存图片",
+    "saveStory": "保存为竖版（9:16）",
+    "copy": "复制链接",
+    "share": "分享",
+    "why": "为什么是这个结果",
+    "noEvidence": "再测一次，就能看到是哪些选择决定了结果。",
+    "summary": "一句话总结",
+    "strengths": "你的高光时刻",
+    "snags": "容易翻车的时候",
+    "tip": "试试这样做",
+    "experiment": "零成本小实验",
+    "areas": "分项得分",
+    "notIQ": "本次题目的得分，不是智商、百分位或排名。",
+    "answers": "答案与解析",
+    "yourAnswer": "你的答案",
+    "correct": "正确答案",
+    "next": "这几个也必须测",
+    "retake": "再测一次",
+    "prev": "之前的结果：",
+    "disclaimer": "根据你的选择得出的娱乐结果，不是心理诊断。",
+    "disclaimerQuiz": "娱乐性解谜得分，不是智商、百分位或诊断。",
+    "reveal": "你的结果",
+    "newChar": "结果已生成",
+    "updated": "结果已更新",
+    "seeResult": "查看结果",
+    "copied": "链接已复制，去哪里粘贴都行。",
+    "copyFail": "无法自动复制，请手动复制下面的链接：",
+    "shareText": "我在 MindPop 测出了“{name}”——{line}",
+    "shareFail": "此设备不支持分享，请使用复制链接。",
+    "making": "正在生成图片…",
+    "imageFail": "此设备无法生成图片。",
+    "imageReady": "结果卡片已生成",
+    "imageAlt": "MindPop 结果卡片",
+    "imageHint": "在 iPhone 上也可以长按图片保存到相册。",
+    "shareImage": "分享 / 存到相册",
+    "download": "下载 PNG",
+    "cardCta": "去找另一个自己 →"
+  },
+  "collection": {
+    "title": "我的使用说明书",
+    "local": "结果仅保存在此浏览器中。",
+    "manage": "数据管理"
+  },
+  "privacy": {
+    "title": "隐私与数据",
+    "lead": "MindPop 无需账号即可使用。你的答案不会离开浏览器。",
+    "sections": [
+      {
+        "h": "我们保存什么",
+        "p": [
+          "答案、进行中的测试、结果和语言设置只保存在浏览器的本地存储中，用于继续作答和使用说明书，不会发送到任何服务器。"
+        ]
+      },
+      {
+        "h": "分享链接",
+        "p": [
+          "分享链接只包含测试名称和结果类型（解谜类为得分），绝不包含你的答案或任何个人信息。"
+        ]
+      },
+      {
+        "h": "数据分析与广告",
+        "p": [
+          "外部数据分析和广告目前均已关闭。未来如需开启，会先更新本页面，在需要时征得同意，并且仍然不会分享你的答案。"
+        ]
+      },
+      {
+        "h": "仅供娱乐",
+        "p": [
+          "结果仅供娱乐和自我探索，不是心理、医学或智力评估。"
+        ]
+      }
     ],
-    clearTitle: '删除我的数据', clearBody: '删除此浏览器中保存的全部答案、进度、结果和自我图鉴，且无法恢复。',
-    clear: '删除全部 MindPop 数据', confirm: '确定要删除此浏览器中的全部答案、结果和图鉴吗？', cleared: '已删除此设备上的全部 MindPop 数据。', updated: '最后更新：2026年12月',
+    "clearTitle": "删除我的数据",
+    "clearBody": "删除此浏览器中保存的全部答案、进度、结果和使用说明书，且无法恢复。",
+    "clear": "删除全部 MindPop 数据",
+    "confirm": "确定要删除此浏览器中的全部答案、结果和使用说明书吗？",
+    "cleared": "已删除此设备上的全部 MindPop 数据。",
+    "updated": "最后更新：2026年12月"
   },
-  footer: { disclaimer: '仅供娱乐和自我探索，不是心理、医学或智商测评。', privacy: '隐私', licenses: '许可证', links: '页脚' },
-  ads: { label: '广告' },
-  errors: { offline: '加载失败，请检查网络后重试。', notFound: '页面走丢了', notFoundSub: '链接可能已经过期，不如去做个测试吧。', noscript: '需要启用 JavaScript 才能进行测试。' },
-  items: {
-    key: '钥匙', umbrella: '雨伞', coffee: '咖啡', glasses: '眼镜', camera: '相机', headphones: '耳机', lamp: '台灯', apple: '苹果', scissors: '剪刀', watch: '手表',
-    smartphone: '手机', backpack: '背包', cat: '猫', fish: '鱼', 'flower-2': '花', leaf: '叶子', cloud: '云', sun: '太阳', palette: '调色盘', pencil: '铅笔',
-    'gamepad-2': '游戏手柄', 'dice-5': '骰子', bell: '铃铛', anchor: '船锚', 'cake-slice': '蛋糕', cookie: '饼干', pizza: '披萨', 'ice-cream-cone': '冰淇淋', shirt: 'T恤', mail: '信封',
-    gift: '礼物', gem: '宝石', flag: '旗子', plane: '飞机', car: '汽车', ticket: '票', rabbit: '兔子', bird: '小鸟', turtle: '乌龟', cherry: '樱桃', banana: '香蕉', carrot: '胡萝卜', 'book-open': '书', 'moon-star': '月亮', star: '星星', heart: '爱心', crown: '王冠', rocket: '火箭',
+  "footer": {
+    "disclaimer": "仅供娱乐和自我探索，不是心理、医学或智商测评。",
+    "privacy": "隐私",
+    "licenses": "许可证",
+    "links": "页脚"
   },
-  colors: { red: '红色', blue: '蓝色', green: '绿色', yellow: '黄色', purple: '紫色', orange: '橙色', pink: '粉色', black: '黑色' },
+  "ads": {
+    "label": "广告"
+  },
+  "errors": {
+    "offline": "加载失败，请检查网络后重试。",
+    "notFound": "页面走丢了",
+    "notFoundSub": "链接可能已经过期，不如去做个测试吧。",
+    "noscript": "需要启用 JavaScript 才能进行测试。"
+  },
+  "items": {
+    "key": "钥匙",
+    "umbrella": "雨伞",
+    "coffee": "咖啡",
+    "glasses": "眼镜",
+    "camera": "相机",
+    "headphones": "耳机",
+    "lamp": "台灯",
+    "apple": "苹果",
+    "scissors": "剪刀",
+    "watch": "手表",
+    "smartphone": "手机",
+    "backpack": "背包",
+    "cat": "猫",
+    "fish": "鱼",
+    "flower-2": "花",
+    "leaf": "叶子",
+    "cloud": "云",
+    "sun": "太阳",
+    "palette": "调色盘",
+    "pencil": "铅笔",
+    "gamepad-2": "游戏手柄",
+    "dice-5": "骰子",
+    "bell": "铃铛",
+    "anchor": "船锚",
+    "cake-slice": "蛋糕",
+    "cookie": "饼干",
+    "pizza": "披萨",
+    "ice-cream-cone": "冰淇淋",
+    "shirt": "T恤",
+    "mail": "信封",
+    "gift": "礼物",
+    "gem": "宝石",
+    "flag": "旗子",
+    "plane": "飞机",
+    "car": "汽车",
+    "ticket": "票",
+    "rabbit": "兔子",
+    "bird": "小鸟",
+    "turtle": "乌龟",
+    "cherry": "樱桃",
+    "banana": "香蕉",
+    "carrot": "胡萝卜",
+    "book-open": "书",
+    "moon-star": "月亮",
+    "star": "星星",
+    "heart": "爱心",
+    "crown": "王冠",
+    "rocket": "火箭"
+  },
+  "colors": {
+    "red": "红色",
+    "blue": "蓝色",
+    "green": "绿色",
+    "yellow": "黄色",
+    "purple": "紫色",
+    "orange": "橙色",
+    "pink": "粉色",
+    "black": "黑色"
+  },
+  "topicTag": {
+    "personality": "不会发朋友圈的真实反应。有点暗黑，但不残忍。",
+    "love": "从第一条微信到“我们聊聊”，恋爱中的你。",
+    "relations": "第一印象和真实的你差多远？别人被你吸引的真正原因。",
+    "values": "钱、成功、从头再来。真正驱动你的东西。",
+    "thinking": "用谜题和脑力游戏看看你怎么用脑。不是智商测试。"
+  },
+  "seo": {
+    "personality": "免费性格测试",
+    "love": "恋爱性格测试",
+    "relations": "人际关系测试",
+    "values": "价值观测试",
+    "thinking": "脑力测试"
+  },
+  "me": {
+    "eyebrow": "小心轻放",
+    "title": "我的使用说明书",
+    "sub": "{n}个测试测出来的我的使用方法。",
+    "empty": "第一页还是空白的。随便做一个测试，说明书就开始了。",
+    "save": "把说明书存成图片",
+    "note": "只收录你实际得到的结果，不是性格诊断。",
+    "next": "再写一页？"
+  }
 };

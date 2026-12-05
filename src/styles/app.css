@@ -1413,3 +1413,20 @@ html:lang(ja) :is(.tcard-title,.lead-copy h2,.rcard-name),html:lang(zh-Hans) :is
 }
 @media(max-width:359px) { .home-personality .topic-test-grid .tcard .tcard-title { font-size:14px; } }
 @media(prefers-reduced-motion:reduce){.tcard,.choice,.reveal-card{transition:none;animation:none}}
+
+/* v0.17: one-tap send on the result's first screen, the user manual page */
+.page-result .hero-send { margin-top: 12px; }
+.page-result .rsec-score { font-weight: 800; color: var(--cdeep); margin-bottom: 6px; }
+.page-result.is-dark .rsec-score { color: var(--c2); }
+.manual-head .eyebrow { letter-spacing: .08em; }
+.manual-cover { list-style: none; margin: 16px 0 0; padding: 16px; display: grid; gap: 10px; border-radius: var(--r-lg); background: linear-gradient(135deg, var(--brand-50), #ffeef4); box-shadow: inset 0 0 0 1px var(--line); }
+.manual-cover li { display: flex; flex-direction: column; gap: 2px; }
+.manual-cover small { font-size: 12px; color: var(--ink-3); font-weight: 700; }
+.manual-cover strong { font-size: 19px; line-height: 1.3; color: var(--ink); }
+.manual-next { display: flex; align-items: center; gap: 10px; margin-top: 24px; padding: 16px 18px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh-2); color: var(--ink); text-decoration: none; }
+.manual-next small { display: block; font-size: 12px; font-weight: 800; color: var(--brand-600); }
+.manual-next > span { flex: 1; min-width: 0; }
+.manual-next strong { display: block; font-size: 16px; line-height: 1.35; }
+.manual-next .i { flex: none; color: var(--brand-500); }
+/* Inside a topic section the heading already names the topic. */
+.topic-section .poster-category { display: none; }

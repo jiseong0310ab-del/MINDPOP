@@ -15,7 +15,7 @@ export default {
     "archive": "전체 기록",
     "recent": "최근 결과"
 },
-  discovery: {"start": "내 성향 알아보기", "browse": "성향 탐색", "history": "나의 결과", "chosen": "내가 고른 장면", "other": "함께 나타난 성향", "compare": "비슷한 유형 비교", "mixed": "두 방식을 모두 자주 골랐어요.", "early": "처음 만났을 때", "late": "친해진 뒤", "revisit": "내 선택 돌아보기", "original": "문제에 나온 장면", "first": "이 장면에서 먼저 한 일"},
+  discovery: {answerPattern: "내 답변에서 나타난 성향", answerCounts: "막대는 이번 테스트에서 각 성향에 해당하는 선택의 수예요. 정확도나 다른 사람과 비교한 순위가 아니에요.", tieNote: "동점인 유형 중 처음 선택한 성향을 대표 결과로 표시했어요.", "start": "내 성향 알아보기", "browse": "성향 탐색", "history": "나의 결과", "chosen": "내가 고른 장면", "other": "함께 나타난 성향", "compare": "비슷한 유형 비교", "mixed": "두 방식을 모두 자주 골랐어요.", "early": "처음 만났을 때", "late": "친해진 뒤", "revisit": "내 선택 돌아보기", "original": "문제에 나온 장면", "first": "이 장면에서 먼저 한 일"},
   brand: { tagline: 'Meet your other self.' },
   meta: {
     titleFmt: '{title} | MindPop',

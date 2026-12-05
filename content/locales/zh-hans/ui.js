@@ -15,7 +15,7 @@ export default {
     "archive": "全部记录",
     "recent": "最近结果"
 },
-  discovery: {"start": "了解我的倾向", "browse": "探索类型", "history": "我的结果", "chosen": "我选过的场景", "other": "回答中的其他倾向", "compare": "比较相近类型", "mixed": "两种方式你都常选。", "early": "初次见面", "late": "熟悉以后", "revisit": "回顾我的选择", "original": "原始场景", "first": "在这个场景中先做什么"},
+  discovery: {answerPattern: "回答中体现的倾向", answerCounts: "图表显示本次测试中与各倾向对应的选择次数，并非准确率或人群排名。", tieNote: "类型得分相同时，以最先选中的并列倾向作为代表结果。", "start": "了解我的倾向", "browse": "探索类型", "history": "我的结果", "chosen": "我选过的场景", "other": "回答中的其他倾向", "compare": "比较相近类型", "mixed": "两种方式你都常选。", "early": "初次见面", "late": "熟悉以后", "revisit": "回顾我的选择", "original": "原始场景", "first": "在这个场景中先做什么"},
   brand: { tagline: 'Meet your other self.' },
   meta: {
     titleFmt: '{title} | MindPop',

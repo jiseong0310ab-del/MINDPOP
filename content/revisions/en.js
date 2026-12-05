@@ -1,24 +1,24 @@
 export default {
   "genius": {
-    "short": "How I solve problems",
-    "title": "How I solve problems",
-    "intro": "With the same confusing instructions, one person tries the parts while another studies the picture. Choose your first move in twelve situations.",
-    "seo": "With the same confusing instructions, one person tries the parts while another studies the picture. Choose your first move in twelve situations.",
-    "hook": "With the same confusing instructions, one person tries the parts while another studies the picture. Choose your first move in twelve situations."
+    "short": "Problem-Solving Style",
+    "title": "What's your problem-solving style?",
+    "intro": "Do you experiment, plan ahead or spot a shortcut? Find your natural first move.",
+    "seo": "Do you experiment, plan ahead or spot a shortcut? Find your natural first move.",
+    "hook": "Do you experiment, plan ahead or spot a shortcut? Find your natural first move."
   },
   "charm": {
-    "short": "How I put people at ease",
-    "title": "How I put people at ease",
-    "intro": "A joke breaks the silence. A drink gives a quiet friend a way into the conversation. Explore the gestures you choose.",
-    "seo": "A joke breaks the silence. A drink gives a quiet friend a way into the conversation. Explore the gestures you choose.",
-    "hook": "A joke breaks the silence. A drink gives a quiet friend a way into the conversation. Explore the gestures you choose."
+    "short": "Social Charm",
+    "title": "What makes people feel comfortable around you?",
+    "intro": "From awkward silences to group dinners, discover how you connect with others.",
+    "seo": "From awkward silences to group dinners, discover how you connect with others.",
+    "hook": "From awkward silences to group dinners, discover how you connect with others."
   },
   "shadow": {
-    "short": "How I respond to uneasy moments",
-    "title": "How I respond to uneasy moments",
+    "short": "Under Pressure",
+    "title": "How do you react when things get awkward?",
     "intro": "When good news for a friend brings up mixed feelings, what do you do? Revisit your responses to uncomfortable moments.",
     "seo": "When good news for a friend brings up mixed feelings, what do you do? Revisit your responses to uncomfortable moments.",
-    "hook": "When good news for a friend brings up mixed feelings, what do you do? Revisit your responses to uncomfortable moments.",
+    "hook": "When a friend's success brings up mixed feelings, what do you do next?",
     "q": {
       "q1": {
         "a": "After congratulating them I open my résumé. Their news makes me want to try something too."
@@ -53,11 +53,11 @@ export default {
     }
   },
   "fear": {
-    "short": "What helps me feel at ease",
-    "title": "What helps me feel at ease",
-    "intro": "What would make a first day in an unfamiliar place easier? Look for what you value in situations that feel unsettling.",
-    "seo": "What would make a first day in an unfamiliar place easier? Look for what you value in situations that feel unsettling.",
-    "hook": "What would make a first day in an unfamiliar place easier? Look for what you value in situations that feel unsettling.",
+    "short": "What Grounds You",
+    "title": "What helps you feel at ease?",
+    "intro": "Explore what you need when a situation feels unfamiliar or uncertain.",
+    "seo": "Explore what you need when a situation feels unfamiliar or uncertain.",
+    "hook": "Explore what you need when a situation feels unfamiliar or uncertain.",
     "r": {
       "alone": {
         "tip": "“Could we go in together? It is my first time here.”",
@@ -92,8 +92,8 @@ export default {
     }
   },
   "moral": {
-    "short": "What I stand for in a dilemma",
-    "title": "What I stand for in a dilemma",
+    "short": "Personal Values",
+    "title": "What matters most when there's no easy answer?",
     "q": {
       "q1": {
         "prompt": "How would you correct the amount?",
@@ -102,25 +102,27 @@ export default {
         "c": "Find the refund option that minimises the loss.",
         "d": "Check the receipt together and agree a deadline to correct it."
       }
-    }
+    },
+    "hook": "Twelve everyday dilemmas explore how you balance rules, loyalty and consequences.",
+    "seo": "Twelve everyday dilemmas explore how you balance rules, loyalty and consequences."
   },
   "loop": {
-    "short": "My habits when we fall out of step",
-    "title": "My habits when we fall out of step",
-    "intro": "Plans change, hurt feelings surface, and two people try again. Explore your habits in everyday relationship conversations.",
-    "seo": "Plans change, hurt feelings surface, and two people try again. Explore your habits in everyday relationship conversations.",
-    "hook": "Plans change, hurt feelings surface, and two people try again. Explore your habits in everyday relationship conversations.",
+    "short": "Relationship Patterns",
+    "title": "What do you do when a relationship gets complicated?",
+    "intro": "From changed plans to hurt feelings, notice the habits you bring to difficult conversations.",
+    "seo": "From changed plans to hurt feelings, notice the habits you bring to difficult conversations.",
+    "hook": "From changed plans to hurt feelings, notice the habits you bring to difficult conversations.",
     "q": {
       "q1": {
-        "s": "My prior camping plans",
-        "sys": "It is our first weekend. I already have plans with friends and my partner asks about meeting.",
-        "prompt": "How do I explain my plans?",
-        "a": "Could we meet when I get back? I want to set a date now.",
-        "b": "I mention the trip and keep how much I miss them to myself.",
-        "c": "I offer to postpone camping because I worry they feel left out.",
-        "d": "Will you miss me while I camp? I watch for their reaction.",
+        "s": "A weekend I'd already planned",
+        "sys": "You've arranged a weekend away with friends. The person you're seeing asks if you're free.",
+        "prompt": "What would you say?",
+        "a": "Let's meet when I'm back — shall we pick a day now?",
+        "b": "Tell them about the trip, but leave out how much I'd like to see them.",
+        "c": "Offer to change my plans, worried they might feel left out.",
+        "d": "Ask whether they'll miss me and see how they react.",
         "msg": [
-          "Can we meet this weekend?"
+          "Are you around this weekend?"
         ]
       }
     },
@@ -143,8 +145,8 @@ export default {
     }
   },
   "gullible": {
-    "short": "Reading the evidence in ads and news",
-    "title": "Reading the evidence in ads and news",
+    "short": "Fact Check",
+    "title": "Can you spot a misleading claim?",
     "r": {
       "impulse": {
         "line": "This tier covers 0–2 correct answers out of 10 in this challenge.",
@@ -162,32 +164,34 @@ export default {
         "line": "This tier covers 9–10 correct answers out of 10 in this challenge.",
         "summary": "This tier covers 9–10 correct answers out of 10 in this challenge."
       }
-    }
+    },
+    "hook": "Ten fictional posts, ads and headlines. Pick the conclusion the evidence actually supports.",
+    "seo": "Ten fictional posts, ads and headlines. Pick the conclusion the evidence actually supports."
   },
   "impression": {
-    "short": "Me at first and after we get close",
-    "title": "Me at first and after we get close",
+    "short": "First Impressions",
+    "title": "Who are you once people get to know you?",
     "intro": "Compare your own actions when meeting people and after getting to know them, in groups, chats and one-to-one plans.",
     "seo": "Compare your own actions when meeting people and after getting to know them, in groups, chats and one-to-one plans.",
-    "hook": "Compare your own actions when meeting people and after getting to know them, in groups, chats and one-to-one plans.",
+    "hook": "Compare your first impressions with the way you act around people you trust.",
     "q": {
       "q1": {
-        "s": "First lunch with a group",
-        "ctx": "First lunch with a group",
-        "prompt": "First lunch with a group — what would I do first?",
-        "a": "Read the menu until conversation starts.",
-        "b": "Take an open seat and ask a name.",
-        "c": "Smile and follow the other person’s topic.",
-        "d": "Check the restaurant location and lead the way."
+        "s": "Lunch with new faces",
+        "ctx": "You're meeting a new group for lunch.",
+        "prompt": "What do you do first?",
+        "a": "Look over the menu and wait for conversation to start.",
+        "b": "Take an empty seat and introduce myself.",
+        "c": "Smile and join in with what they're talking about.",
+        "d": "Check the location and help everyone find the place."
       },
       "q2": {
-        "s": "Lunch two months later",
-        "ctx": "Lunch two months later",
-        "prompt": "Lunch two months later — what would I do first?",
-        "a": "Laugh and reopen the map after a wrong turn.",
-        "b": "Remember an ingredient someone avoids.",
-        "c": "Bring up last lunch with a dry joke.",
-        "d": "Make sure everyone has somewhere to sit."
+        "s": "Lunch with the same group",
+        "ctx": "Two months on, you're meeting the group again.",
+        "prompt": "What feels natural now?",
+        "a": "Laugh about a wrong turn and check the map.",
+        "b": "Remember what someone couldn't eat last time.",
+        "c": "Make a deadpan joke about our first lunch.",
+        "d": "Make sure everyone has a seat."
       },
       "q3": {
         "s": "An invitation to dinner",
@@ -208,22 +212,22 @@ export default {
         "d": "Ask how everyone is and open up gradually."
       },
       "q5": {
-        "s": "Joining a group chat",
-        "ctx": "Joining a group chat",
-        "prompt": "Joining a group chat — what would I do first?",
-        "a": "Send a welcoming emoji and a short hello.",
-        "b": "Read the thread before adding a line.",
-        "c": "Collect the useful links in a pinned message.",
-        "d": "Notice who is interested in which topics."
+        "s": "A new group chat",
+        "ctx": "You've just been added to a group chat.",
+        "prompt": "What's your first move?",
+        "a": "Send a friendly emoji and a quick hello.",
+        "b": "Read the conversation before adding a comment.",
+        "c": "Pull the important links together in a pinned message.",
+        "d": "Notice who seems interested in which topics."
       },
       "q6": {
-        "s": "Three months into the chat",
-        "ctx": "Three months into the chat",
-        "prompt": "Three months into the chat — what would I do first?",
-        "a": "Chat for a while then mute notifications to rest.",
-        "b": "Share an answer to a question someone once asked.",
-        "c": "Slip in a deadpan inside joke.",
-        "d": "Suggest a time and adjust if plans clash."
+        "s": "The group chat three months later",
+        "ctx": "By now, everyone knows each other pretty well.",
+        "prompt": "How do you usually take part?",
+        "a": "Enjoy the conversation, then mute notifications for a break.",
+        "b": "Share an answer to a question someone asked ages ago.",
+        "c": "Drop an inside joke with a straight face.",
+        "d": "Suggest a time to meet and adjust it if needed."
       },
       "q7": {
         "s": "Our first walk together",
@@ -304,32 +308,40 @@ export default {
     }
   },
   "love": {
-    "intro": "Explore affection, pace and how you talk through conflict in twelve scenes. A follow-up appears when your answers are evenly split.",
-    "seo": "Explore affection, pace and how you talk through conflict in twelve scenes. A follow-up appears when your answers are evenly split.",
-    "hook": "Explore affection, pace and how you talk through conflict in twelve scenes. A follow-up appears when your answers are evenly split."
+    "intro": "Think about what you'd actually do when dating someone. Choose between two realistic responses in 12 everyday situations. Up to three follow-up questions help explore evenly split answers.",
+    "seo": "Free relationship style quiz: explore how you express affection, approach commitment and communicate through disagreements in 12–15 scenarios.",
+    "hook": "How you show affection, get closer and handle disagreements.",
+    "short": "Love Style",
+    "title": "What's your relationship style?"
   },
   "restart": {
-    "intro": "Start a fictional year with three months of expenses. Compare an early and a late decision to see the strategy you used this time.",
-    "seo": "Start a fictional year with three months of expenses. Compare an early and a late decision to see the strategy you used this time.",
-    "hook": "Start a fictional year with three months of expenses. Compare an early and a late decision to see the strategy you used this time."
+    "intro": "A fictional year, limited savings and a series of decisions. Explore your rebuilding strategy.",
+    "seo": "A fictional year, limited savings and a series of decisions. Explore your rebuilding strategy.",
+    "hook": "A fictional year, limited savings and a series of decisions. Explore your rebuilding strategy.",
+    "short": "Starting Over",
+    "title": "How would you start over?"
   },
   "startup": {
     "r": {
       "storyteller": {
         "tip": "Ask one reader when they would use it and arrange a time to try it together."
       }
-    }
+    },
+    "short": "Founder Style",
+    "title": "What kind of founder would you be?",
+    "hook": "Start with no budget and make twelve decisions in a fictional 30-day startup.",
+    "seo": "Start with no budget and make twelve decisions in a fictional 30-day startup."
   },
   "motive": {
     "q": {
       "q1": {
-        "s": "Choosing a course",
-        "ctx": "Choosing a course",
-        "prompt": "Choosing a course — what matters most to me?",
-        "a": "Set my own lesson schedule.",
-        "b": "Have my contribution credited by the teacher.",
-        "c": "Help choose the next topic.",
-        "d": "Have a reliable weekly class."
+        "s": "Picking a class",
+        "ctx": "You're signing up for an evening course.",
+        "prompt": "Which option matters most?",
+        "a": "Choose my own learning schedule.",
+        "b": "Have the tutor credit my work by name.",
+        "c": "Help decide what we cover next.",
+        "d": "Know the class runs at the same time each week."
       },
       "q2": {
         "s": "A hobby for the next month",
@@ -341,22 +353,22 @@ export default {
         "d": "Helping set the group’s direction"
       },
       "q3": {
-        "s": "A role at the local festival",
-        "ctx": "A role at the local festival",
-        "prompt": "A role at the local festival — what matters most to me?",
-        "a": "Be credited in the programme.",
-        "b": "Help decide how the festival budget is spent.",
-        "c": "Make a stage prop.",
-        "d": "Choose a shift that fits my week."
+        "s": "A community fair",
+        "ctx": "You're helping organise a neighbourhood event.",
+        "prompt": "Which role would you choose?",
+        "a": "Get a named credit in the programme.",
+        "b": "Help decide where the budget goes.",
+        "c": "Build something for the event myself.",
+        "d": "Choose a shift that fits my schedule."
       },
       "q4": {
-        "s": "Picking a study group",
-        "ctx": "Picking a study group",
-        "prompt": "Picking a study group — what matters most to me?",
-        "a": "A team that builds ideas",
-        "b": "A regular meeting place",
-        "c": "People who recognise each contribution",
-        "d": "A say in the learning agenda"
+        "s": "A study group",
+        "ctx": "You're choosing people to learn with.",
+        "prompt": "Which group appeals most?",
+        "a": "People who turn ideas into real projects.",
+        "b": "A group that meets reliably in the same place.",
+        "c": "People who notice and acknowledge everyone's contributions.",
+        "d": "A group where I help decide what we study."
       },
       "q5": {
         "s": "Choosing a place to live",
@@ -430,7 +442,11 @@ export default {
         "c": "Secure next year’s budget.",
         "d": "Propose a new way to make decisions."
       }
-    }
+    },
+    "short": "What Drives You",
+    "title": "What really motivates you?",
+    "hook": "Explore whether freedom, recognition, influence, creation or stability matters most to you.",
+    "seo": "Explore whether freedom, recognition, influence, creation or stability matters most to you."
   },
   "novel": {
     "r": {
@@ -449,7 +465,11 @@ export default {
       "witness": {
         "teaser": "Who remembers what nobody has recorded?"
       }
-    }
+    },
+    "short": "Your Story Role",
+    "title": "Who would you be in a fantasy novel?",
+    "hook": "A mysterious key and a kingdom in turmoil. Your choices shape your role in the story.",
+    "seo": "A mysterious key and a kingdom in turmoil. Your choices shape your role in the story."
   },
   "brain": {
     "r": {
@@ -473,7 +493,11 @@ export default {
         "line": "This tier covers 11–12 correct answers out of 12 in this challenge.",
         "summary": "This tier covers 11–12 correct answers out of 12 in this challenge."
       }
-    }
+    },
+    "short": "Reasoning Challenge",
+    "title": "Can you solve these logic puzzles?",
+    "hook": "Twelve puzzles on patterns, logic, probability and conditional reasoning, with explanations.",
+    "seo": "Twelve puzzles on patterns, logic, probability and conditional reasoning, with explanations."
   },
   "observe": {
     "r": {
@@ -497,6 +521,10 @@ export default {
         "line": "This tier covers 11–12 correct answers out of 12 in this challenge.",
         "summary": "This tier covers 11–12 correct answers out of 12 in this challenge."
       }
-    }
+    },
+    "short": "Observation Challenge",
+    "title": "How much can you remember at a glance?",
+    "hook": "Look closely, then answer questions about position, colour, order and change.",
+    "seo": "Look closely, then answer questions about position, colour, order and change."
   }
 };

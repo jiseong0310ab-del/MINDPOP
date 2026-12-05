@@ -15,7 +15,7 @@ export default {
     "archive": "Full history",
     "recent": "Recent results"
 },
-  discovery: {"start": "Find my style", "browse": "Explore", "history": "My results", "chosen": "A choice I made", "other": "Other patterns in my answers", "compare": "Compare a related profile", "mixed": "You often chose both approaches.", "early": "At first", "late": "After getting closer", "revisit": "Revisit my choices", "original": "Original scene", "first": "First move in this scene"},
+  discovery: {answerPattern: "Patterns in your answers", answerCounts: "Bars show the number of choices associated with each tendency in this test, not accuracy, confidence or population rankings.", tieNote: "Among tied types, your earliest matching choice determines the displayed result.", "start": "Find my style", "browse": "Explore", "history": "My results", "chosen": "A choice I made", "other": "Other patterns in my answers", "compare": "Compare a related profile", "mixed": "You often chose both approaches.", "early": "At first", "late": "After getting closer", "revisit": "Revisit my choices", "original": "Original scene", "first": "First move in this scene"},
   brand: { tagline: 'Meet your other self.' },
   meta: {
     titleFmt: '{title} | MindPop',

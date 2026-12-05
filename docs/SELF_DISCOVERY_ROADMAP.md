@@ -10,8 +10,11 @@ The product is a free personality, love-style and relationship test platform. Il
 - Build-time 128, 256 and 384 px WebP derivatives, content-addressed URLs, responsive grid images; full-sized originals for exports and primary artwork.
 - WebKit profile history check isolated from the unrelated completion suite; mobile coverage extended to 320 px. Confirm CI before merging.
 
+## Result quality increment
+- Explain existing scoring with actual answer counts and ties, never invented confidence, percentile or population statistics. Preserve test outcomes and prior records.
+
 ## Follow-up (not shipped in this increment)
-- Design an independently scored multi-axis personality test. Do not label it official MBTI or claim diagnostic accuracy; validate wording with real participants.
+- Keep MindPop's original test concepts and outcome systems. Do not introduce an MBTI-style 16-type flagship or copy another platform. Improve existing questions and descriptions with editorial and participant feedback.
 - Expand love-style and relationship tests with distinct dimensions and useful, answer-based explanations.
 - Per-result share URLs and preview images; keep existing query links valid.
 - Measure transferred image bytes, LCP and completion/share funnels on production. Analytics remains off until the operator approves privacy-safe measurement.

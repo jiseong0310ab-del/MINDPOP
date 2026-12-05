@@ -114,15 +114,15 @@ export default {
     "hook": "From changed plans to hurt feelings, notice the habits you bring to difficult conversations.",
     "q": {
       "q1": {
-        "s": "My prior camping plans",
-        "sys": "It is our first weekend. I already have plans with friends and my partner asks about meeting.",
-        "prompt": "How do I explain my plans?",
-        "a": "Could we meet when I get back? I want to set a date now.",
-        "b": "I mention the trip and keep how much I miss them to myself.",
-        "c": "I offer to postpone camping because I worry they feel left out.",
-        "d": "Will you miss me while I camp? I watch for their reaction.",
+        "s": "A weekend I'd already planned",
+        "sys": "You've arranged a weekend away with friends. The person you're seeing asks if you're free.",
+        "prompt": "What would you say?",
+        "a": "Let's meet when I'm back — shall we pick a day now?",
+        "b": "Tell them about the trip, but leave out how much I'd like to see them.",
+        "c": "Offer to change my plans, worried they might feel left out.",
+        "d": "Ask whether they'll miss me and see how they react.",
         "msg": [
-          "Can we meet this weekend?"
+          "Are you around this weekend?"
         ]
       }
     },
@@ -176,22 +176,22 @@ export default {
     "hook": "Compare your first impressions with the way you act around people you trust.",
     "q": {
       "q1": {
-        "s": "First lunch with a group",
-        "ctx": "First lunch with a group",
-        "prompt": "First lunch with a group — what would I do first?",
-        "a": "Read the menu until conversation starts.",
-        "b": "Take an open seat and ask a name.",
-        "c": "Smile and follow the other person’s topic.",
-        "d": "Check the restaurant location and lead the way."
+        "s": "Lunch with new faces",
+        "ctx": "You're meeting a new group for lunch.",
+        "prompt": "What do you do first?",
+        "a": "Look over the menu and wait for conversation to start.",
+        "b": "Take an empty seat and introduce myself.",
+        "c": "Smile and join in with what they're talking about.",
+        "d": "Check the location and help everyone find the place."
       },
       "q2": {
-        "s": "Lunch two months later",
-        "ctx": "Lunch two months later",
-        "prompt": "Lunch two months later — what would I do first?",
-        "a": "Laugh and reopen the map after a wrong turn.",
-        "b": "Remember an ingredient someone avoids.",
-        "c": "Bring up last lunch with a dry joke.",
-        "d": "Make sure everyone has somewhere to sit."
+        "s": "Lunch with the same group",
+        "ctx": "Two months on, you're meeting the group again.",
+        "prompt": "What feels natural now?",
+        "a": "Laugh about a wrong turn and check the map.",
+        "b": "Remember what someone couldn't eat last time.",
+        "c": "Make a deadpan joke about our first lunch.",
+        "d": "Make sure everyone has a seat."
       },
       "q3": {
         "s": "An invitation to dinner",
@@ -212,22 +212,22 @@ export default {
         "d": "Ask how everyone is and open up gradually."
       },
       "q5": {
-        "s": "Joining a group chat",
-        "ctx": "Joining a group chat",
-        "prompt": "Joining a group chat — what would I do first?",
-        "a": "Send a welcoming emoji and a short hello.",
-        "b": "Read the thread before adding a line.",
-        "c": "Collect the useful links in a pinned message.",
-        "d": "Notice who is interested in which topics."
+        "s": "A new group chat",
+        "ctx": "You've just been added to a group chat.",
+        "prompt": "What's your first move?",
+        "a": "Send a friendly emoji and a quick hello.",
+        "b": "Read the conversation before adding a comment.",
+        "c": "Pull the important links together in a pinned message.",
+        "d": "Notice who seems interested in which topics."
       },
       "q6": {
-        "s": "Three months into the chat",
-        "ctx": "Three months into the chat",
-        "prompt": "Three months into the chat — what would I do first?",
-        "a": "Chat for a while then mute notifications to rest.",
-        "b": "Share an answer to a question someone once asked.",
-        "c": "Slip in a deadpan inside joke.",
-        "d": "Suggest a time and adjust if plans clash."
+        "s": "The group chat three months later",
+        "ctx": "By now, everyone knows each other pretty well.",
+        "prompt": "How do you usually take part?",
+        "a": "Enjoy the conversation, then mute notifications for a break.",
+        "b": "Share an answer to a question someone asked ages ago.",
+        "c": "Drop an inside joke with a straight face.",
+        "d": "Suggest a time to meet and adjust it if needed."
       },
       "q7": {
         "s": "Our first walk together",
@@ -335,13 +335,13 @@ export default {
   "motive": {
     "q": {
       "q1": {
-        "s": "Choosing a course",
-        "ctx": "Choosing a course",
-        "prompt": "Choosing a course — what matters most to me?",
-        "a": "Set my own lesson schedule.",
-        "b": "Have my contribution credited by the teacher.",
-        "c": "Help choose the next topic.",
-        "d": "Have a reliable weekly class."
+        "s": "Picking a class",
+        "ctx": "You're signing up for an evening course.",
+        "prompt": "Which option matters most?",
+        "a": "Choose my own learning schedule.",
+        "b": "Have the tutor credit my work by name.",
+        "c": "Help decide what we cover next.",
+        "d": "Know the class runs at the same time each week."
       },
       "q2": {
         "s": "A hobby for the next month",
@@ -353,22 +353,22 @@ export default {
         "d": "Helping set the group’s direction"
       },
       "q3": {
-        "s": "A role at the local festival",
-        "ctx": "A role at the local festival",
-        "prompt": "A role at the local festival — what matters most to me?",
-        "a": "Be credited in the programme.",
-        "b": "Help decide how the festival budget is spent.",
-        "c": "Make a stage prop.",
-        "d": "Choose a shift that fits my week."
+        "s": "A community fair",
+        "ctx": "You're helping organise a neighbourhood event.",
+        "prompt": "Which role would you choose?",
+        "a": "Get a named credit in the programme.",
+        "b": "Help decide where the budget goes.",
+        "c": "Build something for the event myself.",
+        "d": "Choose a shift that fits my schedule."
       },
       "q4": {
-        "s": "Picking a study group",
-        "ctx": "Picking a study group",
-        "prompt": "Picking a study group — what matters most to me?",
-        "a": "A team that builds ideas",
-        "b": "A regular meeting place",
-        "c": "People who recognise each contribution",
-        "d": "A say in the learning agenda"
+        "s": "A study group",
+        "ctx": "You're choosing people to learn with.",
+        "prompt": "Which group appeals most?",
+        "a": "People who turn ideas into real projects.",
+        "b": "A group that meets reliably in the same place.",
+        "c": "People who notice and acknowledge everyone's contributions.",
+        "d": "A group where I help decide what we study."
       },
       "q5": {
         "s": "Choosing a place to live",

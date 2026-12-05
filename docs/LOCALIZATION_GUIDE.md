@@ -13,3 +13,6 @@ All 15 current relationship scenarios and eight summaries in English, Japanese a
 
 ## Review standard
 Read the question and both choices aloud; check realistic action, comparable intent and non-leading wording. Review titles, search snippets, result labels, and line wrapping separately. Native-speaker editorial review and cultural validity testing are still required before claiming native-level quality. Other catalog tests are not fully reviewed in this pass. Rebuild social preview JPEGs if changed metadata makes them stale.
+
+## Catalog pass
+All 15 tests now have revised locale-specific discovery titles and hooks, including the three previously revised tests. SEO descriptions were updated for the remaining twelve. A second targeted pass rewrites eight questions per overseas locale (relationship patterns, first impressions and motivation), preserving all choice IDs and mapped intent. This is not a full question-by-question review of the other fourteen tests. Existing legacy locale files remain unchanged for saved editions. The social preview generator must still be run and checked against the new titles.

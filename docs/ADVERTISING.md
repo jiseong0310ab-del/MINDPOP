@@ -4,7 +4,7 @@ Ordinary visits request configured Adsterra display units automatically. The ope
 
 The home and test listing use native ads, as do introductions and result recommendations. Results also use a 300×250 banner. The play footer uses a 320×50 or 728×90 banner according to the available width. The Social Bar and interstitials are disabled.
 
-Use `?ads=preview` for local layout placeholders or `?ads=off` to suppress ads on that URL. Automated browsers and QA sessions do not request live ads. The play footer can make one more request on a new question after a failed load, or after 30 seconds with only an opaque supplier frame. This also applies when a filled cross-origin frame cannot report its contents. Waiting on a question does not refresh ads. Standard banner frame URLs are internal resources and stay inert until the parent page starts them.
+Use `?ads=preview` for local layout placeholders or `?ads=off` to suppress ads on that URL. Automated browsers and QA sessions do not request live ads. The play footer can make one more request on a new question after a failed load, or after 30 seconds with only an opaque supplier frame. This also applies when a filled cross-origin frame cannot report its contents. Waiting on a question does not refresh ads. On a question URL, `?ads=diagnose` shows the footer’s measured-width or delivery stage on the page without bypassing normal ad rules. A provider frame is not a verified creative. Standard banner frame URLs are internal resources and stay inert until the parent page starts them.
 
 The browser console reports blocked scripts, runtime errors and empty units under `[MindPop ads]`. Slots without detected content collapse after 15 seconds. A script response alone does not establish a filled impression or revenue.
 

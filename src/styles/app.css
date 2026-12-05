@@ -1440,7 +1440,6 @@ html:lang(ja) :is(.tcard-title,.lead-copy h2,.rcard-name),html:lang(zh-Hans) :is
 .mode-love-scene .love-scene { border:1px solid var(--love-border); border-radius:20px; background:var(--cbg); padding:16px; min-width:0; }
 .mode-love-scene .love-context { margin:0; font-size:16px; font-weight:400; line-height:var(--text-lh); color:var(--cink); overflow-wrap:anywhere; }
 .mode-love-scene .love-situation { background:var(--love-paper); overflow:hidden; }
-.mode-love-scene .love-cover { height:clamp(74px,15vh,128px); margin:-16px -16px 14px; background:linear-gradient(0deg,rgba(255,240,244,.45),transparent 55%),url('/art/love/cover.webp') center 43% / cover no-repeat; }
 .mode-love-scene .love-log { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
 .mode-love-scene .love-bubble { display:flex; flex-direction:column; gap:2px; margin:0; padding:8px 12px; max-width:88%; width:fit-content; color:var(--cink); background:white; border:1px solid var(--love-border); border-radius:15px 15px 15px 4px; font-size:16px; line-height:var(--text-lh); overflow-wrap:anywhere; }
 .mode-love-scene .love-out { align-self:flex-end; border-radius:15px 15px 4px 15px; background:var(--c2); border-color:transparent; }
@@ -1462,22 +1461,18 @@ html:lang(ja) :is(.tcard-title,.lead-copy h2,.rcard-name),html:lang(zh-Hans) :is
   body[data-route="play"]:has(.mode-love-scene) { background:#fffafc; }
   .mode-love-scene .play-bar { padding:6px 0; gap:8px; }
   .mode-love-scene .love-scene { padding:12px; }
-  .mode-love-scene .love-cover { margin:-12px -12px 10px; }
   .mode-love-scene .love-choices .choice { padding:10px 12px; }
   .mode-love-scene .love-choices .ckey { display:none; }
   .mode-love-scene .play-foot { margin-top:10px; }
 }
 @media(max-height:700px) and (max-width:599px) {
-  .mode-love-scene .love-cover { height:58px; }
   .mode-love-scene .love-scene { padding:10px 12px; }
-  .mode-love-scene .love-cover { margin:-10px -12px 8px; }
   .mode-love-scene .love-log { margin-top:8px; gap:6px; }
   .mode-love-scene .love-bubble { padding:6px 10px; }
   .mode-love-scene .q-prompt { margin-top:10px; }
   .mode-love-scene .love-choices { gap:8px; margin-top:10px; }
 }
 @media(max-height:600px) and (max-width:599px) {
-  .mode-love-scene .love-cover { display:none; }
   .mode-love-scene .love-scene { padding:8px 10px; border-radius:14px; }
   .mode-love-scene .love-log { margin-top:6px; gap:4px; }
   .mode-love-scene .love-bubble { padding:5px 9px; max-width:94%; }
@@ -1488,4 +1483,75 @@ html:lang(ja) :is(.tcard-title,.lead-copy h2,.rcard-name),html:lang(zh-Hans) :is
 }
 @media(prefers-reduced-motion:reduce) {
   .mode-love-scene *, .mode-love-scene *::before, .mode-love-scene *::after { animation:none!important; transition:none!important; }
+}
+
+
+/* Love situation episodes: restrained editorial colour, distinct props, no cropped portraits. */
+.mode-love-scene .love-situation {
+  --mood-paper:#fff7f8; --mood-wash:#f6d9e5; --mood-ink:#80405e;
+  background:var(--mood-paper); border-color:color-mix(in srgb,var(--mood-ink) 20%,white);
+}
+.mode-love-scene .love-situation[data-mood="afterglow"] { --mood-paper:#f9f3fb; --mood-wash:#e6d8f3; --mood-ink:#77518d; }
+.mode-love-scene .love-situation[data-mood="weekend"] { --mood-paper:#fff8f0; --mood-wash:#f3ddc6; --mood-ink:#95643e; }
+.mode-love-scene .love-situation[data-mood="concert"] { --mood-paper:#f5f1ff; --mood-wash:#dfd6f5; --mood-ink:#7051a0; }
+.mode-love-scene .love-situation[data-mood="walk"] { --mood-paper:#f0f6f3; --mood-wash:#d6e5dd; --mood-ink:#497060; }
+.mode-love-scene .love-situation[data-mood="celebrate"] { --mood-paper:#fff8e9; --mood-wash:#f8e6b8; --mood-ink:#94631b; }
+.mode-love-scene .love-situation[data-mood="distance"] { --mood-paper:#f1f6fc; --mood-wash:#d7e5f7; --mood-ink:#4c6593; }
+.mode-love-scene .love-situation[data-mood="tomorrow"] { --mood-paper:#fff3ed; --mood-wash:#f5dacb; --mood-ink:#a15b49; }
+.mode-love-scene .love-situation[data-mood="moving"] { --mood-paper:#f1f4f9; --mood-wash:#d9e0ee; --mood-ink:#586986; }
+.mode-love-scene .love-situation[data-mood="photos"] { --mood-paper:#fff0f5; --mood-wash:#f1d5e0; --mood-ink:#a24b70; }
+.mode-love-scene .love-scene-visual {
+  position:relative; isolation:isolate; display:grid; place-items:center;
+  height:clamp(76px,12vh,110px); margin-bottom:12px; border-radius:14px;
+  color:var(--mood-ink);
+  background:linear-gradient(120deg,var(--mood-wash),color-mix(in srgb,var(--mood-paper) 85%,white));
+  overflow:hidden;
+}
+.mode-love-scene .love-scene-orbit {
+  position:absolute; inset:50% auto auto 50%; width:155px; height:155px; border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--mood-ink) 19%,transparent); transform:translate(-50%,-50%);
+  box-shadow:0 0 0 16px color-mix(in srgb,white 18%,transparent); pointer-events:none;
+}
+.mode-love-scene .love-scene-prop {
+  position:relative; display:grid; place-items:center; width:66px; height:66px; border-radius:20px;
+  background:linear-gradient(150deg,#fff, color-mix(in srgb,var(--mood-wash) 32%,white));
+  border:1px solid #ffffffc7; box-shadow:0 8px 20px -11px var(--mood-ink);
+  transform:rotate(-8deg); z-index:1;
+}
+.mode-love-scene .love-scene-prop .i { width:34px; height:34px; stroke-width:1.65; }
+.mode-love-scene .love-scene-detail {
+  position:absolute; top:50%; left:calc(50% + 26px); display:grid; place-items:center;
+  width:36px; height:36px; border-radius:12px; background:var(--mood-paper);
+  border:1px solid white; transform:translateY(-32%) rotate(12deg); z-index:2;
+}
+.mode-love-scene .love-scene-detail .i { width:19px; height:19px; stroke-width:1.7; }
+.mode-love-scene .love-scene-cameo {
+  position:absolute; right:10%; top:7px; width:31%; height:calc(100% - 14px);
+  object-fit:contain; object-position:center; display:block; max-width:100%;
+}
+.mode-love-scene .has-cameo .love-scene-prop { left:-18%; }
+.mode-love-scene .has-cameo .love-scene-detail { left:24%; }
+.mode-love-scene .has-cameo .love-scene-orbit { left:32%; }
+.mode-love-scene [data-mood="concert"] .love-scene-prop { width:86px; height:54px; border-radius:10px; transform:rotate(-10deg); border:1px dashed var(--mood-ink); }
+.mode-love-scene [data-mood="walk"] .love-scene-orbit,.mode-love-scene [data-mood="moving"] .love-scene-orbit { width:180px; height:62px; border-style:dashed; transform:translate(-50%,-50%) rotate(-14deg); }
+.mode-love-scene [data-mood="celebrate"] .love-scene-visual { background:radial-gradient(circle at 20% 26%,#fff8 0 2px,transparent 3px),radial-gradient(circle at 80% 72%,#fff 0 3px,transparent 4px),linear-gradient(130deg,var(--mood-wash),var(--mood-paper)); }
+.mode-love-scene [data-mood="distance"] .love-scene-prop { border-radius:50%; transform:none; }
+.mode-love-scene [data-mood="tomorrow"] .love-scene-orbit { width:190px; height:110px; border-radius:50% 50% 0 0; }
+.mode-love-scene [data-mood="photos"] .love-scene-prop { border-radius:8px; border-bottom-width:7px; transform:rotate(-7deg); }
+.mode-love-scene [data-mood="weekend"] .love-scene-prop { transform:rotate(5deg); }
+@media(max-width:599px) and (max-height:700px) {
+  .mode-love-scene .love-scene-visual { height:54px; margin-bottom:8px; }
+  .mode-love-scene .love-scene-prop,.mode-love-scene [data-mood] .love-scene-prop { width:42px; height:42px; border-radius:12px; }
+  .mode-love-scene .love-scene-prop .i { width:25px; height:25px; }
+  .mode-love-scene .love-scene-detail { width:27px; height:27px; left:calc(50% + 16px); }
+  .mode-love-scene .has-cameo .love-scene-detail { left:24%; }
+  .mode-love-scene .love-scene-detail .i { width:15px; height:15px; }
+}
+@media(max-width:599px) and (max-height:600px) {
+  .mode-love-scene .love-situation[data-mood] { display:flex; align-items:center; gap:8px; }
+  .mode-love-scene .love-scene-visual { flex:0 0 30px; width:30px; height:30px; margin:0; border-radius:9px; overflow:visible; background:var(--mood-wash); }
+  .mode-love-scene .love-scene-prop,.mode-love-scene [data-mood] .love-scene-prop { position:static; width:30px; height:30px; border:0; border-radius:9px; background:none; box-shadow:none; transform:none; }
+  .mode-love-scene .love-scene-prop .i { width:19px; height:19px; }
+  .mode-love-scene .love-scene-detail,.mode-love-scene .love-scene-orbit,.mode-love-scene .love-scene-cameo { display:none; }
+  .mode-love-scene .love-situation .love-context { flex:1; min-width:0; }
 }

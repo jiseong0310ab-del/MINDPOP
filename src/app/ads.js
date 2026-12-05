@@ -42,23 +42,49 @@ export function adsterraDocument(unit) {
       if (e.target?.matches?.('script[data-mindpop-loader]')) send('mindpop-ad-error');
       else if (e instanceof ErrorEvent) send('mindpop-ad-runtime-error');
     }, true);
+    const view = el => el.ownerDocument.defaultView;
+    function painted(el) {
+      const r = el.getBoundingClientRect(), s = view(el).getComputedStyle(el);
+      return r.width >= 30 && r.height >= 25 && s.display !== 'none' && s.visibility !== 'hidden';
+    }
+    // Creatives may be media, a background image, or a script-written frame (no src).
+    // Script-written frames are opened, so an empty placeholder is not counted as an ad.
+    // A frame with its own URL is opaque: present, but its creative cannot be verified.
+    function creative(doc, depth) {
+      let frame = false;
+      for (const el of doc.body ? doc.body.querySelectorAll('*') : []) {
+        if (!painted(el)) continue;
+        const tag = el.tagName.toUpperCase();
+        if (tag === 'IFRAME') {
+          if (el.srcdoc || (el.getAttribute('src') && el.src !== 'about:blank')) { frame = true; continue; }
+          let inner = null;
+          try { inner = el.contentDocument; } catch { /* another origin */ }
+          const found = inner && depth < 3 ? creative(inner, depth + 1) : null;
+          if (found === 'content') return 'content';
+          if (found === 'frame') frame = true;
+          continue;
+        }
+        if (tag === 'IMG' ? el.complete && el.naturalWidth > 0 : tag === 'VIDEO' || tag === 'CANVAS' || tag === 'SVG') return 'content';
+        const bg = view(el).getComputedStyle(el).backgroundImage;
+        if (bg && bg.includes('url(')) return 'content';
+      }
+      return frame ? 'frame' : null;
+    }
     function inspect() {
       if (!document.body) return;
-      const items = Array.from(document.body.querySelectorAll('iframe,img,video,canvas')).filter(el => {
-        const r = el.getBoundingClientRect(), s = getComputedStyle(el);
-        if (el.tagName === 'IFRAME' && !el.srcdoc && (!el.getAttribute('src') || el.src === 'about:blank')) return false;
-        return r.width >= 30 && r.height >= 25 && s.display !== 'none' && s.visibility !== 'hidden' && (el.tagName !== 'IMG' || (el.complete && el.naturalWidth > 0));
-      });
-      if (!items.length) return;
-      // The browser cannot inspect the creative inside a provider-owned frame.
-      const kind = items.every(el => el.tagName === 'IFRAME') ? 'mindpop-ad-frame' : 'mindpop-ad-content';
-      send(kind, Math.ceil(Math.max(document.body.scrollHeight,...items.map(el=>el.getBoundingClientRect().bottom))));
+      const found = creative(document, 0);
+      if (!found) return;
+      const bottoms = Array.from(document.body.querySelectorAll('iframe,img,video,canvas,a,div')).filter(painted).map(el => el.getBoundingClientRect().bottom);
+      send(found === 'frame' ? 'mindpop-ad-frame' : 'mindpop-ad-content', Math.ceil(Math.max(document.body.scrollHeight, ...bottoms)));
     }
     addEventListener('DOMContentLoaded', () => {
       inspect();
       new MutationObserver(inspect).observe(document.body,{subtree:true,childList:true,attributes:true});
       if (typeof ResizeObserver !== 'undefined') new ResizeObserver(inspect).observe(document.body);
       document.body.addEventListener('load',inspect,true);
+      // Changes inside script-written frames are invisible to the observer above.
+      const poll = setInterval(inspect, 500);
+      setTimeout(() => clearInterval(poll), 16000);
     });
   <\/script>`;
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="origin"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}body{font:14px system-ui}</style>' + monitor + '</head><body>' + body + '</body></html>';
@@ -101,7 +127,8 @@ function mountAdsterra(el, id, remeasured = false) {
   }
   const frame = document.createElement('iframe');
   frame.title = el.getAttribute('aria-label') || 'Advertisement';
-  frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
+  // Banner tags write their creative into a frame of their own, which needs a real origin.
+  frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox' + (unit.width ? ' allow-same-origin' : ''));
   frame.referrerPolicy = 'origin';
   frame.width = unit.width || width;
   frame.height = unit.height || 250;

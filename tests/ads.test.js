@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import CONFIG from '../src/app/ads.config.js';
+import { adsActive, adSlot, adsterraUnit, adsterraDocument, maybeInterstitial } from '../src/app/ads.js';
+
+test('production remains off and the autonomous Social Bar is disabled', () => {
+  assert.equal(CONFIG.enabled,false);
+  assert.equal(CONFIG.providers.adsterra.approved,false);
+  assert.equal(CONFIG.providers.adsterra.socialBar.enabled,false);
+  assert.equal(adsActive(),false);
+  assert.equal(adSlot('sticky-footer'),'');
+  assert.equal(maybeInterstitial(3),false);
+});
+test('display units respect their minimum width', () => {
+  assert.equal(adsterraUnit('sticky-footer',319),null);
+  assert.equal(adsterraUnit('sticky-footer',320).width,320);
+  assert.equal(adsterraUnit('sticky-footer',727).width,320);
+  assert.equal(adsterraUnit('sticky-footer',728).width,728);
+  assert.equal(adsterraUnit('result-banner',299),null);
+  assert.equal(adsterraUnit('result-banner',300).height,250);
+  assert.equal(adsterraUnit('unknown',1000),null);
+});
+test('each document contains its own approved-size embed configuration and no Social Bar', () => {
+  for (const name of ['mobile','rectangle','desktop']) {
+    const u=CONFIG.providers.adsterra[name], html=adsterraDocument(u);
+    assert.ok(html.includes(u.src));
+    assert.ok(html.includes('"key":"'+u.key+'"'));
+    assert.ok(html.includes('"width":'+u.width));
+    assert.ok(html.includes('"height":'+u.height));
+    assert.ok(!html.includes(CONFIG.providers.adsterra.socialBar.src));
+  }
+  const u=CONFIG.providers.adsterra.native;
+  assert.ok(adsterraDocument(u).includes('container-'+u.key));
+});
+test('preview placeholders contain no external vendor script', () => {
+  const data=new Map();
+  globalThis.location={search:'?ads=preview'};
+  globalThis.sessionStorage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+  try {
+    assert.ok(adsActive());
+    assert.match(adSlot('sticky-footer','<Ad>'),/&lt;Ad&gt;/);
+    assert.ok(!adSlot('sticky-footer').includes('bicea.org'));
+    globalThis.location.search='';
+    assert.ok(adsActive());
+    globalThis.location.search='?ads=off';
+    assert.equal(adsActive(),false);
+  } finally { delete globalThis.location; delete globalThis.sessionStorage; }
+});

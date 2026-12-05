@@ -28,6 +28,8 @@ const V = await imp('src/app/views/common.js');
 const P = await imp('src/app/views/pages.js');
 const C = await imp('src/app/views/collection.js');
 const S = await imp('src/app/store.js');
+const { standardFrameShell, standardFramePath } = await imp('src/app/ads.js');
+const { default: adConfig } = await imp('src/app/ads.config.js');
 
 // Generate responsive derivatives at build time; originals stay untouched for full-size
 // result cards, previews and sharing. No image API or runtime dependency in the browser.
@@ -76,6 +78,11 @@ for (const k in localeJSON) write(`assets/${HASH}/locales/${k}.json`, localeJSON
 // static files (favicon, licenses, og images…)
 const STATIC = path.join(ROOT, 'static');
 if (fs.existsSync(STATIC)) for (const f of walk(STATIC)) write(path.relative(STATIC, f), fs.readFileSync(f));
+
+// No vendor request occurs in these wrappers until a parent explicitly starts a review.
+for (const unit of [adConfig.providers.adsterra.mobile, adConfig.providers.adsterra.rectangle, adConfig.providers.adsterra.desktop]) {
+  write(standardFramePath(unit).slice(1) + 'index.html', standardFrameShell(unit));
+}
 
 for (const [name, bytes] of ART_FILES) write('art/' + name, bytes);
 console.log('Original art bundle: ' + ART_FILES.size + ' files');

@@ -23,6 +23,10 @@ const imageChecked = new Map();
 for (const f of pages) {
   const rel = '/' + path.relative(DIST, f).replace(/\\/g, '/');
   const html = fs.readFileSync(f, 'utf8');
+  if (/^\/ad-review-frames\/(320x50|300x250|728x90)\/index\.html$/.test(rel)) {
+    if (!html.includes('noindex,nofollow') || !html.includes('mindpop-ad-start') || /<script[^>]*\ssrc="/.test(html)) errors.push(rel + ': frame must stay inert until parent handshake');
+    continue;
+  }
   for (const p of ['og:title', 'og:description', 'og:image', 'twitter:image']) if (!meta(html, p)) errors.push(`${rel}: missing ${p}`);
   const img = meta(html, 'og:image');
   if (!img) continue;

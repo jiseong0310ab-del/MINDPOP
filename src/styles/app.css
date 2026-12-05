@@ -1580,3 +1580,7 @@ body[data-route="play"]:has(#mindpop-play-ad [data-ad]) .toast { bottom:calc(110
 .ad-slot:not(:has(.ad-ph)) iframe { margin:0 auto !important; flex-shrink:0; }
 #mindpop-play-ad .ad-slot:not(:has(.ad-ph)) .ad-label { margin:2px 8px 3px; }
 #mindpop-play-ad:not(:has([data-ad])) { display:none; }
+
+/* Keep the real creative area compact while waiting; never show a decorative empty box. */
+.ad-slot[data-ad-state="loading"] { min-height:0 !important; }
+.ad-slot[data-ad-state="loading"] .ad-label { color:var(--ink-3); }

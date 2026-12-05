@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import CONFIG from '../src/app/ads.config.js';
-import { adsActive, adSlot, adsterraUnit, adsterraDocument, maybeInterstitial } from '../src/app/ads.js';
+import { adsActive, adSlot, adsterraUnit, adsterraDocument, standardFramePath, standardFrameShell, maybeInterstitial } from '../src/app/ads.js';
 
 test('production remains off and the autonomous Social Bar is disabled', () => {
   assert.equal(CONFIG.enabled,false);
@@ -54,4 +54,16 @@ test('isolated creative monitors report content and errors without enabling Soci
   assert.match(html,/mindpop-ad-runtime-error/);
   assert.match(html,/MutationObserver/);
   assert.ok(!html.includes(CONFIG.providers.adsterra.socialBar.src));
+});
+
+test('standard frames have stable same-site URLs and no autonomous external script', () => {
+  for (const name of ['mobile','rectangle','desktop']) {
+    const u=CONFIG.providers.adsterra[name], shell=standardFrameShell(u);
+    assert.equal(standardFramePath(u),'/ad-review-frames/'+u.width+'x'+u.height+'/');
+    assert.match(shell,/mindpop-ad-start/);
+    assert.match(shell,/e\.origin!==location\.origin/);
+    assert.match(shell,/noindex,nofollow/);
+    assert.doesNotMatch(shell,/<script[^>]*\ssrc="/);
+    assert.ok(shell.includes(u.src));
+  }
 });

@@ -100,6 +100,17 @@ export function adsterraDocument(unit) {
   <\/script>`;
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="origin"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}body{font:14px system-ui}</style>' + monitor + '</head><body>' + body + '</body></html>';
 }
+// Standard sync tags need a normal document URL and a parser-inserted script.
+// The wrapper stays inert until the active parent review requests it.
+export function standardFramePath(unit) {
+  return '/ad-review-frames/' + unit.width + 'x' + unit.height + '/';
+}
+export function standardFrameShell(unit) {
+  const html = JSON.stringify(adsterraDocument(unit)).replace(/</g,'\\u003c');
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="origin"><title>Advertisement</title></head><body><script>' +
+    'if(parent!==window){addEventListener("message",function(e){if(e.source!==parent||e.origin!==location.origin||e.data!=="mindpop-ad-start")return;document.open();document.write('+html+');document.close();},{once:false});parent.postMessage({kind:"mindpop-ad-ready"},location.origin);}' +
+    '<'+'/script></body></html>';
+}
 function mountAdsterra(el, id) {
   const width = Math.floor(el.clientWidth);
   const unit = adsterraUnit(id,width);
@@ -129,6 +140,11 @@ function mountAdsterra(el, id) {
   const onMessage = e => {
     if (e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
     const kind = e.data.kind;
+    if (kind === 'mindpop-ad-ready' && unit.width && liveAllowed() && !frame.dataset.started) {
+      frame.dataset.started = '1';
+      frame.contentWindow.postMessage('mindpop-ad-start','*');
+      return;
+    }
     if (kind === 'mindpop-ad-script-loaded') loaded = true;
     if (kind === 'mindpop-ad-runtime-error') runtimeError = true;
     if (kind === 'mindpop-ad-error' && !content) { fail('script blocked or failed'); return; }
@@ -145,7 +161,8 @@ function mountAdsterra(el, id) {
     if (!content) fail(runtimeError ? 'runtime error' : loaded ? 'script loaded but no creative element' : 'no script response');
     else window.removeEventListener('message',onMessage);
   }, 15000);
-  frame.srcdoc = adsterraDocument(unit);
+  if (unit.width) frame.src = standardFramePath(unit);
+  else frame.srcdoc = adsterraDocument(unit);
   el.appendChild(frame);
 }
 let adsenseLoaded = false;

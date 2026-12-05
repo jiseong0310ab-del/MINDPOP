@@ -1,4 +1,4 @@
-// Advertising stays inert in production until operator and consent review.
+// Advertising: off unless the build sets MINDPOP_ADS=on (see docs/ADVERTISING.md).
 import CONFIG from './ads.config.js';
 
 const PREVIEW_KEY = 'mindpop:ads-preview';
@@ -12,10 +12,9 @@ function preview() {
   }
   try { return CONFIG.preview || sessionStorage.getItem(PREVIEW_KEY) === '1'; } catch { return CONFIG.preview; }
 }
-// Explicit, time-limited live review for the adult operator. Ordinary visitors
-// are not enrolled. This does not assert that provider integration is approved.
+// Time-limited live check for the operator before ads are public: open any page with
+// ?ads=live-review to show real ads in this tab for 15 minutes; ?ads=off ends it.
 const REVIEW_KEY = 'mindpop:ads-live-review-until';
-let reviewPrompted = false;
 function reviewActive() {
   try { return Number(sessionStorage.getItem(REVIEW_KEY) || 0) > Date.now(); } catch { return false; }
 }
@@ -23,33 +22,23 @@ function liveReviewAllowed() {
   if (typeof location === 'undefined' || typeof document === 'undefined') return false;
   try {
     const mode = new URLSearchParams(location.search).get('ads');
-    if (mode === 'off' || mode === 'preview') {
-      sessionStorage.removeItem(REVIEW_KEY);
-      return false;
-    }
-    if (mode === 'live-review' && !reviewPrompted) {
-      reviewPrompted = true;
+    if (mode === 'off' || mode === 'preview') { sessionStorage.removeItem(REVIEW_KEY); return false; }
+    if (mode === 'live-review' && !reviewActive()) {
       sessionStorage.removeItem(PREVIEW_KEY);
-      sessionStorage.removeItem(REVIEW_KEY);
-      // Do not load third-party code before an explicit adult review confirmation.
-      if (window.confirm('운영자 광고 검수: 만 18세 이상이며 성인 광고를 포함한 실제 Adsterra 광고를 확인합니다. 광고 업체에 IP 등 접속 정보가 전달될 수 있습니다. 광고는 클릭하지 마세요. 15분간 테스트를 진행할까요?')) {
-        sessionStorage.setItem(REVIEW_KEY, String(Date.now() + 15 * 60 * 1000));
-      }
+      sessionStorage.setItem(REVIEW_KEY, String(Date.now() + 15 * 60 * 1000));
     }
     return reviewActive();
   } catch { return false; }
 }
+// Public ads follow one switch, CONFIG.enabled (the build sets it from MINDPOP_ADS=on).
+// QA and automated browsers never load vendor code.
 function liveAllowed() {
   if (CONFIG.provider === 'none' || typeof document === 'undefined') return false;
-  try { if (navigator.webdriver || localStorage.getItem('mindpop:qa') === '1') return false; } catch { return false; }
+  let qa = false;
+  try { qa = navigator.webdriver === true || localStorage.getItem('mindpop:qa') === '1'; } catch { /* storage blocked: not QA */ }
+  if (qa) return false;
   if (liveReviewAllowed()) return CONFIG.provider === 'adsterra';
-  if (!CONFIG.enabled || preview()) return false;
-  try {
-    if (navigator.webdriver || localStorage.getItem('mindpop:qa') === '1') return false;
-    // A future reviewed CMP must explicitly supply this consent. No consent UI or write path exists yet.
-    if (localStorage.getItem('mindpop:ads-consent') !== 'granted') return false;
-  } catch { return false; }
-  return CONFIG.provider !== 'adsterra' || CONFIG.providers.adsterra.approved === true;
+  return CONFIG.enabled === true && !preview();
 }
 export const adsActive = () => liveAllowed() || preview();
 
@@ -62,13 +51,19 @@ export function adSlot(id, label = 'Advertisement') {
 export function adsterraUnit(id, width) {
   const p = CONFIG.providers.adsterra;
   if (id === 'home-native' || id === 'next-native' || id === 'intro-banner') return width >= 280 ? p.native : null;
-  if (id === 'result-banner') return width >= 300 ? p.rectangle : null;
+  if (id === 'result-banner') return width >= 300 ? p.rectangle : width >= 280 ? p.native : null;
   if (id === 'sticky-footer') return width >= 728 ? p.desktop : width >= 320 ? p.mobile : null;
   return null;
 }
 
+// The sandbox gives ad frames an opaque origin, so localStorage, sessionStorage and
+// document.cookie throw SecurityError and many ad scripts stop before drawing anything.
+// This shim gives them in-memory stand-ins; nothing reaches MindPop's own storage.
+export const STORAGE_SHIM = '<script>(function(){function mem(){var d={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){var a=Object.keys(d);return i<a.length?a[i]:null},get length(){return Object.keys(d).length}}}' +
+  "['localStorage','sessionStorage'].forEach(function(n){try{window[n].getItem('_')}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(_){}}});" +
+  "try{document.cookie}catch(e){var jar={};try{Object.defineProperty(document,'cookie',{configurable:true,get:function(){return Object.keys(jar).map(function(k){return k+'='+jar[k]}).join('; ')},set:function(v){var p=String(v).split(';')[0],i=p.indexOf('=');if(i>0)jar[p.slice(0,i).trim()]=p.slice(i+1)}})}catch(_){}}})();" + '<' + '/script>';
+
 // Each standard banner has its own atOptions global in an isolated document.
-// Do not enable until Adsterra has confirmed this delivery method.
 export function adsterraDocument(unit) {
   const native = !unit.width;
   const body = native
@@ -98,7 +93,7 @@ export function adsterraDocument(unit) {
       document.body.addEventListener('load',inspect,true);
     });
   <\/script>`;
-  return '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="origin"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}body{font:14px system-ui}</style>' + monitor + '</head><body>' + body + '</body></html>';
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="origin"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}body{font:14px system-ui}</style>' + STORAGE_SHIM + monitor + '</head><body>' + body + '</body></html>';
 }
 // Standard sync tags need a normal document URL and a parser-inserted script.
 // The wrapper stays inert until the active parent review requests it.
@@ -157,10 +152,11 @@ function mountAdsterra(el, id) {
   };
   el.dataset.adState = 'loading';
   window.addEventListener('message',onMessage);
+  // The deadline starts when the slot is about to scroll into view (see mountAds), not at page load.
   timer = setTimeout(() => {
     if (!content) fail(runtimeError ? 'runtime error' : loaded ? 'script loaded but no creative element' : 'no script response');
     else window.removeEventListener('message',onMessage);
-  }, 15000);
+  }, 20000);
   if (unit.width) frame.src = standardFramePath(unit);
   else frame.srcdoc = adsterraDocument(unit);
   el.appendChild(frame);
@@ -179,13 +175,29 @@ function mountAdsense(el,id) {
   ins.dataset.adClient=client; ins.dataset.adSlot=slots[id]; ins.dataset.adFormat='auto'; ins.dataset.fullWidthResponsive='true';
   el.appendChild(ins); (window.adsbygoogle=window.adsbygoogle||[]).push({});
 }
+function mountOne(el) {
+  if (!el.isConnected || !liveAllowed()) return;
+  try { if (CONFIG.provider==='adsterra') mountAdsterra(el,el.dataset.ad); else if (CONFIG.provider==='adsense') mountAdsense(el,el.dataset.ad); else el.remove(); }
+  catch { el.remove(); }
+}
+// Slots further down the page load only when the visitor scrolls near them. Before, every
+// slot started a 15-second deadline at page load, so ads below the fold were removed before
+// anyone reached them.
+let observer = null;
+function nearViewport() {
+  if (typeof IntersectionObserver === 'undefined') return null;
+  if (!observer) observer = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { observer.unobserve(e.target); mountOne(e.target); }
+  }, { rootMargin: '400px 0px' });
+  return observer;
+}
 export function mountAds(root = document) {
   if (!liveAllowed()) return;
   for (const el of root.querySelectorAll('[data-ad]:not([data-filled])')) {
     if (el.dataset.ad === 'sticky-footer' && !el.isConnected) continue;
     el.dataset.filled='1';
-    try { if (CONFIG.provider==='adsterra') mountAdsterra(el,el.dataset.ad); else if (CONFIG.provider==='adsense') mountAdsense(el,el.dataset.ad); else el.remove(); }
-    catch { el.remove(); }
+    const io = el.dataset.ad === 'sticky-footer' ? null : nearViewport();
+    if (io) io.observe(el); else mountOne(el);
   }
 }
 
@@ -195,7 +207,8 @@ let playKey = null;
 export function syncPlayAd(key, label = 'Advertisement') {
   const id = 'mindpop-play-ad';
   let host = document.getElementById(id);
-  if (!key || !adsActive() || !CONFIG.slots['sticky-footer'].enabled || document.documentElement.clientWidth < 320) {
+  // Short phones (iPhone SE: about 553px visible) would lose the last answer behind the banner.
+  if (!key || !adsActive() || !CONFIG.slots['sticky-footer'].enabled || document.documentElement.clientWidth < 320 || window.innerHeight < 600) {
     host?.remove(); playKey=null; return;
   }
   if (host && playKey === key) {

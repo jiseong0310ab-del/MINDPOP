@@ -1,11 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import CONFIG from '../src/app/ads.config.js';
-import { adsActive, adSlot, adsterraUnit, adsterraDocument, standardFramePath, standardFrameShell, maybeInterstitial } from '../src/app/ads.js';
+import { adsActive, adSlot, adsterraUnit, adsterraDocument, standardFramePath, standardFrameShell, maybeInterstitial, STORAGE_SHIM } from '../src/app/ads.js';
 
-test('production remains off and the autonomous Social Bar is disabled', () => {
+test('the repository config stays off (the build turns ads on with MINDPOP_ADS=on) and Social Bar is disabled', () => {
   assert.equal(CONFIG.enabled,false);
-  assert.equal(CONFIG.providers.adsterra.approved,false);
   assert.equal(CONFIG.providers.adsterra.socialBar.enabled,false);
   assert.equal(adsActive(),false);
   assert.equal(adSlot('sticky-footer'),'');
@@ -16,7 +15,8 @@ test('display units respect their minimum width', () => {
   assert.equal(adsterraUnit('sticky-footer',320).width,320);
   assert.equal(adsterraUnit('sticky-footer',727).width,320);
   assert.equal(adsterraUnit('sticky-footer',728).width,728);
-  assert.equal(adsterraUnit('result-banner',299),null);
+  assert.equal(adsterraUnit('result-banner',299),CONFIG.providers.adsterra.native,'narrow phones get a native unit instead of losing the slot');
+  assert.equal(adsterraUnit('result-banner',279),null);
   assert.equal(adsterraUnit('result-banner',300).height,250);
   assert.equal(adsterraUnit('unknown',1000),null);
   assert.equal(adsterraUnit('intro-banner',320),CONFIG.providers.adsterra.native);
@@ -66,4 +66,30 @@ test('standard frames have stable same-site URLs and no autonomous external scri
     assert.doesNotMatch(shell,/<script[^>]*\ssrc="/);
     assert.ok(shell.includes(u.src));
   }
+});
+
+test('ad frames get storage stand-ins before any vendor script runs', () => {
+  for (const name of ['native','mobile','rectangle','desktop']) {
+    const u=CONFIG.providers.adsterra[name], html=adsterraDocument(u);
+    const shim=html.indexOf(STORAGE_SHIM), vendor=html.indexOf(u.src);
+    assert.ok(shim>0 && shim<vendor, name+': storage shim must come before the vendor script');
+  }
+  assert.match(STORAGE_SHIM,/localStorage/);
+  assert.match(STORAGE_SHIM,/document,'cookie'/);
+});
+
+test('live review starts from the URL without a confirm dialog and ?ads=off ends it', () => {
+  const data=new Map();
+  const saved={location:globalThis.location,sessionStorage:globalThis.sessionStorage,document:globalThis.document,confirm:globalThis.confirm};
+  globalThis.location={search:'?ads=live-review'};
+  globalThis.sessionStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
+  globalThis.document={};
+  globalThis.confirm=()=>{ throw new Error('no confirm dialog expected'); };
+  try {
+    assert.equal(adsActive(),true);
+    globalThis.location.search='';
+    assert.equal(adsActive(),true,'review lasts for the tab session');
+    globalThis.location.search='?ads=off';
+    assert.equal(adsActive(),false);
+  } finally { Object.assign(globalThis,saved); for (const k of ['location','sessionStorage','document','confirm']) if (saved[k]===undefined) delete globalThis[k]; }
 });

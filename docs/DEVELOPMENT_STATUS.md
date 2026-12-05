@@ -163,3 +163,10 @@ Native review is needed for all non-Korean copy written in this version (love ty
 
 - 연애 8유형 질문 화면 전용 메시지/상황 UI, 선택 피드백 및 작은 화면 대응 작업. 기존 채점·문항 문구 유지. 예시 대화는 한국어 profile3만 추가, 나머지는 콘텐츠 검토 후 보강.
 - 연애 테스트 메시지 장면 6개(profile2·3·8·9·11·12)에 다섯 언어 대화를 채웠어요(`sceneMeta`). 말풍선이 대사를 보여 주는 장면은 화면용 장면 문장(`lead`)으로 중복을 없앴고, 채점용 장면 문장은 그대로예요. 말풍선 위 이름(나·상대·친구)은 `ui.play.love*`로 옮겼어요. 원어민 검토 필요: en, ja, zh-hans, zh-hant 대화.
+
+## v0.18: ads ready to switch on
+
+- One switch: `MINDPOP_ADS=on` in the Cloudflare Pages build turns ads on; the repository stays off. The consent gate, the `approved` flag and the live-review confirm dialog were removed. `?ads=live-review` still gives a 15-minute check in one tab.
+- Display fixes: slots load when near the screen instead of all at page load (below-the-fold ads used to be removed after 15 seconds); a storage stand-in inside the sandboxed ad frame, where storage and cookies threw SecurityError; native fallback for the result slot under 300px; no question-screen banner under 600px height.
+- Privacy page in five languages now describes the ads (Adsterra, connection data, no answers shared).
+- Before switching on, the Adsterra site must be set to mainstream with adult ads off (see ADVERTISING.md).

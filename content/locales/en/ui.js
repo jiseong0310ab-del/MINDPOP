@@ -181,9 +181,16 @@ export default {
         ]
       },
       {
-        "h": "Analytics and ads",
+        "h": "Ads",
         "p": [
-          "External analytics and advertising are currently switched off. If they are enabled in the future, this page will be updated first, consent will be requested where required, and your answers will still never be shared with them."
+          "To stay free, MindPop may show ads from an ad network (Adsterra). When an ad loads, the network can receive connection details such as your IP address and browser type to choose ads and measure them.",
+          "Your answers and results are never sent to the ad network. Ads run in a separate, sandboxed frame and cannot read anything MindPop stores. Every test still works with an ad blocker."
+        ]
+      },
+      {
+        "h": "Analytics",
+        "p": [
+          "External analytics are currently off. If that changes, this page will be updated first, and answers and results will still not be collected."
         ]
       },
       {

@@ -12,8 +12,35 @@ function preview() {
   }
   try { return CONFIG.preview || sessionStorage.getItem(PREVIEW_KEY) === '1'; } catch { return CONFIG.preview; }
 }
+// Explicit, time-limited live review for the adult operator. Ordinary visitors
+// are not enrolled. This does not assert that provider integration is approved.
+const REVIEW_KEY = 'mindpop:ads-live-review-until';
+let reviewPrompted = false;
+function liveReviewAllowed() {
+  if (typeof location === 'undefined' || typeof document === 'undefined') return false;
+  try {
+    const mode = new URLSearchParams(location.search).get('ads');
+    if (mode === 'off' || mode === 'preview') {
+      sessionStorage.removeItem(REVIEW_KEY);
+      return false;
+    }
+    if (mode === 'live-review' && !reviewPrompted) {
+      reviewPrompted = true;
+      sessionStorage.removeItem(PREVIEW_KEY);
+      sessionStorage.removeItem(REVIEW_KEY);
+      // Do not load third-party code before an explicit adult review confirmation.
+      if (window.confirm('운영자 광고 검수: 만 18세 이상이며 성인 광고를 포함한 실제 Adsterra 광고를 확인합니다. 광고 업체에 IP 등 접속 정보가 전달될 수 있습니다. 광고는 클릭하지 마세요. 15분간 테스트를 진행할까요?')) {
+        sessionStorage.setItem(REVIEW_KEY, String(Date.now() + 15 * 60 * 1000));
+      }
+    }
+    return Number(sessionStorage.getItem(REVIEW_KEY) || 0) > Date.now();
+  } catch { return false; }
+}
 function liveAllowed() {
-  if (!CONFIG.enabled || CONFIG.provider === 'none' || typeof document === 'undefined' || preview()) return false;
+  if (CONFIG.provider === 'none' || typeof document === 'undefined') return false;
+  try { if (navigator.webdriver || localStorage.getItem('mindpop:qa') === '1') return false; } catch { return false; }
+  if (liveReviewAllowed()) return CONFIG.provider === 'adsterra';
+  if (!CONFIG.enabled || preview()) return false;
   try {
     if (navigator.webdriver || localStorage.getItem('mindpop:qa') === '1') return false;
     // A future reviewed CMP must explicitly supply this consent. No consent UI or write path exists yet.

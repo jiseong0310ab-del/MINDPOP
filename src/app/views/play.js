@@ -88,6 +88,34 @@ export function choicesHTML(ctx, test, q, Q, selected) {
   }).join('')}</div>`;
 }
 
+
+/* Relationship edition only: each question is independent, not a continuation of the previous chat. */
+const LOVE_MESSAGE_IDS = new Set(['profile2', 'profile3', 'profile8', 'profile9', 'profile11', 'profile12']);
+const LOVE_LABELS = {
+  ko: {me:'나', peer:'상대', friend:'친구'},
+  en: {me:'You', peer:'Them', friend:'Friend'},
+  ja: {me:'自分', peer:'相手', friend:'友達'},
+  'zh-hans': {me:'我', peer:'对方', friend:'朋友'},
+  'zh-hant': {me:'我', peer:'對方', friend:'朋友'},
+};
+function loveBubble(sender, message, mine = false) {
+  return `<p class="love-bubble ${mine ? 'love-out' : 'love-in'}"><span class="love-sender">${esc(sender)}</span><span>${esc(message)}</span></p>`;
+}
+function loveScene(ctx, q, Q, prompt) {
+  const labels = LOVE_LABELS[ctx.lang] || LOVE_LABELS.en;
+  const context = Q.ctx && !Q.prompt?.startsWith(Q.ctx) ? Q.ctx : '';
+  const message = LOVE_MESSAGE_IDS.has(q.id);
+  // Only actual supplied dialogue, or a quotation already present in the original scene.
+  const quoted = ['profile2', 'profile8'].includes(q.id) ? context.match(/“([^”]+)”|「([^」]+)」|『([^』]+)』/u) : null;
+  const incoming = Q.msg || quoted?.slice(1).find(Boolean);
+  const sender = Q.from || (q.id === 'profile8' ? labels.friend : labels.peer);
+  const scene = context ? `<p class="love-context">${rich(context)}</p>` : '';
+  const surface = message
+    ? `<div class="love-scene love-message" data-me="${esc(labels.me)}">${scene}${Q.mine || incoming ? `<div class="love-log">${Q.mine ? loveBubble(labels.me, Q.mine, true) : ''}${incoming ? loveBubble(sender, incoming) : ''}</div>` : ''}</div>`
+    : `<div class="love-scene love-situation"><div class="love-cover" aria-hidden="true"></div>${scene}</div>`;
+  return surface + prompt;
+}
+
 /**
  * Play screen. s = { test, answers, i, phase }
  * phase is only used by the memory mode ('study' | 'ask').
@@ -106,7 +134,12 @@ export function play(ctx, s) {
   const kicker = (txt, ic) => `<p class="q-kicker">${ic ? icon(ic) : ''}${esc(txt)}</p>`;
   const prompt = Q.prompt ? `<h1 class="q-prompt" id="q-prompt">${rich(Q.prompt)}</h1>` : '';
 
-  switch (t.play) {
+  const loveEdition = t.id === 'love' && t.play === 'scene' && t.axes;
+  if (loveEdition) {
+    stage = loveScene(ctx, q, Q, prompt);
+    choices = choices.replace('class="choices ', 'class="choices love-choices ');
+    if (LOVE_MESSAGE_IDS.has(q.id)) choices = choices.replace('love-choices ', 'love-choices love-replies ');
+  } else switch (t.play) {
     case 'puzzle':
       // An optional short scene (Q.ctx) sets up the puzzle before the question itself.
       stage = `${kicker(ctx.t('play.qn', { n: s.i + 1 }) + ' · ' + (T.areas ? T.areas[q.area] : ''), 'puzzle')}${Q.ctx ? `<p class="puzzle-ctx">${rich(Q.ctx)}</p>` : ''}${prompt}${puzzleVis(q.vis, Q.diagram)}`;
@@ -152,7 +185,7 @@ export function play(ctx, s) {
     }
   }
 
-  return `<div class="page page-play mode-${t.play} ${dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
+  return `<div class="page page-play mode-${t.play}${loveEdition ? ' mode-love-scene' : ''} ${dark ? 'is-dark' : ''}" data-cat="${t.cat}" style="${catVars(t.cat)}">
 <div class="play-bar">
   <button class="icon-btn" type="button" data-action="exit" aria-label="${esc(ctx.t('play.close'))}">${icon('x')}</button>
   <div class="play-progress"><div class="pbar" role="progressbar" aria-label="${esc(ctx.t('play.progress'))}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${s.i}"><i style="width:${pct}%"></i></div><span class="pcount">${esc(progressLabel)} ${step}<span>/${steps}</span></span></div>

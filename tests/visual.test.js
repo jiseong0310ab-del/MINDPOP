@@ -69,9 +69,10 @@ test('result: send button on the first screen, analysis before export options',(
   const ctx = {lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{shadow:{r,a:{},t:1}}},route:{name:'result',testId:'shadow',query:{}}};
   const h = result(ctx, t, ctx.state.results.shadow, null);
   const card = h.indexOf('class="rcard'), quick = h.indexOf('hero-send'), save = h.indexOf('data-action="save-image"');
-  const summary = h.indexOf('class="rsec rsec-summary"'), panel = h.indexOf('share-main');
+  const summary = h.indexOf('class="rsec rsec-summary"'), panel = h.indexOf('result-share-panel');
   // One tap to send from the first screen; the full analysis still comes before the export options.
   assert.ok(card > 0 && card < quick && quick < summary && summary < panel && panel < save, lang);
+  assert.equal((h.match(/data-action="native-share"/g) || []).length, 1, lang);
   assert.ok(h.includes(L.ui.result.sendFriend), lang);
  }
 });

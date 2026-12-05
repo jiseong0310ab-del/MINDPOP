@@ -1,17 +1,17 @@
 export default {
   "genius": {
-    "short": "How I solve problems",
-    "title": "How I solve problems",
-    "intro": "With the same confusing instructions, one person tries the parts while another studies the picture. Choose your first move in twelve situations.",
-    "seo": "With the same confusing instructions, one person tries the parts while another studies the picture. Choose your first move in twelve situations.",
-    "hook": "With the same confusing instructions, one person tries the parts while another studies the picture. Choose your first move in twelve situations."
+    "short": "Problem-Solving Style",
+    "title": "What's your problem-solving style?",
+    "intro": "Do you experiment, plan ahead or spot a shortcut? Find your natural first move.",
+    "seo": "Do you experiment, plan ahead or spot a shortcut? Find your natural first move.",
+    "hook": "Do you experiment, plan ahead or spot a shortcut? Find your natural first move."
   },
   "charm": {
-    "short": "How I put people at ease",
-    "title": "How I put people at ease",
-    "intro": "A joke breaks the silence. A drink gives a quiet friend a way into the conversation. Explore the gestures you choose.",
-    "seo": "A joke breaks the silence. A drink gives a quiet friend a way into the conversation. Explore the gestures you choose.",
-    "hook": "A joke breaks the silence. A drink gives a quiet friend a way into the conversation. Explore the gestures you choose."
+    "short": "Social Charm",
+    "title": "What makes people feel comfortable around you?",
+    "intro": "From awkward silences to group dinners, discover how you connect with others.",
+    "seo": "From awkward silences to group dinners, discover how you connect with others.",
+    "hook": "From awkward silences to group dinners, discover how you connect with others."
   },
   "shadow": {
     "short": "Under Pressure",
@@ -53,11 +53,11 @@ export default {
     }
   },
   "fear": {
-    "short": "What helps me feel at ease",
-    "title": "What helps me feel at ease",
-    "intro": "What would make a first day in an unfamiliar place easier? Look for what you value in situations that feel unsettling.",
-    "seo": "What would make a first day in an unfamiliar place easier? Look for what you value in situations that feel unsettling.",
-    "hook": "What would make a first day in an unfamiliar place easier? Look for what you value in situations that feel unsettling.",
+    "short": "What Grounds You",
+    "title": "What helps you feel at ease?",
+    "intro": "Explore what you need when a situation feels unfamiliar or uncertain.",
+    "seo": "Explore what you need when a situation feels unfamiliar or uncertain.",
+    "hook": "Explore what you need when a situation feels unfamiliar or uncertain.",
     "r": {
       "alone": {
         "tip": "“Could we go in together? It is my first time here.”",
@@ -92,8 +92,8 @@ export default {
     }
   },
   "moral": {
-    "short": "What I stand for in a dilemma",
-    "title": "What I stand for in a dilemma",
+    "short": "Personal Values",
+    "title": "What matters most when there's no easy answer?",
     "q": {
       "q1": {
         "prompt": "How would you correct the amount?",
@@ -102,14 +102,16 @@ export default {
         "c": "Find the refund option that minimises the loss.",
         "d": "Check the receipt together and agree a deadline to correct it."
       }
-    }
+    },
+    "hook": "Twelve everyday dilemmas explore how you balance rules, loyalty and consequences.",
+    "seo": "Twelve everyday dilemmas explore how you balance rules, loyalty and consequences."
   },
   "loop": {
-    "short": "My habits when we fall out of step",
-    "title": "My habits when we fall out of step",
-    "intro": "Plans change, hurt feelings surface, and two people try again. Explore your habits in everyday relationship conversations.",
-    "seo": "Plans change, hurt feelings surface, and two people try again. Explore your habits in everyday relationship conversations.",
-    "hook": "Plans change, hurt feelings surface, and two people try again. Explore your habits in everyday relationship conversations.",
+    "short": "Relationship Patterns",
+    "title": "What do you do when a relationship gets complicated?",
+    "intro": "From changed plans to hurt feelings, notice the habits you bring to difficult conversations.",
+    "seo": "From changed plans to hurt feelings, notice the habits you bring to difficult conversations.",
+    "hook": "From changed plans to hurt feelings, notice the habits you bring to difficult conversations.",
     "q": {
       "q1": {
         "s": "My prior camping plans",
@@ -143,8 +145,8 @@ export default {
     }
   },
   "gullible": {
-    "short": "Reading the evidence in ads and news",
-    "title": "Reading the evidence in ads and news",
+    "short": "Fact Check",
+    "title": "Can you spot a misleading claim?",
     "r": {
       "impulse": {
         "line": "This tier covers 0–2 correct answers out of 10 in this challenge.",
@@ -162,7 +164,9 @@ export default {
         "line": "This tier covers 9–10 correct answers out of 10 in this challenge.",
         "summary": "This tier covers 9–10 correct answers out of 10 in this challenge."
       }
-    }
+    },
+    "hook": "Ten fictional posts, ads and headlines. Pick the conclusion the evidence actually supports.",
+    "seo": "Ten fictional posts, ads and headlines. Pick the conclusion the evidence actually supports."
   },
   "impression": {
     "short": "First Impressions",
@@ -311,16 +315,22 @@ export default {
     "title": "What's your relationship style?"
   },
   "restart": {
-    "intro": "Start a fictional year with three months of expenses. Compare an early and a late decision to see the strategy you used this time.",
-    "seo": "Start a fictional year with three months of expenses. Compare an early and a late decision to see the strategy you used this time.",
-    "hook": "Start a fictional year with three months of expenses. Compare an early and a late decision to see the strategy you used this time."
+    "intro": "A fictional year, limited savings and a series of decisions. Explore your rebuilding strategy.",
+    "seo": "A fictional year, limited savings and a series of decisions. Explore your rebuilding strategy.",
+    "hook": "A fictional year, limited savings and a series of decisions. Explore your rebuilding strategy.",
+    "short": "Starting Over",
+    "title": "How would you start over?"
   },
   "startup": {
     "r": {
       "storyteller": {
         "tip": "Ask one reader when they would use it and arrange a time to try it together."
       }
-    }
+    },
+    "short": "Founder Style",
+    "title": "What kind of founder would you be?",
+    "hook": "Start with no budget and make twelve decisions in a fictional 30-day startup.",
+    "seo": "Start with no budget and make twelve decisions in a fictional 30-day startup."
   },
   "motive": {
     "q": {
@@ -432,7 +442,11 @@ export default {
         "c": "Secure next year’s budget.",
         "d": "Propose a new way to make decisions."
       }
-    }
+    },
+    "short": "What Drives You",
+    "title": "What really motivates you?",
+    "hook": "Explore whether freedom, recognition, influence, creation or stability matters most to you.",
+    "seo": "Explore whether freedom, recognition, influence, creation or stability matters most to you."
   },
   "novel": {
     "r": {
@@ -451,7 +465,11 @@ export default {
       "witness": {
         "teaser": "Who remembers what nobody has recorded?"
       }
-    }
+    },
+    "short": "Your Story Role",
+    "title": "Who would you be in a fantasy novel?",
+    "hook": "A mysterious key and a kingdom in turmoil. Your choices shape your role in the story.",
+    "seo": "A mysterious key and a kingdom in turmoil. Your choices shape your role in the story."
   },
   "brain": {
     "r": {
@@ -475,7 +493,11 @@ export default {
         "line": "This tier covers 11–12 correct answers out of 12 in this challenge.",
         "summary": "This tier covers 11–12 correct answers out of 12 in this challenge."
       }
-    }
+    },
+    "short": "Reasoning Challenge",
+    "title": "Can you solve these logic puzzles?",
+    "hook": "Twelve puzzles on patterns, logic, probability and conditional reasoning, with explanations.",
+    "seo": "Twelve puzzles on patterns, logic, probability and conditional reasoning, with explanations."
   },
   "observe": {
     "r": {
@@ -499,6 +521,10 @@ export default {
         "line": "This tier covers 11–12 correct answers out of 12 in this challenge.",
         "summary": "This tier covers 11–12 correct answers out of 12 in this challenge."
       }
-    }
+    },
+    "short": "Observation Challenge",
+    "title": "How much can you remember at a glance?",
+    "hook": "Look closely, then answer questions about position, colour, order and change.",
+    "seo": "Look closely, then answer questions about position, colour, order and change."
   }
 };

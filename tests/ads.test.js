@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import CONFIG from '../src/app/ads.config.js';
-import { adsActive, adSlot, adsterraUnit, adsterraDocument, standardFramePath, standardFrameShell, maybeInterstitial } from '../src/app/ads.js';
+import { adsActive, adSlot, adSlotWidth, adsterraUnit, adsterraDocument, standardFramePath, standardFrameShell, maybeInterstitial } from '../src/app/ads.js';
 
 test('ordinary browser delivery is enabled and the autonomous Social Bar is disabled', () => {
   assert.equal(CONFIG.enabled,true);
@@ -87,4 +87,11 @@ test('the provider can consume and delete its banner configuration', async () =>
   const result = runInNewContext('globalThis.window = globalThis;' + setup +
     '(() => { "use strict"; return delete window.atOptions; })()');
   assert.equal(result, true);
+});
+
+test('footer can select a banner using its measured layout width', () => {
+  assert.equal(adSlotWidth({ clientWidth: 0, getBoundingClientRect: () => ({width: 375}) }), 375);
+  assert.equal(adSlotWidth({ clientWidth: 0 }), 0);
+  assert.equal(adsterraUnit('sticky-footer',adSlotWidth({clientWidth:320})).height,50);
+  assert.equal(adsterraUnit('sticky-footer',adSlotWidth({clientWidth:319})),null);
 });

@@ -137,3 +137,19 @@ test('profile card: 15 characters stay clear of the count line even with the lon
   }
  } finally {globalThis.document=originalDoc;globalThis.Image=originalImg}
 });
+
+test('existing personality outcomes show actual answer counts without changing the score',()=>{
+ for(const [lang,L] of Object.entries(LOCALES)){
+  const t=TESTS.find(t=>t.id==='shadow'),rid=t.results[0].id;
+  const a=Object.fromEntries(t.questions.map(q=>[q.id,Object.keys(q.c)[0]]));
+  const totals=Object.fromEntries(t.results.map(r=>[r.id,0]));
+  for(const q of t.questions) totals[q.c[a[q.id]]]++;
+  const winner=t.results.reduce((r,x)=>totals[x.id]>totals[r.id]?x:r).id;
+  const entry={r:winner,a,t:1};
+  const ctx={lang,L,t:makeT(L.ui),tests:TESTS,state:{...empty(),results:{shadow:entry}},route:{name:'result',testId:'shadow',query:{}}};
+  const h=result(ctx,t,entry,{totals,tied:[winner]});
+  assert.ok(h.includes('class="answer-pattern"'),lang);
+  for(const count of Object.values(totals))assert.ok(h.includes(count+'/'+t.questions.length),lang);
+  assert.ok(!h.includes('discovery.answerCounts'),lang);
+ }
+});

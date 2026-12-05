@@ -15,7 +15,7 @@ export default {
     "archive": "すべての記録",
     "recent": "最近の結果"
 },
-  discovery: {"start": "自分の傾向を知る", "browse": "タイプを探す", "history": "マイ結果", "chosen": "自分が選んだ場面", "other": "一緒に表れた傾向", "compare": "近いタイプと比べる", "mixed": "どちらもよく選んでいます。", "early": "初対面のとき", "late": "親しくなってから", "revisit": "選択を振り返る", "original": "元の場面", "first": "この場面での最初の行動"},
+  discovery: {answerPattern: "回答に表れた傾向", answerCounts: "グラフは今回の回答で各傾向に当てはまった選択の数です。精度や他の人との順位ではありません。", tieNote: "同点の場合は、最初に選んだ傾向を代表タイプとして表示しています。", "start": "自分の傾向を知る", "browse": "タイプを探す", "history": "マイ結果", "chosen": "自分が選んだ場面", "other": "一緒に表れた傾向", "compare": "近いタイプと比べる", "mixed": "どちらもよく選んでいます。", "early": "初対面のとき", "late": "親しくなってから", "revisit": "選択を振り返る", "original": "元の場面", "first": "この場面での最初の行動"},
   brand: { tagline: 'Meet your other self.' },
   meta: {
     titleFmt: '{title} | MindPop',

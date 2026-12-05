@@ -56,19 +56,24 @@ export function result(ctx, t, entry, res) {
   const row = (q, label) => {
     if (!q) return '';
     const Q = T.q[q.id];
-    const choice = Q?.[entry.a[q.id]];
+    const choice = Q?.[entry.a?.[q.id]];
     if (!choice) return '';
     const index = t.questions.indexOf(q);
     const before = t.hud && hudState(t, entry.a, index);
     const after = t.hud && hudState(t, entry.a, index + 1);
     const changes = (t.hud || []).filter(h => before[h.id] !== after[h.id]).map(h =>
       `${esc(T.hud[h.id])} ${before[h.id]} → ${after[h.id]}`).join(' · ');
-    return `<li><span class="ev-scene">${esc(label)} · ${esc(Q.s || Q.prompt)}</span><span class="ev-choice">${esc(choice)}</span>${changes ? `<small>${changes}</small>` : ''}</li>`;
+    return `<li><span class="ev-scene">${esc(label)} · ${esc(Q.s || Q.ctx || Q.prompt || '')}</span><span class="ev-choice">${esc(choice)}</span>${changes ? `<small>${changes}</small>` : ''}</li>`;
   };
   const section = (key, html) => html ? `<section class="rsec"><h2>${esc(ctx.t(key))}</h2>${html}</section>` : '';
   let evidence = '';
+  let answerPattern = '';
   if (res?.votes) {
-    const mixed = res.votes.some(([a,b]) => Math.abs(a-b) === 1);
+    const mixed = res.votes.some(([a,b]) => Math.abs(a-b) <= 1);
+    answerPattern = section('discovery.answerPattern', '<p class="fine">'+esc(ctx.t('discovery.answerCounts'))+'</p><div class="axis-pattern">'+res.votes.map(([a,b],axis)=>{
+      const labels=T.axes[axis],total=a+b;
+      return `<div class="axis-row"><div class="axis-labels"><span>${esc(labels[0])} <b>${a}</b></span><span><b>${b}</b> ${esc(labels[1])}</span></div><div class="axis-meter" role="img" aria-label="${esc(labels[0])}: ${a}, ${esc(labels[1])}: ${b}"><i style="width:${total?a/total*100:50}%"></i></div></div>`;
+    }).join('')+'</div>');
     evidence = section('result.why', (mixed ? `<p>${esc(ctx.t('discovery.mixed'))}</p>` : '') + res.votes.map((pair, axis) => {
       const side = Number(pair[1] > pair[0]);
       const q = t.questions.findLast(q => q.axis === axis && q.sides[entry.a[q.id]] === side);
@@ -76,6 +81,12 @@ export function result(ctx, t, entry, res) {
     }).join(''));
   } else if (res?.totals) {
     const winner = entry.r;
+    const ranked = t.results.map(r=>({id:r.id,n:res.totals[r.id]||0})).sort((a,b)=>b.n-a.n);
+    const total = ranked.reduce((n,r)=>n+r.n,0);
+    if(total) answerPattern = section('discovery.answerPattern',
+      '<p class="fine">'+esc(ctx.t('discovery.answerCounts'))+'</p>' +
+      '<ul class="answer-pattern">'+ranked.map(({id,n})=>`<li><span>${esc(T.r[id].name)}</span><span class="pattern-track"><i style="width:${n/total*100}%"></i></span><b>${n}/${total}</b></li>`).join('')+'</ul>'+
+      (res.tied?.length>1?'<p class="fine">'+esc(ctx.t('discovery.tieNote'))+'</p>':''));
     const other = t.results.filter(r => r.id !== winner).sort((a,b) => res.totals[b.id] - res.totals[a.id])[0];
     const picks = t.questions.filter(q => q.c[entry.a[q.id]] === winner);
     const rows = picks.slice(0,2).map(q => row(q, ctx.t('discovery.chosen'))).join('');
@@ -124,8 +135,8 @@ export function result(ctx, t, entry, res) {
   </div>
   <div class="result-body">
     <section class="rsec rsec-summary"><h2>${icon('sparkles')}${esc(ctx.t('result.summary'))}</h2><p>${t.kind === 'quiz' && res ? esc(ctx.t('result.score',{n: res.count,total: res.total})) : rich(R.summary)}</p></section>
-    ${example}
-    ${evidence}
+    ${answerPattern}
+    ${evidence || example}
     ${t.kind === 'quiz' || !R.strengths?.length ? '' : `<div class="rsec-pair">
       <section class="rsec rsec-good"><h3>${icon('star')}${esc(ctx.t('result.strengths'))}</h3><ul>${(R.strengths || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></section>
       <section class="rsec rsec-snag"><h3>${icon('zap')}${esc(ctx.t('result.snags'))}</h3><ul>${(R.snags || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></section>

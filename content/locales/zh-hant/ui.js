@@ -15,7 +15,7 @@ export default {
     "archive": "全部紀錄",
     "recent": "最近結果"
 },
-  discovery: {"start": "了解我的傾向", "browse": "探索類型", "history": "我的結果", "chosen": "我選過的情境", "other": "回答中的其他傾向", "compare": "比較相近類型", "mixed": "兩種方式你都常選。", "early": "初次見面", "late": "熟悉以後", "revisit": "回顧我的選擇", "original": "原始情境", "first": "在這個情境中先做什麼"},
+  discovery: {answerPattern: "回答中呈現的傾向", answerCounts: "圖表顯示本次測驗中與各傾向對應的選擇次數，並非準確率或人群排名。", tieNote: "類型得分相同時，以最先選中的並列傾向作為代表結果。", "start": "了解我的傾向", "browse": "探索類型", "history": "我的結果", "chosen": "我選過的情境", "other": "回答中的其他傾向", "compare": "比較相近類型", "mixed": "兩種方式你都常選。", "early": "初次見面", "late": "熟悉以後", "revisit": "回顧我的選擇", "original": "原始情境", "first": "在這個情境中先做什麼"},
   brand: { tagline: 'Meet your other self.' },
   meta: {
     titleFmt: '{title} | MindPop',

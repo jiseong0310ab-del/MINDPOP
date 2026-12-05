@@ -1363,3 +1363,15 @@ body[data-tone="dark"] .brand-word b, .rcard.is-dark .rcard-brand b { color:#c1a
  .home-personality .lead-visual > .char-img,.home-personality .lead-visual > svg { max-height:240px; }
  .home-personality .topic-test-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
+
+/* Actual answer distributions, not population percentiles or personality confidence. */
+.answer-pattern{list-style:none;padding:0;margin:12px 0;display:grid;gap:12px}
+.answer-pattern li{display:grid;grid-template-columns:minmax(0,1fr) minmax(42px,.65fr) auto;align-items:center;gap:10px;font-size:13px}
+.answer-pattern li b,.axis-labels b{font-variant-numeric:tabular-nums}
+.pattern-track,.axis-meter{height:8px;background:var(--surface-3,#e8e2f0);border-radius:10px;overflow:hidden;display:block}
+.pattern-track i,.axis-meter i{height:100%;display:block;background:var(--c1,#7957e8);border-radius:10px}
+.axis-pattern{display:grid;gap:16px;margin:14px 0}
+.axis-labels{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:1.4;margin-bottom:6px}
+.axis-labels span:last-child{text-align:right}
+.axis-meter{background:var(--c2,#d4c8ff)}
+.is-dark .pattern-track{background:#ffffff1f}

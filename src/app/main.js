@@ -276,7 +276,26 @@ function choose(cid) {
   saveDraft();
   document.querySelectorAll('.choice').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.choice === cid)));
   busy = true;
-  const delay = reduced() ? 60 : t.play === 'chat' ? 420 : t.play === 'sim' ? 360 : 260;
+  const loveEdition = t.id === 'love' && t.axes && t.play === 'scene';
+  const delay = reduced() ? (loveEdition ? 0 : 60) : loveEdition ? 300 : t.play === 'chat' ? 420 : t.play === 'sim' ? 360 : 260;
+  // A literal reply is shown as a sent bubble; non-verbal choices stay highlighted.
+  if (loveEdition && !reduced()) {
+    const group = document.querySelector('.love-replies');
+    const scene = document.querySelector('.love-message');
+    const label = tt(ctx, t.id).q[q.id][cid];
+    const quotation = typeof label === 'string' && label.match(/^\s*(?:“([^”]+)”|「([^」]+)」|『([^』]+)』)/u);
+    if (group && scene && quotation) {
+      const reply = document.createElement('p');
+      reply.className = 'love-bubble love-out love-feedback';
+      const sender = document.createElement('span');
+      sender.className = 'love-sender';
+      sender.textContent = scene.dataset.me;
+      reply.append(sender, document.createTextNode(quotation.slice(1).find(Boolean)));
+      reply.setAttribute('role','status');
+      group.appendChild(reply);
+      group.classList.add('love-sending');
+    }
+  }
   if (t.play === 'chat' && !reduced()) {
     const log = document.querySelector('.chat-log');
     if (log) { const p = document.createElement('p'); p.className = 'bubble out is-sending'; p.textContent = tt(ctx, t.id).q[q.id][cid]; log.appendChild(p); }

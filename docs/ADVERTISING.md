@@ -6,6 +6,8 @@ The home and test listing use native ads, as do introductions and result recomme
 
 Use `?ads=preview` for local layout placeholders or `?ads=off` to suppress ads on that URL. Automated browsers and QA sessions do not request live ads. The play footer can make one more request on a new question after a failed load, or after 30 seconds with only an opaque supplier frame. This also applies when a filled cross-origin frame cannot report its contents. Waiting on a question does not refresh ads. On a question URL, `?ads=diagnose` shows the footer’s measured-width or delivery stage on the page without bypassing normal ad rules. A provider frame is not a verified creative. Standard banner frame URLs are internal resources and stay inert until the parent page starts them.
 
+Standard banner frames (320×50, 300×250, 728×90) run with the site origin so the tag can draw its creative into a frame it writes itself, as it does when pasted directly into a page. Native frames stay isolated. The creative check looks for media, background images and the contents of script-written frames, and re-checks every half second for the first 16 seconds.
+
 The browser console reports blocked scripts, runtime errors and empty units under `[MindPop ads]`. Slots without detected content collapse after 15 seconds. A script response alone does not establish a filled impression or revenue.
 
 ## Measurement

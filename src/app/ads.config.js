@@ -6,7 +6,7 @@ export default {
   preview: false,              // true (or ?ads=preview) renders labelled placeholders to review layout
   slots: {
     'home-native':   { enabled: true, format: 'native', minHeight: 280, afterCard: 4 },
-    'intro-banner':  { enabled: true, format: 'banner', minHeight: 70 },
+    'intro-banner':  { enabled: true, format: 'native', minHeight: 280 },
     'result-banner': { enabled: true, format: 'banner', minHeight: 270 },
     'next-native':   { enabled: true, format: 'native', minHeight: 250 },
     'sticky-footer': { enabled: true, format: 'banner', minHeight: 70 },

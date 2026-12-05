@@ -12,6 +12,7 @@ import { play as playView } from './views/play.js';
 import { result as resultView, reveal as revealView } from './views/result.js';
 import { collection as collectionView } from './views/collection.js';
 import { characterSVG } from './character.js';
+import { socialText, sharePrompt, encodeManual } from './social.js';
 
 const BASE = new URL('./', import.meta.url).href;
 const $ = s => document.querySelector(s);
@@ -32,6 +33,25 @@ let lastRenderedLang = null;
 
 const persist = () => store.save(state);
 const session = { get: k => { try { return sessionStorage.getItem('mp:' + k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem('mp:' + k, v); } catch { /* ignore */ } }, del: k => { try { sessionStorage.removeItem('mp:' + k); } catch { /* ignore */ } } };
+// Friend comparison: only the shared test/result ID and quiz score are kept,
+// locally and for 30 days, so the recipient can compare after completing it.
+const COMPARE_KEY = 'mindpop:compare:v1';
+function readCompare(test) {
+  try {
+    const all = JSON.parse(localStorage.getItem(COMPARE_KEY) || '{}');
+    const item = all[test.id];
+    if (!item || Date.now() - Number(item.t || 0) > 30 * 24 * 60 * 60 * 1000) return null;
+    const valid = validShared(test, item.r, item.s);
+    return valid ? { r: valid.resultId, ...(valid.score != null ? { s: valid.score } : {}) } : null;
+  } catch { return null; }
+}
+function saveCompare(test, shared) {
+  try {
+    const all = JSON.parse(localStorage.getItem(COMPARE_KEY) || '{}');
+    all[test.id] = { r: shared.resultId, ...(shared.score != null ? { s: shared.score } : {}), t: Date.now() };
+    localStorage.setItem(COMPARE_KEY, JSON.stringify(all));
+  } catch { /* storage blocked: comparison simply will not persist */ }
+}
 
 // ---------- funnel bookkeeping (no identifiers; see analytics-schema.js) ----------
 // A visit is one browser-tab session. It is 'shared' when it began on a valid shared link.
@@ -166,6 +186,7 @@ function render(opts = {}) {
   const t = r.testId ? getTest(ctx, r.testId) : null;
   if (r.name === 'play' && t) return renderPlay(true);
   play = null;
+  ctx.compare = null;
   syncPlayAd(null);
   switch (r.name) {
     case 'home': html = home(ctx); break;
@@ -177,6 +198,7 @@ function render(opts = {}) {
       if (r.query.r !== undefined) {
         const v = validShared(t, r.query.r, r.query.s);
         shared = v ? { ok: true, ...v } : { invalid: true };
+        if (v) saveCompare(t, v);
         if (v && !opts.keepShare) { arrive('shared', 'intro'); session.set('fromShare', t.id); track('shared_link_open', { test: t.id, lang: ctx.lang, source: 'shared', visitor: visitor() }); }
       }
       html = intro(ctx, shared); title = ctx.t('meta.testTitleFmt', { title: tt(ctx, t.id).title, kw: ctx.t('seo.' + topicOf(t.id)) }); desc = tt(ctx, t.id).seo; break;
@@ -186,6 +208,7 @@ function render(opts = {}) {
       if (!entry) { navigate(`/${ctx.lang}/tests/${t.id}/`, { replace: true }); return; }
       const edition = t.relationship && !t.relationship.results.some(r => r.id === entry.r) ? t : relationshipRoute(t, entry.a);
       const res = isComplete(edition, entry.a) ? score(edition, entry.a) : null;
+      ctx.compare = readCompare(t);
       html = resultView(ctx, edition, entry, res);
       title = fmtTitle(rt(ctx, t.id, entry.r).name + ' — ' + tt(ctx, t.id).short); desc = tt(ctx, t.id).seo;
       if (!opts.keepShare) track('result_view', { test: t.id, lang: ctx.lang }); // not again on a language switch
@@ -391,7 +414,9 @@ async function onNativeShare() {
   track('share_click', { test: t.id, lang: ctx.lang, method: 'native' });
   const url = shareURL(t, entry);
   if (navigator.share) {
-    try { await navigator.share({ title: 'MindPop — ' + tt(ctx, t.id).title, text: ctx.t('result.shareText', { name: R.name, line: R.line }), url }); return; }
+    const compare = readCompare(t);
+    const compareName = compare ? rt(ctx, t.id, compare.r).name : '';
+    try { await navigator.share({ title: 'MindPop — ' + tt(ctx, t.id).title, text: sharePrompt(ctx.lang, t, R.name, compareName), url }); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }
   }
   const ok = await copyText(url);
@@ -470,10 +495,26 @@ function onClick(e) {
     if (name === 'native-share') { e.preventDefault(); onNativeShare(); return; }
     if (name === 'save-image') { e.preventDefault(); onSaveImage(act.dataset.format || 'feed'); return; }
     if (name === 'save-profile') { e.preventDefault(); onSaveProfile(); return; }
+    if (name === 'copy-manual') {
+      e.preventDefault();
+      const encoded = encodeManual(state.results, MANUAL_ORDER);
+      const url = new URL('/' + ctx.lang + '/collection/?m=' + encodeURIComponent(encoded), SITE_ORIGIN()).href;
+      copyText(url).then(ok => status(ok ? ctx.t('result.copied') : ctx.t('result.copyFail') + ' ' + url));
+      return;
+    }
+    if (name === 'pin-manual') {
+      e.preventDefault();
+      const id = act.dataset.test;
+      const pins = Array.isArray(state.manualPins) ? state.manualPins : [];
+      if (pins.includes(id)) state.manualPins = pins.filter(x => x !== id);
+      else if (pins.length >= 3) { status(socialText(ctx.lang, 'manualPinHint')); return; }
+      else state.manualPins = [...pins, id];
+      persist(); render({ keepScroll: true, keepShare: true, noFocus: true }); return;
+    }
     if (name === 'clear-data') {
       e.preventDefault();
       if (!confirm(ctx.t('privacy.confirm'))) return;
-      store.clearAll(); Object.assign(state, store.empty(), { lang: ctx.lang }); persist(); play = null;
+      store.clearAll(); try { localStorage.removeItem(COMPARE_KEY); } catch { /* ignore */ } Object.assign(state, store.empty(), { lang: ctx.lang }); persist(); play = null;
       render({ keepScroll: true, noFocus: true }); status(ctx.t('privacy.cleared'));
       return;
     }

@@ -1,6 +1,7 @@
 import { esc, rich, icon, href, tt, rt, catVars, testCard, coverArt, resultArt, testStatus, getTest } from './common.js';
 import { CATS, TOPICS, TOPIC_ORDER, TOPIC_CAT, TOPIC_ICON, CAT_TO_TOPIC, topicOf } from '../config.js';
 import { adSlot } from '../ads.js';
+import { socialText } from '../social.js';
 
 function topicFilter(ctx, active) {
   const chip = (id, label, ic) => `<a class="fchip ${active === id ? 'is-on' : ''}" ${id === 'all' ? '' : `style="${catVars(TOPIC_CAT[id])}"`} href="${href(ctx.lang, '/tests/' + (id === 'all' ? '' : '?topic=' + id))}" data-filter="${id}" ${active === id ? 'aria-current="true"' : ''}>${ic ? icon(ic) : ''}${esc(label)}</a>`;
@@ -65,6 +66,7 @@ ${d ? `<a class="resume-band home-resume" data-link href="${href(ctx.lang,'/test
  <div class="lead-copy"><p class="lead-label"><span>${esc(ctx.t('home.featured'))}</span><span class="lead-time">${esc(ctx.t('card.min',{n:lead.minutes}))}</span></p><h2 id="lead-title">${esc(T.title)}</h2><p class="lead-hook">${esc(T.siteHook || T.hook)}</p><a class="lead-cta" href="${href(ctx.lang,'/tests/'+lead.id+'/play')}" data-link>${esc(ctx.t(kind==='done'?'intro.retake':'home.startNow'))}${icon('arrow-right')}</a></div>
  <div class="lead-visual" aria-hidden="true">${coverArt(lead,{pedestal:false,priority:true})}</div>
 </section>
+<nav class="home-mood" aria-label="${esc(socialText(ctx.lang,'moodTitle'))}"><span>${esc(socialText(ctx.lang,'moodTitle'))}</span>${[['moodMe','shadow'],['moodLove','love'],['moodFriend','impression'],['moodBrain','brain']].map(([key,id])=>`<a data-link href="${href(ctx.lang,'/tests/'+id+'/')}">${esc(socialText(ctx.lang,key))}</a>`).join('')}</nav>
 ${adSlot('home-native',ctx.t('ads.label'))}
 <nav class="home-topic-nav" aria-label="${esc(ctx.t('topics.heading'))}">${Object.keys(homeTopics).map(key=>`<a href="#topic-${key}">${esc(ctx.t('topics.'+key))}</a>`).join('')}</nav>
 ${section('love',homeTopics.love)}
@@ -174,7 +176,7 @@ export function intro(ctx, shared) {
       const R = ctx.L.tests[t.id].r[r.id];
       if (t.play === 'story') return `<li>${esc(R.teaser || R.line || R.name)}</li>`;
       const link = hasProfiles(t) ? `<a data-link href="${href(ctx.lang,'/profiles/'+t.id+'/'+r.id+'/')}">${esc(ctx.t('discovery.compare'))}</a>` : '';
-      return `<li><details><summary>${profileIcon(t, r.id)}<span class="possible-copy"><strong>${esc(R.name)}</strong>${R.line ? `<span>${esc(R.line)}</span>` : ''}</span>${icon('chevron-down','possible-caret')}</summary><div class="possible-detail"><p>${rich(R.summary)}</p>${link}</div></details></li>`;
+      return `<li class="possible-teaser">${profileIcon(t, r.id)}<span class="possible-copy"><strong>${esc(R.name)}</strong>${R.line ? `<span>${esc(R.line)}</span>` : ''}</span>${link}</li>`;
     }).join('');
   // On a phone the first screen holds the start button: the friend's result (from a shared
   // link) or the cover, the title, and the button. The details follow below.
@@ -202,6 +204,7 @@ ${sharedHTML}
   <p class="intro-desc">${rich(T.intro)}</p>
   <section class="possible" aria-labelledby="h-poss">
     <div class="possible-heading">${t.play === 'story' ? '<span class="possible-prop" aria-hidden="true">'+icon('book-open')+'</span>' : ''}<h2 id="h-poss">${esc(ctx.t(t.kind === 'quiz' ? 'result.areas' : t.play === 'story' ? 'intro.storyTeasers' : 'intro.possibleTypes'))}</h2></div>
+    ${plainOptions ? '' : `<p class="possible-note">${esc(socialText(ctx.lang,'spoilerNote'))}</p>`}
     <ul class="profile-options ${plainOptions ? 'profile-options-plain' : 'profile-options-types'}">${options}</ul>
   </section>
   ${adSlot('intro-banner', ctx.t('ads.label'))}

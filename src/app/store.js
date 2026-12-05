@@ -16,7 +16,7 @@ function rawGet(k) { try { return localStorage.getItem(k); } catch { return memo
 function rawSet(k, v) { try { localStorage.setItem(k, v); return true; } catch { if (k === KEY) memory = v; return false; } }
 function rawDel(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
 
-export const empty = () => ({ v: 2, lang: null, drafts: {}, results: {}, seen: {} });
+export const empty = () => ({ v: 2, lang: null, drafts: {}, results: {}, seen: {}, manualPins: [] });
 
 /** Validate and repair a parsed object against the current catalog. */
 export function normalize(data, tests) {
@@ -40,6 +40,7 @@ export function normalize(data, tests) {
     s.results[id] = entry;
   }
   for (const [id, r] of Object.entries(data.seen || {})) if (byId[id] && typeof r === 'string') s.seen[id] = r;
+  if (Array.isArray(data.manualPins)) s.manualPins = [...new Set(data.manualPins)].filter(id => s.results[id]).slice(0, 3);
   return s;
 }
 

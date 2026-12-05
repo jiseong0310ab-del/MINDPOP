@@ -2,6 +2,7 @@ import { esc, icon, href, tt, rt, resultArt, getTest } from './common.js';
 import { TOPICS, TOPIC_ORDER, MANUAL_ORDER } from '../config.js';
 import { outcomes } from '../love-edition.js';
 import { socialText, decodeManual } from '../social.js';
+import { adSlot } from '../ads.js';
 
 // "나 사용설명서": one page per completed test, built only from results the visitor actually
 // got. Different tests are not merged into a composite label, and nothing is locked.
@@ -39,6 +40,7 @@ ${TOPIC_ORDER.map(key => {
 }).join('')}
 ${n ? `<section class="section result-history-export"><div class="manual-actions"><button class="btn btn-primary" type="button" data-action="save-profile">${icon('download')}${esc(ctx.t('me.save'))}</button><button class="btn btn-tonal" type="button" data-action="copy-manual">${icon('link')}${esc(socialText(ctx.lang,'manualShare'))}</button></div><p class="fine">${esc(ctx.t('me.note'))}</p><p class="status" role="status" data-status></p></section>` : ''}
 ${next ? `<a class="manual-next" data-link href="${href(ctx.lang, '/tests/' + next.id + '/')}"><span><small>${esc(ctx.t('me.next'))}</small><strong>${esc(tt(ctx, next.id).title)}</strong></span>${icon('arrow-right')}</a>` : ''}
+${n ? adSlot('lower-native', ctx.t('ads.label')) : ''}
 <section class="dex-data"><p>${icon('lock')}${esc(ctx.t('collection.local'))}</p><a class="btn btn-quiet btn-sm" href="${href(ctx.lang, '/privacy/')}" data-link>${icon('settings')}${esc(ctx.t('collection.manage'))}</a></section>
 </div>`;
 }

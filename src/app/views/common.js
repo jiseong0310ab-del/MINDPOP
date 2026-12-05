@@ -9,6 +9,46 @@ export { icon };
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /** Escaped text with a tiny markup: *emphasis* and line breaks. */
 export const rich = s => esc(s).replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/\n/g, '<br>');
+// Reading weight on a phone line: CJK characters count about twice a Latin letter.
+export const textWeight = s => [...String(s ?? '')].reduce((n, ch) => n + (/[\u1100-\uffdc]/.test(ch) ? 1 : 0.55), 0);
+const OPEN = '“「『', CLOSE = '”」』';
+function sentences(text) {
+  const out = []; let start = 0, depth = 0, stars = 0, straight = 0;
+  const chars = [...text];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (OPEN.includes(ch)) depth++; else if (CLOSE.includes(ch)) depth = Math.max(0, depth - 1);
+    else if (ch === '*') stars ^= 1; else if (ch === '"') straight ^= 1;
+    let end = -1;
+    if ('。！？'.includes(ch)) end = i + 1;
+    else if ('.!?…'.includes(ch) && (i + 1 === chars.length || /\s/.test(chars[i + 1]))) end = i + 1;
+    if (end < 0 || depth || stars || straight) continue;
+    while (end < chars.length && /[”’」』)\]]/.test(chars[end])) end++;
+    out.push(chars.slice(start, end).join('').trim()); start = end; i = end - 1;
+  }
+  const rest = chars.slice(start).join('').trim();
+  if (rest) out.push(rest);
+  return out;
+}
+/** Long single-block copy as short paragraphs, split only at sentence ends; the words stay the same. */
+export function paras(text, cls = '', limit = 80) {
+  if (!text) return '';
+  const attr = cls ? ` class="${cls}"` : '';
+  const blocks = String(text).split(/\n{2,}/).flatMap(block => {
+    const total = textWeight(block), parts = sentences(block);
+    const n = Math.min(parts.length, Math.ceil(total / limit));
+    if (total <= limit * 1.3 || block.includes('\n') || n < 2) return [block];
+    // Balance the paragraphs: a sentence opens the next one once its midpoint passes the share.
+    const groups = [[]]; let acc = 0;
+    for (const part of parts) {
+      const w = textWeight(part);
+      if (groups[groups.length - 1].length && groups.length < n && acc + w / 2 > total / n * groups.length) groups.push([]);
+      groups[groups.length - 1].push(part); acc += w;
+    }
+    return groups.map(g => g.reduce((a, b) => a + (!a || /[。！？]$/.test(a) ? '' : ' ') + b, ''));
+  });
+  return blocks.map(b => `<p${attr}>${rich(b)}</p>`).join('');
+}
 export const fmt = (s, vars = {}) => String(s ?? '').replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 
 export function makeT(ui) {
@@ -75,7 +115,7 @@ export function header(ctx) {
   <a class="brand" href="${href(ctx.lang)}" data-link aria-label="MindPop — ${esc(ctx.t('nav.home'))}"><span class="brand-mark" aria-hidden="true"><i></i></span><span class="brand-word">mind<b>pop.</b></span></a>
   <nav class="topnav" aria-label="${esc(ctx.t('nav.main'))}">
     <a href="${href(ctx.lang)}" data-link ${cur === 'home' ? 'aria-current="page"' : ''}>${esc(ctx.t('nav.home'))}</a>
-    <a href="${href(ctx.lang, '/tests/')}" data-link ${cur === 'explore' ? 'aria-current="page"' : ''}>${esc(ctx.t('topics.explore'))}</a>
+    <a href="${href(ctx.lang, '/profiles/')}" data-link ${cur === 'explore' ? 'aria-current="page"' : ''}>${esc(ctx.t('topics.explore'))}</a>
     <a href="${href(ctx.lang, '/collection/')}" data-link ${cur === 'collection' ? 'aria-current="page"' : ''}>${esc(ctx.t('discovery.history'))}</a>
   </nav>
   <div class="topbar-actions">
@@ -87,7 +127,7 @@ export function header(ctx) {
 export function tabbar(ctx) {
   const cur = ['profile','profiles','intro','result','tests'].includes(ctx.route.name) ? 'explore' : ctx.route.name;
   const item = (name, path, ic, label) => `<a href="${href(ctx.lang, path)}" data-link ${cur === name ? 'aria-current="page"' : ''}>${icon(ic)}<span>${esc(label)}</span></a>`;
-  return item('home', '/', 'house', ctx.t('nav.home')) + item('explore', '/tests/', 'layout-grid', ctx.t('topics.explore')) + item('collection', '/collection/', 'user-round', ctx.t('discovery.history'));
+  return item('home', '/', 'house', ctx.t('nav.home')) + item('explore', '/profiles/', 'layout-grid', ctx.t('topics.explore')) + item('collection', '/collection/', 'user-round', ctx.t('discovery.history'));
 }
 
 export function footer(ctx) {

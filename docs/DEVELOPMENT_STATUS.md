@@ -167,3 +167,5 @@ Native review is needed for all non-Korean copy written in this version (love ty
 - Updated the advertising notice in all five languages for automatic Adsterra display requests.
 
 - Social loop and reading-comfort pass: friend-result comparison after a shared link, conversational share prompts and love-profile aliases in five languages, reduced intro spoilers, folded long result analysis, mood-based home entry points, manual headline pins and result-ID-only manual links, larger play text/touch targets and clearer tie-breaker progress. Analytics remains off by operator decision.
+
+- 가독성 점검(v0.19): '성향 탐색' 탭이 성향 탐색 화면으로 가도록 수정. 글자가 안 보이던 5곳(결과 공개 카드 점수, 어두운 테스트 소개의 '비슷한 유형 비교'·안내 문구, 어두운 테스트 남은 문항 수, 홈 추천 시간, 소설 장 표시) 대비 개선. 휴대폰 본문 15px, 긴 질문은 작은 글씨. 긴 설명은 문장 끝에서 자동으로 문단을 나눔(문구 변경 없음). 유형 상세 화면의 경로 표시·비교 영역 정리. 추리력 문항 7개(q2·3·4·6·8·11·12)는 상황을 `ctx`로, 질문만 `prompt`로 나눴어요(다섯 언어). 원어민 검토 필요: en, ja, zh-hans, zh-hant의 바뀐 질문 문장(q2·q3).

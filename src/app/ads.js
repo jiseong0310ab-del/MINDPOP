@@ -23,8 +23,8 @@ export function adSlot(id, label = 'Advertisement') {
 
 export function adsterraUnit(id, width) {
   const p = CONFIG.providers.adsterra;
-  if (id === 'home-native' || id === 'next-native' || id === 'intro-banner') return width >= 280 ? p.native : null;
-  if (id === 'result-banner') return width >= 300 ? p.rectangle : null;
+  if (id === 'intro-banner' || id.endsWith('-native')) return width >= 280 ? p.native : null;
+  if (id === 'result-banner' || id === 'detail-banner') return width >= 300 ? p.rectangle : null;
   if (id === 'sticky-footer') return width >= 728 ? p.desktop : width >= 320 ? p.mobile : null;
   return null;
 }
@@ -198,6 +198,8 @@ export function mountAds(root = document) {
   if (!liveAllowed()) return;
   for (const el of root.querySelectorAll('[data-ad]:not([data-filled])')) {
     if (el.dataset.ad === 'sticky-footer' && !el.isConnected) continue;
+    // A collapsed section has no width yet; it is filled when opened (see main.js).
+    if (el.closest('details:not([open])')) continue;
     el.dataset.filled='1';
     try { if (CONFIG.provider==='adsterra') mountAdsterra(el,el.dataset.ad); else if (CONFIG.provider==='adsense') mountAdsense(el,el.dataset.ad); else el.remove(); }
     catch { el.remove(); }

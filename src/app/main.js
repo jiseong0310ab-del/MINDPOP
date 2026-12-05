@@ -584,6 +584,8 @@ function onKey(e) {
 }
 
 document.addEventListener('click', onClick);
+// Ads inside a collapsed section are filled the first time it opens ('toggle' does not bubble).
+document.addEventListener('toggle', e => { if (e.target.open) mountAds(e.target); }, true);
 document.addEventListener('change', onChange);
 document.addEventListener('keydown', onKey);
 window.addEventListener('popstate', () => { closeOverlay(); route({ scrollY: savedScroll() }).catch(routeFailed); });
